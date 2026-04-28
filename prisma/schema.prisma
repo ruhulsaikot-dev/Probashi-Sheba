@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  password      String
+  role          String   @default("candidate") // candidate, recruiter, training_agency, visa_agency, ticketing_agency, admin
+  passportNo    String?  @unique
+  phone         String?
+  dateOfBirth   String?
+  skills        String?  // JSON string
+  experience    String?
+  preferredCategory String?
+  avatar        String?
+  agency        String?  // Agency name for agency users
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  applications  Application[]
+  notifications Notification[]
+  returneeProfile ReturneeMigrant?
+}
+
+model Job {
+  id              String   @id @default(cuid())
+  title           String
+  category        String   // Chef, Nurse, Driver, Welding, etc.
+  country         String
+  countryCode     String?
+  requiredCount   Int
+  filledCount     Int      @default(0)
+  description     String
+  skills          String   // JSON string
+  qualifications  String?
+  ageMin          Int?
+  ageMax          Int?
+  salary          String?
+  status          String   @default("active") // active, closed, paused
+  postedBy        String   // recruiter user id
+  postedByName    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  applications    Application[]
+}
+
+model Application {
+  id              String   @id @default(cuid())
+  candidateId     String
+  jobId           String
+  status          String   @default("applied") // applied, screening, training_required, training_assigned, training_completed, visa_assigned, visa_completed, ticket_assigned, ticket_completed, completed, rejected
+  trainingRequired Boolean @default(false)
+  trainingAgencyId String?
+  visaAgencyId    String?
+  ticketAgencyId  String?
+  trainingStatus   String  @default("pending") // pending, enrolled, in_progress, completed, certified
+  visaStatus       String  @default("pending") // pending, submitted, processing, approved, rejected
+  ticketStatus     String  @default("pending") // pending, documents_verified, ticket_issued, completed
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  candidate       User     @relation(fields: [candidateId], references: [id])
+  job             Job      @relation(fields: [jobId], references: [id])
+}
+
+model TrainingProvider {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   // govt, private
+  address     String?
+  phone       String?
+  categories  String?  // JSON string of training categories
+  rating      Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ReturneeMigrant {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  previousCountry   String
+  previousJobRole   String
+  experienceYears   Int
+  experienceDetails String?
+  skills            String?  // JSON string
+  available         Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user              User     @relation(fields: [userId], references: [id])
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  message     String
+  type        String   // info, success, warning, error
+  read        Boolean  @default(false)
+  link        String?
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id])
+}
