@@ -17,6 +17,8 @@ import TicketingDashboard from '@/components/modules/ticketing-dashboard';
 import AdminDashboard from '@/components/modules/admin-dashboard';
 import JobDetail from '@/components/modules/job-detail';
 import ReturneeRegistry from '@/components/modules/returnee-registry';
+import TrainingListing from '@/components/modules/training-listing';
+import TrainingDetail from '@/components/modules/training-detail';
 import {
   Menu, LogOut, Home as HomeIcon, Briefcase, User, Globe,
   GraduationCap, Shield, Plane, Ticket, LayoutDashboard, Users
@@ -35,6 +37,7 @@ export default function HomePage() {
     if (!currentUser) {
       return [
         { view: 'landing', label: 'Home', icon: HomeIcon },
+        { view: 'training-listing', label: 'Training', icon: GraduationCap },
         { view: 'returnee-registry', label: 'Returnee Registry', icon: Globe },
       ];
     }
@@ -45,6 +48,7 @@ export default function HomePage() {
     if (currentUser.role === 'candidate') {
       base.push(
         { view: 'landing', label: 'Browse Jobs', icon: Briefcase },
+        { view: 'training-listing', label: 'Training', icon: GraduationCap },
         { view: 'returnee-registry', label: 'Returnee Registry', icon: Globe },
       );
     }
@@ -69,6 +73,8 @@ export default function HomePage() {
       case 'admin-dashboard': return <AdminDashboard />;
       case 'job-detail': return <JobDetail />;
       case 'returnee-registry': return <ReturneeRegistry />;
+      case 'training-listing': return <TrainingListing />;
+      case 'training-detail': return <TrainingDetail />;
       default: return <LandingPage />;
     }
   };
@@ -195,7 +201,9 @@ export default function HomePage() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {currentUser ? (
+        {(currentView === 'landing' || currentView === 'training-listing') ? (
+          renderContent()
+        ) : currentUser ? (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             {renderContent()}
           </div>

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { User, Job, Application, TrainingProvider, ReturneeMigrant, Notification, ViewType, UserRole } from './types';
+import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole } from './types';
 
 // ============ MOCK DATA ============
 
@@ -75,7 +75,7 @@ const mockUsers: User[] = [
 const countryFlags: Record<string, string> = {
   'Saudi Arabia': '🇸🇦', 'UAE': '🇦🇪', 'Malaysia': '🇲🇾', 'Australia': '🇦🇺',
   'Qatar': '🇶🇦', 'Oman': '🇴🇲', 'Kuwait': '🇰🇼', 'Singapore': '🇸🇬',
-  'Japan': '🇯🇵', 'South Korea': '🇰🇷', 'Bahrain': '🇧🇭', 'Jordan': '🇯🇴'
+  'Japan': '🇯🇵', 'South Korea': '🇰🇷', 'Bahrain': '🇧🇭', 'Jordan': '🇯🇴', 'Maldives': '🇲🇻'
 };
 
 const mockJobs: Job[] = [
@@ -136,7 +136,7 @@ const mockJobs: Job[] = [
   {
     id: 'j7', title: 'Scaffold Builder - Industrial Plant', category: 'Construction', country: 'Kuwait',
     requiredCount: 6, filledCount: 1, salary: 'KWD 250-350/month',
-    description: 'Industrial plant maintenance project in Kuwait City requires experienced scaffold builders. Must be able to erect and dismantle various types of scaffolding systems safely. Work involves heights and outdoor conditions. Safety certification is mandatory.',
+    description: 'Industrial plant maintenance project in Kuwait City requires experienced scaffold builders.',
     skills: ['Scaffolding', 'Safety Protocols', 'Blueprint Reading', 'Rigging'],
     qualifications: 'Scaffolding certification, minimum 2 years industrial experience', ageMin: 25, ageMax: 45,
     status: 'active', postedBy: 'u6', postedByName: 'Global Recruitment Ltd',
@@ -145,7 +145,7 @@ const mockJobs: Job[] = [
   {
     id: 'j8', title: 'AC Technician - HVAC Company', category: 'AC Technician', country: 'UAE',
     requiredCount: 4, filledCount: 0, salary: 'AED 3,000-4,000/month',
-    description: 'HVAC maintenance company in Abu Dhabi is hiring experienced AC technicians for installation, repair, and maintenance of central and split AC systems. Must be able to diagnose faults, replace components, and perform preventive maintenance on commercial and residential systems.',
+    description: 'HVAC maintenance company in Abu Dhabi is hiring experienced AC technicians.',
     skills: ['AC Installation', 'System Diagnostics', 'Preventive Maintenance', 'Refrigerant Handling'],
     qualifications: 'HVAC diploma, minimum 3 years experience', ageMin: 24, ageMax: 42,
     status: 'active', postedBy: 'u7', postedByName: 'Asia Overseas Agency',
@@ -154,7 +154,7 @@ const mockJobs: Job[] = [
   {
     id: 'j9', title: 'Plumber - Hotel Resort', category: 'Plumber', country: 'Maldives',
     requiredCount: 3, filledCount: 0, salary: 'USD 600-800/month',
-    description: 'Luxury resort in the Maldives is hiring experienced plumbers for maintenance of water supply systems, drainage, and swimming pool systems. Must be experienced with both residential and commercial plumbing systems. Accommodation and meals provided on the island.',
+    description: 'Luxury resort in the Maldives is hiring experienced plumbers.',
     skills: ['Plumbing', 'Pipe Fitting', 'Water Systems', 'Pool Maintenance'],
     qualifications: 'Plumbing certification, minimum 2 years experience', ageMin: 23, ageMax: 45,
     status: 'active', postedBy: 'u6', postedByName: 'Global Recruitment Ltd',
@@ -163,7 +163,7 @@ const mockJobs: Job[] = [
   {
     id: 'j10', title: 'Caregiver - Aged Care Facility', category: 'Caregiver', country: 'Australia',
     requiredCount: 8, filledCount: 2, salary: 'AUD 2,500-3,200/fortnight',
-    description: 'Aged care facility in Sydney requires compassionate caregivers for elderly residents. Responsibilities include personal care, mobility assistance, medication reminders, and social activities. Must have empathy, patience, and excellent communication skills. English proficiency at IELTS 5.5 or above required.',
+    description: 'Aged care facility in Sydney requires compassionate caregivers for elderly residents.',
     skills: ['Elderly Care', 'Personal Care', 'Medication Management', 'Communication'],
     qualifications: 'Certificate III in Individual Support or equivalent, IELTS 5.5+', ageMin: 25, ageMax: 45,
     status: 'active', postedBy: 'u7', postedByName: 'Asia Overseas Agency',
@@ -229,6 +229,161 @@ const mockTrainingProviders: TrainingProvider[] = [
   { id: 'tp4', name: 'ProSkill International', type: 'private', address: 'Dhanmondi, Dhaka', phone: '+8802-9612345', categories: ['Chef', 'Hospitality', 'Food Safety', 'Hotel Management'], rating: 4.7 },
 ];
 
+// ===== NEW: Training Courses Mock Data =====
+const mockTrainingCourses: TrainingCourse[] = [
+  {
+    id: 'tc1', title: 'Advanced Welding Certification', category: 'Welding', agencyId: 'u8', agencyName: 'TechSkill Training Center',
+    description: 'Comprehensive welding training covering TIG, MIG, and arc welding techniques. This course prepares candidates for overseas welding positions in oil & gas, construction, and manufacturing sectors. Includes hands-on practice with real welding equipment, safety protocols, and blueprint reading. Upon completion, candidates receive an internationally recognized welding certification that is accepted by employers in Saudi Arabia, UAE, Qatar, and Malaysia.',
+    skills: ['TIG Welding', 'MIG Welding', 'Arc Welding', 'Blueprint Reading', 'Safety Protocols'],
+    qualifications: 'Minimum SSC pass, basic welding knowledge preferred', duration: '30 Days', durationDays: 30,
+    mode: 'Offline', location: 'Gulshan-2, Dhaka', seatCapacity: 20, seatsFilled: 14,
+    fees: 'BDT 8,000', feesAmount: 8000, certification: true, certificationDetails: 'Internationally recognized welding certification valid for 3 years',
+    schedule: 'Mon-Fri, 9:00 AM - 5:00 PM', trainerInfo: 'Engr. Mohammad Ali - 15 years welding experience, AWS Certified',
+    destinationCountry: 'Saudi Arabia', featured: true, published: true, status: 'open',
+    createdAt: '2025-02-01T10:00:00Z', updatedAt: '2025-03-15T10:00:00Z'
+  },
+  {
+    id: 'tc2', title: 'Professional Driving & Safety Course', category: 'Driving', agencyId: 'u9', agencyName: 'BMET Training Institute',
+    description: 'Intensive driving course designed for overseas employment in the Middle East. Covers heavy vehicle operation, defensive driving, GPS navigation, and basic vehicle maintenance. The course includes both classroom theory and extensive practical driving sessions. Candidates also receive training on Middle Eastern traffic laws, road signs, and cultural norms related to driving. Successful candidates receive a BMET-certified driving qualification.',
+    skills: ['Heavy Vehicle Operation', 'Defensive Driving', 'GPS Navigation', 'Vehicle Maintenance', 'Traffic Laws'],
+    qualifications: 'Valid driving license, minimum 2 years driving experience', duration: '21 Days', durationDays: 21,
+    mode: 'Offline', location: 'Eskaton, Dhaka', seatCapacity: 15, seatsFilled: 8,
+    fees: 'Free', feesAmount: 0, certification: true, certificationDetails: 'BMET Certified Driving Qualification',
+    schedule: 'Sat-Thu, 8:00 AM - 4:00 PM', trainerInfo: 'Md. Jahangir Alam - Former Saudi Arabia transport supervisor',
+    destinationCountry: 'Saudi Arabia', featured: true, published: true, status: 'open',
+    createdAt: '2025-02-05T10:00:00Z', updatedAt: '2025-03-10T10:00:00Z'
+  },
+  {
+    id: 'tc3', title: 'Nursing Assistant Certification', category: 'Nursing', agencyId: 'u9', agencyName: 'BMET Training Institute',
+    description: 'A government-subsidized nursing assistant training program designed for candidates seeking overseas nursing positions. The curriculum covers patient care fundamentals, medication administration, IV therapy, emergency response, and infection control. Includes clinical practice at partnered hospitals. This certification is recognized by healthcare authorities in Malaysia, Singapore, and Middle Eastern countries.',
+    skills: ['Patient Care', 'IV Therapy', 'Medication Administration', 'Emergency Response', 'Infection Control'],
+    qualifications: 'HSC pass with Science background, age 21-40', duration: '45 Days', durationDays: 45,
+    mode: 'Offline', location: 'Eskaton, Dhaka', seatCapacity: 25, seatsFilled: 18,
+    fees: 'Free', feesAmount: 0, certification: true, certificationDetails: 'Government-recognized Nursing Assistant Certificate',
+    schedule: 'Sat-Thu, 9:00 AM - 5:00 PM', trainerInfo: 'Dr. Salma Begum - Senior Nurse Educator, BSc Nursing',
+    destinationCountry: 'Malaysia', featured: true, published: true, status: 'open',
+    createdAt: '2025-02-10T10:00:00Z', updatedAt: '2025-03-12T10:00:00Z'
+  },
+  {
+    id: 'tc4', title: 'Culinary Arts & Food Safety', category: 'Hospitality', agencyId: 'u8', agencyName: 'TechSkill Training Center',
+    description: 'Professional culinary training for aspiring chefs targeting hospitality jobs in UAE, Qatar, and Saudi Arabia. Covers international cuisine preparation, food safety standards (HACCP), kitchen management, menu planning, and presentation techniques. The course includes live kitchen sessions where students prepare meals for real service. Graduates receive a culinary certification recognized by international hotel chains.',
+    skills: ['International Cuisine', 'Food Safety (HACCP)', 'Kitchen Management', 'Menu Planning', 'Food Presentation'],
+    qualifications: 'Minimum SSC pass, basic cooking experience', duration: '30 Days', durationDays: 30,
+    mode: 'Offline', location: 'Gulshan-2, Dhaka', seatCapacity: 12, seatsFilled: 6,
+    fees: 'BDT 12,000', feesAmount: 12000, certification: true, certificationDetails: 'HACCP-certified Culinary Diploma',
+    schedule: 'Mon-Fri, 10:00 AM - 6:00 PM', trainerInfo: 'Chef Rashid Ahmed - 12 years experience in 5-star hotels',
+    destinationCountry: 'UAE', featured: true, published: true, status: 'open',
+    createdAt: '2025-02-15T10:00:00Z', updatedAt: '2025-03-14T10:00:00Z'
+  },
+  {
+    id: 'tc5', title: 'Electrician Trade Certification', category: 'Electrician', agencyId: 'u8', agencyName: 'TechSkill Training Center',
+    description: 'Trade certification course for electricians seeking employment in Qatar, Saudi Arabia, and Kuwait. Training covers industrial and residential electrical systems, panel board installation, wiring standards, motor control, and troubleshooting. Safety training per IEC standards is included. Practical sessions involve real installation projects.',
+    skills: ['Electrical Wiring', 'Panel Board Installation', 'Motor Control', 'Troubleshooting', 'IEC Safety Standards'],
+    qualifications: 'Minimum SSC with vocational training, 1 year experience', duration: '25 Days', durationDays: 25,
+    mode: 'Offline', location: 'Gulshan-2, Dhaka', seatCapacity: 18, seatsFilled: 10,
+    fees: 'BDT 7,500', feesAmount: 7500, certification: true, certificationDetails: 'Trade Certificate in Electrical Work',
+    schedule: 'Mon-Sat, 9:00 AM - 4:00 PM', trainerInfo: 'Engr. Shahidul Islam - Licensed Electrical Engineer',
+    destinationCountry: 'Qatar', featured: false, published: true, status: 'open',
+    createdAt: '2025-02-20T10:00:00Z', updatedAt: '2025-03-08T10:00:00Z'
+  },
+  {
+    id: 'tc6', title: 'Caregiver Training Program', category: 'Caregiving', agencyId: 'u9', agencyName: 'BMET Training Institute',
+    description: 'Comprehensive caregiver training for elderly care and disability support positions in Australia, Japan, and South Korea. Covers personal care assistance, mobility support, medication management, first aid, and communication skills. English language training included for Australia-bound candidates. Practical placement at local care facilities is part of the curriculum.',
+    skills: ['Elderly Care', 'Personal Care', 'Medication Management', 'First Aid', 'English Communication'],
+    qualifications: 'HSC pass, good health, empathetic nature', duration: '60 Days', durationDays: 60,
+    mode: 'Hybrid', location: 'Eskaton, Dhaka + Online', seatCapacity: 20, seatsFilled: 12,
+    fees: 'Free', feesAmount: 0, certification: true, certificationDetails: 'Caregiver Certificate + First Aid Certificate',
+    schedule: 'Sat-Thu, 9:00 AM - 3:00 PM + Online modules', trainerInfo: 'Nurjahan Akter - Certified Geriatric Care Specialist',
+    destinationCountry: 'Australia', featured: false, published: true, status: 'open',
+    createdAt: '2025-02-25T10:00:00Z', updatedAt: '2025-03-16T10:00:00Z'
+  },
+  {
+    id: 'tc7', title: 'HVAC & AC Technician Training', category: 'AC Technician', agencyId: 'u8', agencyName: 'TechSkill Training Center',
+    description: 'Specialized training for air conditioning and refrigeration technicians. Covers split AC, central AC, and chiller systems. Includes installation, repair, preventive maintenance, and refrigerant handling certification. Candidates gain hands-on experience with major AC brands used in the Gulf region.',
+    skills: ['AC Installation', 'Central AC Systems', 'Refrigerant Handling', 'Preventive Maintenance', 'System Diagnostics'],
+    qualifications: 'Minimum SSC with vocational training', duration: '30 Days', durationDays: 30,
+    mode: 'Offline', location: 'Gulshan-2, Dhaka', seatCapacity: 15, seatsFilled: 5,
+    fees: 'BDT 10,000', feesAmount: 10000, certification: true, certificationDetails: 'HVAC Technician Certificate + Refrigerant Handling License',
+    schedule: 'Mon-Fri, 9:00 AM - 5:00 PM', trainerInfo: 'Engr. Kamal Hossain - HVAC Specialist, 10 years Gulf experience',
+    destinationCountry: 'UAE', featured: false, published: true, status: 'open',
+    createdAt: '2025-03-01T10:00:00Z', updatedAt: '2025-03-18T10:00:00Z'
+  },
+  {
+    id: 'tc8', title: 'Scaffolding & Safety Certification', category: 'Scaffolding', agencyId: 'u9', agencyName: 'BMET Training Institute',
+    description: 'Safety-focused scaffolding training for construction workers targeting Kuwait and Saudi Arabia. Covers scaffold erection, dismantling, inspection, and fall protection. Includes OSHA-aligned safety training and working at heights certification. Government-subsidized course with high placement rate.',
+    skills: ['Scaffold Erection', 'Dismantling', 'Safety Inspection', 'Fall Protection', 'Working at Heights'],
+    qualifications: 'Physically fit, minimum age 22', duration: '15 Days', durationDays: 15,
+    mode: 'Offline', location: 'Eskaton, Dhaka', seatCapacity: 20, seatsFilled: 16,
+    fees: 'Free', feesAmount: 0, certification: true, certificationDetails: 'Scaffolding Safety Certificate + OSHA Card',
+    schedule: 'Sat-Thu, 8:00 AM - 2:00 PM', trainerInfo: 'Md. Faruk - Certified Safety Officer, 8 years Kuwait experience',
+    destinationCountry: 'Kuwait', featured: false, published: true, status: 'open',
+    createdAt: '2025-03-05T10:00:00Z', updatedAt: '2025-03-20T10:00:00Z'
+  },
+  {
+    id: 'tc9', title: 'Domestic Worker Orientation Program', category: 'Domestic Work', agencyId: 'u9', agencyName: 'BMET Training Institute',
+    description: 'Mandatory orientation and skills training for domestic workers going to the Middle East. Covers household management, cooking, childcare, elderly care, and basic Arabic language. Includes cultural orientation, workers rights awareness, and emergency procedures. This is a BMET-required course for all domestic worker migrants.',
+    skills: ['Household Management', 'Cooking', 'Childcare', 'Basic Arabic', 'Workers Rights'],
+    qualifications: 'Minimum age 22, willing to work abroad', duration: '14 Days', durationDays: 14,
+    mode: 'Offline', location: 'Eskaton, Dhaka', seatCapacity: 30, seatsFilled: 22,
+    fees: 'Free', feesAmount: 0, certification: true, certificationDetails: 'BMET Domestic Worker Clearance Certificate',
+    schedule: 'Sat-Thu, 9:00 AM - 1:00 PM', trainerInfo: 'Social Worker Team - BMET certified trainers',
+    destinationCountry: 'Oman', featured: false, published: true, status: 'open',
+    createdAt: '2025-03-08T10:00:00Z', updatedAt: '2025-03-22T10:00:00Z'
+  },
+  {
+    id: 'tc10', title: 'Online Plumbing Skills Upgrade', category: 'Plumbing', agencyId: 'u8', agencyName: 'TechSkill Training Center',
+    description: 'An online skills upgrade course for experienced plumbers seeking international placements. Covers modern plumbing techniques, water supply systems, drainage design, swimming pool maintenance, and international plumbing codes. Includes video tutorials and virtual lab simulations. Final assessment is conducted in-person.',
+    skills: ['Modern Plumbing', 'Drainage Systems', 'Pool Maintenance', 'International Codes', 'Water Supply Design'],
+    qualifications: 'Existing plumbing experience or vocational certificate', duration: '20 Days', durationDays: 20,
+    mode: 'Online', location: 'Online (Assessment at Gulshan-2, Dhaka)', seatCapacity: 40, seatsFilled: 15,
+    fees: 'BDT 4,000', feesAmount: 4000, certification: true, certificationDetails: 'Plumbing Skills Certificate',
+    schedule: 'Self-paced + Weekly live sessions (Sat 10AM-12PM)', trainerInfo: 'Engr. Rafiqul Islam - Plumbing Consultant',
+    featured: false, published: true, status: 'open',
+    createdAt: '2025-03-10T10:00:00Z', updatedAt: '2025-03-24T10:00:00Z'
+  }
+];
+
+// ===== NEW: Training Enrollments Mock Data =====
+const mockTrainingEnrollments: TrainingEnrollment[] = [
+  {
+    id: 'te1', courseId: 'tc1', candidateId: 'u1', agencyId: 'u8',
+    status: 'completed', enrollmentType: 'recruiter_assigned', batch: 'WEL-2025-B1',
+    attendance: 95, performanceRating: 4, candidateFeedback: 'Excellent training program. Instructors were very knowledgeable.',
+    agencyRemarks: 'Good performance. Ready for deployment.', certificateUrl: '#',
+    applicationId: 'a1', enrolledAt: '2025-03-03T10:00:00Z', completedAt: '2025-04-02T10:00:00Z'
+  },
+  {
+    id: 'te2', courseId: 'tc4', candidateId: 'u2', agencyId: 'u8',
+    status: 'ongoing', enrollmentType: 'recruiter_assigned', batch: 'HOS-2025-B1',
+    attendance: 80, performanceRating: 0,
+    applicationId: 'a2', enrolledAt: '2025-03-07T10:00:00Z'
+  },
+  {
+    id: 'te3', courseId: 'tc3', candidateId: 'u3', agencyId: 'u9',
+    status: 'certified', enrollmentType: 'self', batch: 'NUR-2025-B2',
+    attendance: 100, performanceRating: 5, candidateFeedback: 'The nursing training was comprehensive and well-structured. Helped me pass the Malaysia licensing exam.',
+    agencyRemarks: 'Outstanding candidate. Top of the class.', certificateUrl: '#',
+    enrolledAt: '2025-02-15T10:00:00Z', completedAt: '2025-04-01T10:00:00Z'
+  },
+  {
+    id: 'te4', courseId: 'tc2', candidateId: 'u4', agencyId: 'u9',
+    status: 'pending', enrollmentType: 'self',
+    enrolledAt: '2025-03-20T10:00:00Z'
+  },
+  {
+    id: 'te5', courseId: 'tc9', candidateId: 'u5', agencyId: 'u9',
+    status: 'completed', enrollmentType: 'recruiter_assigned', batch: 'DOM-2025-B3',
+    attendance: 92, performanceRating: 4, candidateFeedback: 'Good orientation. The Arabic language basics were very helpful.',
+    agencyRemarks: 'Completed successfully. Culturally prepared.', certificateUrl: '#',
+    applicationId: 'a8', enrolledAt: '2025-03-15T10:00:00Z', completedAt: '2025-03-29T10:00:00Z'
+  },
+  {
+    id: 'te6', courseId: 'tc6', candidateId: 'u5', agencyId: 'u9',
+    status: 'pending', enrollmentType: 'self',
+    enrolledAt: '2025-03-22T10:00:00Z'
+  }
+];
+
 const mockReturnees: ReturneeMigrant[] = [
   {
     id: 'r1', userId: 'u2', previousCountry: 'UAE', previousJobRole: 'Chef',
@@ -253,7 +408,7 @@ const mockReturnees: ReturneeMigrant[] = [
 const mockNotifications: Notification[] = [
   { id: 'n1', userId: 'u1', title: 'Application Update', message: 'Your application for Senior Welder has been moved to Visa Processing stage.', type: 'success', read: false, createdAt: '2025-03-20T10:00:00Z' },
   { id: 'n2', userId: 'u1', title: 'Training Completed', message: 'Your welding training at TechSkill Training Center has been marked as completed.', type: 'success', read: false, createdAt: '2025-03-18T10:00:00Z' },
-  { id: 'n3', userId: 'u2', title: 'Training Enrollment', message: 'You have been enrolled in Chef certification training at BMET Training Institute.', type: 'info', read: true, createdAt: '2025-03-15T10:00:00Z' },
+  { id: 'n3', userId: 'u2', title: 'Training Enrollment', message: 'You have been enrolled in Culinary Arts & Food Safety training at TechSkill Training Center.', type: 'info', read: true, createdAt: '2025-03-15T10:00:00Z' },
   { id: 'n4', userId: 'u6', title: 'New Application', message: 'Rahim Uddin has applied for your Scaffold Builder position.', type: 'info', read: false, createdAt: '2025-03-16T10:00:00Z' },
   { id: 'n5', userId: 'u6', title: 'Visa Update', message: 'VisaPro Services has updated visa status to Processing for Rahim Uddin.', type: 'info', read: true, createdAt: '2025-03-20T10:00:00Z' },
   { id: 'n6', userId: 'u3', title: 'Application Completed', message: 'Congratulations! Your application for Registered Nurse - Hospital has been completed. Ticket has been issued.', type: 'success', read: false, createdAt: '2025-03-25T10:00:00Z' },
@@ -261,44 +416,53 @@ const mockNotifications: Notification[] = [
   { id: 'n8', userId: 'u10', title: 'New Visa Assignment', message: 'Fatima Begum has been assigned for visa processing.', type: 'info', read: false, createdAt: '2025-03-19T10:00:00Z' },
   { id: 'n9', userId: 'u12', title: 'Ticket Processing Complete', message: 'Ticket for Fatima Begum (Malaysia) has been issued successfully.', type: 'success', read: true, createdAt: '2025-03-25T10:00:00Z' },
   { id: 'n10', userId: 'u4', title: 'Application Under Review', message: 'Your application for Heavy Vehicle Driver position is under screening.', type: 'info', read: false, createdAt: '2025-03-11T10:00:00Z' },
+  { id: 'n11', userId: 'u4', title: 'Enrollment Confirmed', message: 'Your enrollment for Professional Driving & Safety Course has been confirmed.', type: 'success', read: false, createdAt: '2025-03-20T10:00:00Z' },
+  { id: 'n12', userId: 'u3', title: 'Training Certification', message: 'Congratulations! You have been certified for Nursing Assistant Certification.', type: 'success', read: false, createdAt: '2025-04-01T10:00:00Z' },
 ];
 
 // ============ ZUSTAND STORE ============
 
 interface AppState {
-  // Current user & auth
   currentUser: User | null;
   currentView: ViewType;
   selectedJobId: string | null;
+  selectedTrainingId: string | null;
 
-  // Data
   users: User[];
   jobs: Job[];
   applications: Application[];
   trainingProviders: TrainingProvider[];
+  trainingCourses: TrainingCourse[];
+  trainingEnrollments: TrainingEnrollment[];
   returnees: ReturneeMigrant[];
   notifications: Notification[];
 
-  // UI State
   searchQuery: string;
   filterCategory: string;
   filterCountry: string;
+  trainingSearchQuery: string;
+  trainingFilterCategory: string;
+  trainingFilterMode: string;
+  trainingFilterLocation: string;
   showAuthDialog: boolean;
   authMode: 'login' | 'register';
   sidebarOpen: boolean;
 
-  // Actions
   setCurrentUser: (user: User | null) => void;
   setCurrentView: (view: ViewType) => void;
   setSelectedJobId: (id: string | null) => void;
+  setSelectedTrainingId: (id: string | null) => void;
   setSearchQuery: (q: string) => void;
   setFilterCategory: (c: string) => void;
   setFilterCountry: (c: string) => void;
+  setTrainingSearchQuery: (q: string) => void;
+  setTrainingFilterCategory: (c: string) => void;
+  setTrainingFilterMode: (m: string) => void;
+  setTrainingFilterLocation: (l: string) => void;
   setShowAuthDialog: (show: boolean) => void;
   setAuthMode: (mode: 'login' | 'register') => void;
   setSidebarOpen: (open: boolean) => void;
 
-  // Data actions
   addJob: (job: Job) => void;
   updateJob: (id: string, updates: Partial<Job>) => void;
   addApplication: (app: Application) => void;
@@ -307,6 +471,12 @@ interface AppState {
   markNotificationRead: (id: string) => void;
   addReturnee: (r: ReturneeMigrant) => void;
   addUser: (u: User) => void;
+
+  // Training actions
+  addTrainingCourse: (course: TrainingCourse) => void;
+  updateTrainingCourse: (id: string, updates: Partial<TrainingCourse>) => void;
+  addTrainingEnrollment: (enrollment: TrainingEnrollment) => void;
+  updateTrainingEnrollment: (id: string, updates: Partial<TrainingEnrollment>) => void;
 
   // Derived
   getFilteredJobs: () => Job[];
@@ -319,23 +489,38 @@ interface AppState {
   getApplicationsByTicketAgency: (agencyId: string) => Application[];
   getNotificationsByUser: (userId: string) => Notification[];
   getUnreadNotificationCount: (userId: string) => number;
+
+  // Training derived
+  getFilteredTrainingCourses: () => TrainingCourse[];
+  getTrainingCourseById: (id: string) => TrainingCourse | undefined;
+  getEnrollmentsByCandidate: (candidateId: string) => TrainingEnrollment[];
+  getEnrollmentsByCourse: (courseId: string) => TrainingEnrollment[];
+  getEnrollmentsByAgency: (agencyId: string) => TrainingEnrollment[];
+  getCoursesByAgency: (agencyId: string) => TrainingCourse[];
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
   currentUser: null,
   currentView: 'landing',
   selectedJobId: null,
+  selectedTrainingId: null,
 
   users: mockUsers,
   jobs: mockJobs,
   applications: mockApplications,
   trainingProviders: mockTrainingProviders,
+  trainingCourses: mockTrainingCourses,
+  trainingEnrollments: mockTrainingEnrollments,
   returnees: mockReturnees,
   notifications: mockNotifications,
 
   searchQuery: '',
   filterCategory: '',
   filterCountry: '',
+  trainingSearchQuery: '',
+  trainingFilterCategory: '',
+  trainingFilterMode: '',
+  trainingFilterLocation: '',
   showAuthDialog: false,
   authMode: 'login',
   sidebarOpen: false,
@@ -343,9 +528,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   setCurrentUser: (user) => set({ currentUser: user }),
   setCurrentView: (view) => set({ currentView: view }),
   setSelectedJobId: (id) => set({ selectedJobId: id }),
+  setSelectedTrainingId: (id) => set({ selectedTrainingId: id }),
   setSearchQuery: (q) => set({ searchQuery: q }),
   setFilterCategory: (c) => set({ filterCategory: c }),
   setFilterCountry: (c) => set({ filterCountry: c }),
+  setTrainingSearchQuery: (q) => set({ trainingSearchQuery: q }),
+  setTrainingFilterCategory: (c) => set({ trainingFilterCategory: c }),
+  setTrainingFilterMode: (m) => set({ trainingFilterMode: m }),
+  setTrainingFilterLocation: (l) => set({ trainingFilterLocation: l }),
   setShowAuthDialog: (show) => set({ showAuthDialog: show }),
   setAuthMode: (mode) => set({ authMode: mode }),
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
@@ -365,14 +555,24 @@ export const useAppStore = create<AppState>((set, get) => ({
   addReturnee: (r) => set((s) => ({ returnees: [...s.returnees, r] })),
   addUser: (u) => set((s) => ({ users: [...s.users, u] })),
 
+  // Training actions
+  addTrainingCourse: (course) => set((s) => ({ trainingCourses: [...s.trainingCourses, course] })),
+  updateTrainingCourse: (id, updates) => set((s) => ({
+    trainingCourses: s.trainingCourses.map((c) => c.id === id ? { ...c, ...updates } : c)
+  })),
+  addTrainingEnrollment: (enrollment) => set((s) => ({ trainingEnrollments: [...s.trainingEnrollments, enrollment] })),
+  updateTrainingEnrollment: (id, updates) => set((s) => ({
+    trainingEnrollments: s.trainingEnrollments.map((e) => e.id === id ? { ...e, ...updates } : e)
+  })),
+
   getFilteredJobs: () => {
     const { jobs, searchQuery, filterCategory, filterCountry } = get();
     return jobs.filter((j) => {
       if (j.status !== 'active') return false;
       if (searchQuery && !j.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
           !j.description.toLowerCase().includes(searchQuery.toLowerCase())) return false;
-      if (filterCategory && j.category !== filterCategory) return false;
-      if (filterCountry && j.country !== filterCountry) return false;
+      if (filterCategory && filterCategory !== 'all' && j.category !== filterCategory) return false;
+      if (filterCountry && filterCountry !== 'all' && j.country !== filterCountry) return false;
       return true;
     });
   },
@@ -453,6 +653,60 @@ export const useAppStore = create<AppState>((set, get) => ({
   getUnreadNotificationCount: (userId) => {
     return get().notifications.filter((n) => n.userId === userId && !n.read).length;
   },
+
+  // Training derived
+  getFilteredTrainingCourses: () => {
+    const { trainingCourses, trainingSearchQuery, trainingFilterCategory, trainingFilterMode, trainingFilterLocation } = get();
+    return trainingCourses.filter((c) => {
+      if (!c.published) return false;
+      if (trainingSearchQuery && !c.title.toLowerCase().includes(trainingSearchQuery.toLowerCase()) &&
+          !c.description.toLowerCase().includes(trainingSearchQuery.toLowerCase()) &&
+          !c.category.toLowerCase().includes(trainingSearchQuery.toLowerCase())) return false;
+      if (trainingFilterCategory && trainingFilterCategory !== 'all' && c.category !== trainingFilterCategory) return false;
+      if (trainingFilterMode && trainingFilterMode !== 'all' && c.mode !== trainingFilterMode) return false;
+      if (trainingFilterLocation && trainingFilterLocation !== 'all' && !c.location.toLowerCase().includes(trainingFilterLocation.toLowerCase())) return false;
+      return true;
+    });
+  },
+
+  getTrainingCourseById: (id) => get().trainingCourses.find((c) => c.id === id),
+
+  getEnrollmentsByCandidate: (candidateId) => {
+    const { trainingEnrollments, trainingCourses, users } = get();
+    return trainingEnrollments
+      .filter((e) => e.candidateId === candidateId)
+      .map((e) => ({
+        ...e,
+        course: trainingCourses.find((c) => c.id === e.courseId),
+        candidate: users.find((u) => u.id === e.candidateId)
+      }));
+  },
+
+  getEnrollmentsByCourse: (courseId) => {
+    const { trainingEnrollments, trainingCourses, users } = get();
+    return trainingEnrollments
+      .filter((e) => e.courseId === courseId)
+      .map((e) => ({
+        ...e,
+        course: trainingCourses.find((c) => c.id === e.courseId),
+        candidate: users.find((u) => u.id === e.candidateId)
+      }));
+  },
+
+  getEnrollmentsByAgency: (agencyId) => {
+    const { trainingEnrollments, trainingCourses, users } = get();
+    return trainingEnrollments
+      .filter((e) => e.agencyId === agencyId)
+      .map((e) => ({
+        ...e,
+        course: trainingCourses.find((c) => c.id === e.courseId),
+        candidate: users.find((u) => u.id === e.candidateId)
+      }));
+  },
+
+  getCoursesByAgency: (agencyId) => {
+    return get().trainingCourses.filter((c) => c.agencyId === agencyId);
+  },
 }));
 
 export const countryFlagsMap = countryFlags;
@@ -491,13 +745,14 @@ export const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-gray-100 text-gray-800',
   enrolled: 'bg-purple-100 text-purple-800',
   in_progress: 'bg-blue-100 text-blue-800',
-  completed: 'bg-green-200 text-green-900',
   certified: 'bg-emerald-200 text-emerald-900',
   submitted: 'bg-blue-100 text-blue-800',
   processing: 'bg-yellow-100 text-yellow-800',
   approved: 'bg-green-200 text-green-900',
   documents_verified: 'bg-cyan-100 text-cyan-800',
   ticket_issued: 'bg-teal-100 text-teal-800',
+  // Training enrollment statuses
+  ongoing: 'bg-blue-100 text-blue-800',
 };
 
 export const STATUS_LABELS: Record<string, string> = {
@@ -512,7 +767,7 @@ export const STATUS_LABELS: Record<string, string> = {
   ticket_completed: 'Ticket Completed',
   completed: 'Completed',
   rejected: 'Rejected',
-  pending: 'Pending',
+  pending: 'Pending Approval',
   enrolled: 'Enrolled',
   in_progress: 'In Progress',
   certified: 'Certified',
@@ -521,4 +776,6 @@ export const STATUS_LABELS: Record<string, string> = {
   approved: 'Approved',
   documents_verified: 'Documents Verified',
   ticket_issued: 'Ticket Issued',
+  // Training enrollment statuses
+  ongoing: 'Ongoing',
 };

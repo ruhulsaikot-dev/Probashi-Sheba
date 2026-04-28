@@ -6,12 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap } from 'lucide-react';
+import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star } from 'lucide-react';
 import type { Job } from '@/lib/types';
 
 export default function LandingPage() {
   const { getFilteredJobs, setCurrentView, setSelectedJobId, setShowAuthDialog, setAuthMode,
-          searchQuery, setSearchQuery, filterCategory, setFilterCategory, filterCountry, setFilterCountry, currentUser } = useAppStore();
+          searchQuery, setSearchQuery, filterCategory, setFilterCategory, filterCountry, setFilterCountry, currentUser,
+          trainingCourses, setSelectedTrainingId } = useAppStore();
 
   const filteredJobs = getFilteredJobs();
 
@@ -103,6 +104,49 @@ export default function LandingPage() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== NEW: Training & Skill Development Section ===== */}
+      <section className="py-12 md:py-16 bg-gradient-to-b from-purple-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <Badge className="mb-3 bg-purple-100 text-purple-700">Get Certified, Get Hired</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">Training & Skill Development</h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Professional training programs to prepare you for overseas employment. Get certified and boost your job prospects.</p>
+          </div>
+
+          {/* Featured Training Cards */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            {trainingCourses.filter(c => c.featured && c.published).slice(0, 4).map(course => (
+              <Card key={course.id} className="border-0 shadow-md hover:shadow-lg transition-shadow cursor-pointer group border-t-4 border-t-purple-400"
+                onClick={() => { setSelectedTrainingId(course.id); setCurrentView('training-detail'); }}>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Badge variant="secondary" className="bg-purple-50 text-purple-700 text-xs">{course.category}</Badge>
+                    {course.feesAmount === 0 && <Badge className="bg-emerald-100 text-emerald-700 text-xs">Free</Badge>}
+                  </div>
+                  <h4 className="font-semibold text-sm mb-2 group-hover:text-purple-700 transition-colors line-clamp-2">{course.title}</h4>
+                  <div className="space-y-1 text-xs text-gray-500">
+                    <div className="flex items-center gap-1"><Building2 className="h-3 w-3" /> {course.agencyName}</div>
+                    <div className="flex items-center gap-1"><Clock className="h-3 w-3" /> {course.duration}</div>
+                    <div className="flex items-center gap-1"><Award className="h-3 w-3 text-emerald-500" /> {course.certification ? 'Certified' : 'No Certificate'}</div>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between">
+                    <span className={`text-sm font-semibold ${course.feesAmount === 0 ? 'text-emerald-600' : 'text-gray-800'}`}>{course.fees}</span>
+                    <Button size="sm" variant="ghost" className="text-purple-600 h-7 text-xs">Enroll →</Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <Button size="lg" className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-8 h-12"
+              onClick={() => setCurrentView('training-listing')}>
+              <GraduationCap className="h-5 w-5 mr-2" /> View All Training Programs
+            </Button>
           </div>
         </div>
       </section>

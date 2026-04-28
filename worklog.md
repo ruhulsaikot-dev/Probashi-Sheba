@@ -7,26 +7,41 @@ Task: Build Migrant Job & Workforce Management Platform prototype
 
 Work Log:
 - Initialized Next.js 16 project with fullstack-dev skill
-- Designed and implemented Prisma database schema with 6 models (User, Job, Application, TrainingProvider, ReturneeMigrant, Notification)
-- Created comprehensive Zustand store with mock data for 14 users, 10 jobs, 8 applications, 4 training providers, 3 returnee migrants, and 10 notifications
-- Built Landing Page with hero section, features, smart job search/filter, job cards with country flags and category badges
-- Built Auth Dialog with login/register tabs, quick demo login buttons for all 6 user roles
-- Built Candidate Dashboard with application tracking, workflow progress visualization
-- Built Recruiter Dashboard with job creation, application management, agency assignment workflow, analytics
-- Built Training Dashboard with trainee management, enrollment/training/certification workflow
-- Built Visa Dashboard with document verification, visa processing/approval/rejection workflow
-- Built Ticketing Dashboard with travel document verification, ticket issuance workflow
-- Built Admin Dashboard with pipeline analytics, user management, job overview, returnee registry
-- Built Job Detail page with full job info, skills match, application process preview
-- Built Returnee Migrant Registry with search, filtering, registration dialog
-- Built Notification Panel with real-time notifications, read/unread status, type-based icons
-- Built responsive navigation with role-based menu, mobile sidebar, user profile dropdown
+- Designed Prisma schema, built all 8 core modules with role-based dashboards
+- Created comprehensive Zustand store with mock data for all entities
 
 Stage Summary:
-- Fully functional prototype with 8 core modules
-- 6 role-based dashboards (Candidate, Recruiter, Training Agency, Visa Agency, Ticketing Agency, Admin)
-- End-to-end application workflow: Apply → Screening → Training → Visa → Ticketing → Completion
-- Smart search & filtering by category, country, and keywords
-- Real-time notification system
-- Comprehensive mock data for demonstration
-- All pages rendering successfully (HTTP 200)
+- Fully functional prototype with 8 core modules, 6 role-based dashboards
+- End-to-end workflow from Apply to Completion
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Enhanced Training & Skill Development Module
+
+Work Log:
+- Added TrainingCourse and TrainingEnrollment types with full field sets (duration, mode, location, seatCapacity, fees, certification, schedule, trainerInfo, etc.)
+- Added 10 detailed training course mock data entries covering all categories (Welding, Driving, Nursing, Hospitality, Electrician, Caregiving, AC Technician, Scaffolding, Domestic Work, Plumbing)
+- Added 6 training enrollment mock data entries with various statuses
+- Built Training Listing page with hero section, featured programs, search/filter by category/mode/location, category quick links, CTA section
+- Built Training Detail page with full course info, skills covered, schedule/trainer, seat availability, certification details, enrollment flow with confirmation dialog
+- Updated Candidate Dashboard with new "My Training" tab showing enrollment status tracking (pending/approved/ongoing/completed/certified), certificate download, feedback submission with star rating
+- Completely rebuilt Training Agency Dashboard with:
+  - Course Management: Create course with all fields, publish/unpublish, feature/unfeature
+  - Enrollment Management: View enrolled candidates, approve/reject, assign batch
+  - Training Execution Tracking: Start training, track progress
+  - Completion Management: Mark completed, add remarks, performance rating, issue certificate
+  - Feedback & Evaluation: Candidate performance rating, view candidate feedback
+- Updated Landing Page with new Training & Skill Development section showing featured courses
+- Added Training navigation items for all user roles (candidates get Training nav, guests get Training nav)
+- Added training-listing and training-detail views to main page routing
+- Two entry points implemented: Self-enrollment (independent) and Recruiter-assigned (workflow integrated)
+- Real-time notifications triggered for enrollment, approval, completion, and certification events
+
+Stage Summary:
+- Enhanced Training module with full course lifecycle management
+- 10 training courses with rich details across 10 categories
+- Training enrollment with 6 status stages (pending → approved → ongoing → completed → certified)
+- Both self-enrollment and recruiter-assigned flows working
+- Landing page now features Training section with featured courses
+- All pages compiling and serving correctly (HTTP 200, lint clean)
