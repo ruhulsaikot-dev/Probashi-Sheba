@@ -1,13 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import { useAppStore, JOB_CATEGORIES, COUNTRIES, countryFlagsMap } from '@/lib/store';
 import { AGE_RANGES } from '@/lib/types';
+import { Slider } from '@/components/ui/slider';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star, Calendar } from 'lucide-react';
+import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star, Calendar, X } from 'lucide-react';
 import type { Job } from '@/lib/types';
 
 export default function LandingPage() {
@@ -162,8 +164,8 @@ export default function LandingPage() {
 
           {/* Search & Filters */}
           <div className="bg-white rounded-2xl shadow-lg p-4 md:p-6 mb-8 border">
-            <div className="grid md:grid-cols-5 gap-4">
-              <div className="md:col-span-2 relative">
+            <div className="grid md:grid-cols-4 gap-4">
+              <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
                   placeholder="Search jobs by title, description..."
@@ -196,18 +198,9 @@ export default function LandingPage() {
                   ))}
                 </SelectContent>
               </Select>
-              <Select value={filterAgeRange} onValueChange={setFilterAgeRange}>
-                <SelectTrigger className="h-11">
-                  <Calendar className="h-4 w-4 mr-2 text-gray-400" />
-                  <SelectValue placeholder="All Ages" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Age Ranges</SelectItem>
-                  {AGE_RANGES.map((ar) => (
-                    <SelectItem key={ar.label} value={ar.label}>{ar.label} years</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            </div>
+            <div className="mt-4">
+              <AgeRangeFilter value={filterAgeRange} onChange={setFilterAgeRange} />
             </div>
             {(filterCategory || filterCountry || searchQuery || filterAgeRange) && (
               <div className="mt-3 flex items-center gap-2">
@@ -276,6 +269,76 @@ export default function LandingPage() {
           <p className="text-sm">Migrant Workforce Management Platform — Empowering Global Employment</p>
         </div>
       </footer>
+    </div>
+  );
+}
+
+function AgeRangeFilter({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [sliderValue, setSliderValue] = useState<[number, number]>([18, 65]);
+
+  const handleSliderChange = (vals: number[]) => {
+    const [min, max] = vals as [number, number];
+    setSliderValue([min, max]);
+    // Match to nearest age range
+    if (min <= 18 && max >= 25 && max < 26) onChange('18-25');
+    else if (min >= 26 && min <= 35 && max >= 35 && max < 36) onChange('26-35');
+    else if (min >= 36 && min <= 45 && max >= 45 && max < 46) onChange('36-45');
+    else if (min >= 45) onChange('45+');
+    else onChange('all');
+  };
+
+  const selectRange = (label: string) => {
+    if (value === label) {
+      onChange('');
+      setSliderValue([18, 65]);
+    } else {
+      onChange(label);
+      const range = AGE_RANGES.find(ar => ar.label === label);
+      if (range) setSliderValue([range.min, range.max]);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <Calendar className="h-4 w-4 text-gray-400" />
+        <span className="text-sm text-gray-500">Age Range:</span>
+        <div className="flex gap-1 flex-wrap">
+          {AGE_RANGES.map(ar => (
+            <button
+              key={ar.label}
+              onClick={() => selectRange(ar.label)}
+              className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
+                value === ar.label
+                  ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {ar.label}
+            </button>
+          ))}
+          {value && (
+            <button
+              onClick={() => { onChange(''); setSliderValue([18, 65]); }}
+              className="px-2 py-1 rounded-full text-xs text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+      </div>
+      <Slider
+        min={18}
+        max={65}
+        step={1}
+        value={sliderValue}
+        onValueChange={handleSliderChange}
+        className="w-full"
+      />
+      <div className="flex justify-between text-xs text-gray-400">
+        <span>{sliderValue[0]}</span>
+        <span>{sliderValue[1]}</span>
+      </div>
     </div>
   );
 }

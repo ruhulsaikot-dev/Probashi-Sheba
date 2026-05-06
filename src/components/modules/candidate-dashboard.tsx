@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle } from 'lucide-react';
+import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle, Globe, UserCheck, XCircle } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -14,7 +14,8 @@ import { Textarea } from '@/components/ui/textarea';
 
 export default function CandidateDashboard() {
   const { currentUser, getApplicationsByCandidate, setCurrentView, setSelectedJobId, getJobById,
-          getEnrollmentsByCandidate, setSelectedTrainingId, updateTrainingEnrollment, addNotification } = useAppStore();
+          getEnrollmentsByCandidate, setSelectedTrainingId, updateTrainingEnrollment, addNotification,
+          returnees } = useAppStore();
   const [showFeedback, setShowFeedback] = useState<string | null>(null);
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackRating, setFeedbackRating] = useState(0);
@@ -24,6 +25,7 @@ export default function CandidateDashboard() {
 
   const applications = getApplicationsByCandidate(currentUser.id);
   const trainingEnrollments = getEnrollmentsByCandidate(currentUser.id);
+  const myReturneeProfile = returnees.find(r => r.userId === currentUser.id);
 
   const stats = [
     { label: 'Total Applications', value: applications.length, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50' },
@@ -69,6 +71,7 @@ export default function CandidateDashboard() {
         <TabsList>
           <TabsTrigger value="applications">My Applications ({applications.length})</TabsTrigger>
           <TabsTrigger value="training">My Training ({trainingEnrollments.length})</TabsTrigger>
+          <TabsTrigger value="returnee">Returnee Profile {myReturneeProfile ? (myReturneeProfile.approvalStatus === 'pending' ? '⏳' : myReturneeProfile.approvalStatus === 'approved' ? '✅' : '❌') : ''}</TabsTrigger>
         </TabsList>
 
         {/* Applications Tab */}
@@ -298,6 +301,131 @@ export default function CandidateDashboard() {
         </TabsContent>
       </Tabs>
 
+        {/* ===== Returnee Profile Tab ===== */}
+        <TabsContent value="returnee">
+          <div className="space-y-4">
+            {myReturneeProfile ? (
+              <Card className="border-0 shadow-sm border-l-4 border-l-amber-500">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start gap-4">
+                      <div className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-xl shrink-0">
+                        {myReturneeProfile.fullName?.charAt(0) || '?'}
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900">{myReturneeProfile.fullName}</h3>
+                        <p className="text-sm text-gray-500">{myReturneeProfile.previousJobRole} • {myReturneeProfile.experienceYears} years experience</p>
+                        <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
+                          <Globe className="h-3 w-3" /> {myReturneeProfile.previousCountry}
+                          <span className="mx-1">•</span>
+                          <span>Age: {myReturneeProfile.age}</span>
+                          <span className="mx-1">•</span>
+                          <span>Passport: {myReturneeProfile.passportNo}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-2">
+                      {myReturneeProfile.approvalStatus === 'approved' && (
+                        <Badge className="bg-emerald-100 text-emerald-700 text-sm px-3 py-1"><CheckCircle2 className="h-4 w-4 mr-1" />Approved</Badge>
+                      )}
+                      {myReturneeProfile.approvalStatus === 'pending' && (
+                        <Badge className="bg-yellow-100 text-yellow-700 text-sm px-3 py-1"><Clock className="h-4 w-4 mr-1" />Pending Approval</Badge>
+                      )}
+                      {myReturneeProfile.approvalStatus === 'rejected' && (
+                        <Badge className="bg-red-100 text-red-700 text-sm px-3 py-1"><XCircle className="h-4 w-4 mr-1" />Rejected</Badge>
+                      )}
+                      {myReturneeProfile.available && myReturneeProfile.approvalStatus === 'approved' && (
+                        <Badge className="bg-blue-50 text-blue-700">Available for Hiring</Badge>
+                      )}
+                    </div>
+                  </div>
+
+                  <Separator className="my-4" />
+
+                  <div className="grid sm:grid-cols-2 gap-4 mb-4">
+                    <div className="bg-gray-50 rounded-lg p-3">
+                      <p className="text-xs text-gray-500 mb-1">Experience Details</p>
+                      <p className="text-sm text-gray-700">{myReturneeProfile.experienceDetails || 'No details provided'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-2">Skills</p>
+                      <div className="flex flex-wrap gap-1">
+                        {myReturneeProfile.skills?.map(s => (
+                          <Badge key={s} variant="outline" className="text-xs">{s}</Badge>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {myReturneeProfile.certificationFile && (
+                    <div className="bg-blue-50 rounded-lg p-3 mb-4 flex items-center gap-2">
+                      <Award className="h-4 w-4 text-blue-600" />
+                      <span className="text-sm text-blue-700">Certification: {myReturneeProfile.certificationFile}</span>
+                    </div>
+                  )}
+
+                  {myReturneeProfile.approvalStatus === 'pending' && (
+                    <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+                      <div className="flex items-start gap-2">
+                        <Clock className="h-5 w-5 text-yellow-600 mt-0.5" />
+                        <div>
+                          <p className="font-medium text-yellow-800">Registration Under Review</p>
+                          <p className="text-sm text-yellow-700 mt-1">Your returnee migrant registration is currently being reviewed by the system administrator. You will be notified once a decision is made. This typically takes 1-3 business days.</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {myReturneeProfile.approvalStatus === 'approved' && (
+                    <div className="bg-emerald-50 rounded-lg p-4 border border-emerald-200">
+                      <div className="flex items-start gap-2">
+                        <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5" />
+                        <div>
+                          <p className="font-medium text-emerald-800">Registration Approved</p>
+                          <p className="text-sm text-emerald-700 mt-1">Your returnee migrant registration has been approved. You are now visible in the Returnee Registry and recruiters can find you for suitable positions.</p>
+                          {myReturneeProfile.approvedAt && (
+                            <p className="text-xs text-emerald-600 mt-1">Approved on: {new Date(myReturneeProfile.approvedAt).toLocaleDateString()}</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {myReturneeProfile.approvalStatus === 'rejected' && (
+                    <div className="bg-red-50 rounded-lg p-4 border border-red-200">
+                      <div className="flex items-start gap-2">
+                        <XCircle className="h-5 w-5 text-red-600 mt-0.5" />
+                        <div>
+                          <p className="font-medium text-red-800">Registration Rejected</p>
+                          <p className="text-sm text-red-700 mt-1">Your returnee migrant registration was not approved.</p>
+                          {myReturneeProfile.approvalRemarks && (
+                            <p className="text-sm text-red-600 mt-1"><strong>Reason:</strong> {myReturneeProfile.approvalRemarks}</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-4 text-xs text-gray-400">
+                    Registered on: {new Date(myReturneeProfile.createdAt).toLocaleDateString()}
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="border-0 shadow-sm">
+                <CardContent className="py-12 text-center">
+                  <Globe className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                  <h3 className="text-lg font-semibold text-gray-600">No Returnee Profile</h3>
+                  <p className="text-gray-400 mb-4 max-w-md mx-auto">If you have previously worked overseas, register as a returnee migrant to leverage your experience for better job matching and faster placement.</p>
+                  <Button className="bg-amber-600 hover:bg-amber-700" onClick={() => setCurrentView('returnee-registry')}>
+                    <UserCheck className="h-4 w-4 mr-2" /> Register as Returnee
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </TabsContent>
+
       {/* Feedback Dialog */}
       <Dialog open={!!showFeedback} onOpenChange={() => setShowFeedback(null)}>
         <DialogContent className="sm:max-w-md">
@@ -351,9 +479,14 @@ export default function CandidateDashboard() {
               <div><span className="font-medium text-gray-700">Score:</span> {showCert?.score}%</div>
               <div><span className="font-medium text-gray-700">Date:</span> {showCert?.date}</div>
             </div>
-            <Button variant="outline" className="mt-6 border-purple-300 text-purple-700">
-              <Download className="h-4 w-4 mr-2" /> Download Certificate
-            </Button>
+            <div className="mt-3">
+              <p className="text-xs text-gray-400">Certificate ID: CERT-{new Date().getFullYear()}-{Math.random().toString(36).substring(2, 8).toUpperCase()}</p>
+            </div>
+            <div className="mt-6 flex gap-3 justify-center">
+              <Button variant="outline" className="border-purple-300 text-purple-700">
+                <Download className="h-4 w-4 mr-2" /> Download Certificate
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

@@ -597,9 +597,15 @@ export default function TrainingDetailPage() {
               <div><span className="font-medium text-gray-700">Score:</span> {enrollment?.assessmentScore || 100}%</div>
               <div><span className="font-medium text-gray-700">Date:</span> {enrollment?.certificateGeneratedAt ? new Date(enrollment.certificateGeneratedAt).toLocaleDateString() : new Date().toLocaleDateString()}</div>
             </div>
-            <div className="mt-6">
+            <div className="mt-3">
+              <p className="text-xs text-gray-400">Certificate ID: CERT-{course.id.replace('tc', '')}-{enrollment?.id.replace('te', '') || '000'}-{new Date().getFullYear()}</p>
+            </div>
+            <div className="mt-6 flex gap-3 justify-center">
               <Button variant="outline" className="border-purple-300 text-purple-700">
                 <Download className="h-4 w-4 mr-2" /> Download Certificate
+              </Button>
+              <Button variant="outline" className="border-gray-300 text-gray-600">
+                Share Certificate
               </Button>
             </div>
           </div>

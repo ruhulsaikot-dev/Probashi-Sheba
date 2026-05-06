@@ -649,6 +649,15 @@ const mockReturnees: ReturneeMigrant[] = [
     skills: ['TIG Welding', 'MIG Welding', 'Pipe Welding', 'Blueprint Reading'], available: true,
     approvalStatus: 'approved', approvedBy: 'u14', approvedAt: '2025-02-11T10:00:00Z',
     createdAt: '2025-02-10T10:00:00Z'
+  },
+  {
+    id: 'r4', userId: 'u4', passportNo: 'GH7778899', fullName: 'Alam Mia', age: 35,
+    previousCountry: 'Saudi Arabia', previousJobRole: 'Driver',
+    experienceYears: 7, experienceDetails: 'Worked as heavy vehicle driver for a logistics company in Riyadh for 7 years. Experienced in long-haul routes across the Kingdom, GPS navigation, and vehicle maintenance.',
+    skills: ['Heavy Vehicle Driving', 'GPS Navigation', 'Vehicle Maintenance', 'Defensive Driving', 'Arabic Communication'], available: true,
+    certificationFile: 'Saudi_Driving_License_gh7778899.pdf',
+    approvalStatus: 'pending',
+    createdAt: '2025-03-25T10:00:00Z'
   }
 ];
 
