@@ -6,17 +6,19 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star } from 'lucide-react';
+import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 
 export default function CandidateDashboard() {
   const { currentUser, getApplicationsByCandidate, setCurrentView, setSelectedJobId, getJobById,
-          getEnrollmentsByCandidate, setSelectedTrainingId } = useAppStore();
+          getEnrollmentsByCandidate, setSelectedTrainingId, updateTrainingEnrollment, addNotification } = useAppStore();
   const [showFeedback, setShowFeedback] = useState<string | null>(null);
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackRating, setFeedbackRating] = useState(0);
+  const [showCert, setShowCert] = useState<{ name: string; course: string; score: number; date: string } | null>(null);
 
   if (!currentUser) return null;
 
@@ -29,6 +31,16 @@ export default function CandidateDashboard() {
     { label: 'Training Programs', value: trainingEnrollments.length, icon: GraduationCap, color: 'text-purple-600', bg: 'bg-purple-50' },
     { label: 'Completed', value: applications.filter(a => a.status === 'completed').length, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
   ];
+
+  const handleDownloadCert = (enrollment: any) => {
+    const course = enrollment.course;
+    setShowCert({
+      name: currentUser.name,
+      course: course?.title || 'Training Course',
+      score: enrollment.assessmentScore || 100,
+      date: enrollment.certificateGeneratedAt ? new Date(enrollment.certificateGeneratedAt).toLocaleDateString() : new Date().toLocaleDateString(),
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -125,7 +137,7 @@ export default function CandidateDashboard() {
           </Card>
         </TabsContent>
 
-        {/* ===== NEW: Training Tab ===== */}
+        {/* ===== Enhanced Training Tab ===== */}
         <TabsContent value="training">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -166,80 +178,120 @@ export default function CandidateDashboard() {
                 </div>
 
                 {/* Enrollment Cards */}
-                {trainingEnrollments.map(enrollment => (
-                  <Card key={enrollment.id} className="border-0 shadow-sm border-l-4 border-l-purple-400">
-                    <CardContent className="p-5">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                        <div>
-                          <h4 className="font-semibold text-gray-900">{enrollment.course?.title || 'Training Course'}</h4>
-                          <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
-                            <span>{enrollment.course?.agencyName}</span>
-                            <span>•</span>
-                            <span>{enrollment.course?.duration}</span>
-                            <span>•</span>
-                            <span>{enrollment.enrollmentType === 'self' ? 'Self-enrolled' : 'Recruiter assigned'}</span>
-                          </div>
-                          {enrollment.batch && <p className="text-xs text-gray-400 mt-1">Batch: {enrollment.batch}</p>}
-                        </div>
-                        <Badge className={`${STATUS_COLORS[enrollment.status] || 'bg-gray-100 text-gray-800'}`}>
-                          {STATUS_LABELS[enrollment.status] || enrollment.status}
-                        </Badge>
-                      </div>
+                {trainingEnrollments.map(enrollment => {
+                  const course = enrollment.course;
+                  const totalLessons = course?.curriculum?.reduce((a, m) => a + m.lessons.length, 0) || 0;
+                  const completedLessonsCount = enrollment.completedLessons?.length || 0;
 
-                      {/* Progress for ongoing/completed */}
-                      {(enrollment.status === 'ongoing' || enrollment.status === 'completed' || enrollment.status === 'certified') && (
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-                          {enrollment.attendance !== undefined && enrollment.attendance > 0 && (
-                            <div className="bg-gray-50 rounded-lg p-2">
-                              <p className="text-xs text-gray-500">Attendance</p>
-                              <p className="font-semibold text-sm">{enrollment.attendance}%</p>
+                  return (
+                    <Card key={enrollment.id} className="border-0 shadow-sm border-l-4 border-l-purple-400">
+                      <CardContent className="p-5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                          <div>
+                            <h4 className="font-semibold text-gray-900">{course?.title || 'Training Course'}</h4>
+                            <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
+                              <span>{course?.agencyName}</span>
+                              <span>•</span>
+                              <span>{course?.duration}</span>
+                              <span>•</span>
+                              <span>{enrollment.enrollmentType === 'self' ? 'Self-enrolled' : 'Recruiter assigned'}</span>
+                              {course?.level && (
+                                <>
+                                  <span>•</span>
+                                  <Badge variant="outline" className="text-xs">{course.level}</Badge>
+                                </>
+                              )}
                             </div>
-                          )}
-                          {enrollment.performanceRating !== undefined && enrollment.performanceRating > 0 && (
-                            <div className="bg-gray-50 rounded-lg p-2">
-                              <p className="text-xs text-gray-500">Rating</p>
-                              <div className="flex items-center gap-1">
-                                {Array.from({ length: 5 }).map((_, i) => (
-                                  <Star key={i} className={`h-3 w-3 ${i < enrollment.performanceRating! ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} />
-                                ))}
+                            {enrollment.batch && <p className="text-xs text-gray-400 mt-1">Batch: {enrollment.batch}</p>}
+                          </div>
+                          <Badge className={`${STATUS_COLORS[enrollment.status] || 'bg-gray-100 text-gray-800'}`}>
+                            {STATUS_LABELS[enrollment.status] || enrollment.status}
+                          </Badge>
+                        </div>
+
+                        {/* Progress bar */}
+                        {enrollment.progress > 0 && (
+                          <div className="mb-3">
+                            <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+                              <span>{completedLessonsCount} of {totalLessons} lessons completed</span>
+                              <span className="font-medium">{enrollment.progress}%</span>
+                            </div>
+                            <Progress value={enrollment.progress} className="h-2" />
+                          </div>
+                        )}
+
+                        {/* Detail stats */}
+                        {(enrollment.status === 'ongoing' || enrollment.status === 'completed' || enrollment.status === 'certified') && (
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                            {enrollment.progress > 0 && (
+                              <div className="bg-gray-50 rounded-lg p-2">
+                                <p className="text-xs text-gray-500">Progress</p>
+                                <p className="font-semibold text-sm">{enrollment.progress}%</p>
                               </div>
-                            </div>
-                          )}
-                          {enrollment.agencyRemarks && (
-                            <div className="bg-gray-50 rounded-lg p-2 md:col-span-2">
-                              <p className="text-xs text-gray-500">Remarks</p>
-                              <p className="text-sm font-medium">{enrollment.agencyRemarks}</p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Actions */}
-                      <div className="flex gap-2 flex-wrap">
-                        {(enrollment.status === 'certified' || enrollment.status === 'completed') && enrollment.certificateUrl && (
-                          <Button size="sm" variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50">
-                            <Download className="h-3 w-3 mr-1" /> Download Certificate
-                          </Button>
-                        )}
-                        {(enrollment.status === 'completed' || enrollment.status === 'certified') && !enrollment.candidateFeedback && (
-                          <Button size="sm" variant="outline" className="text-purple-600 border-purple-200 hover:bg-purple-50"
-                            onClick={() => { setShowFeedback(enrollment.id); setFeedbackText(''); setFeedbackRating(0); }}>
-                            <MessageSquare className="h-3 w-3 mr-1" /> Submit Feedback
-                          </Button>
-                        )}
-                        {enrollment.candidateFeedback && (
-                          <div className="text-xs text-gray-500 flex items-center gap-1">
-                            <MessageSquare className="h-3 w-3" /> Feedback submitted
+                            )}
+                            {enrollment.completedModules && enrollment.completedModules.length > 0 && (
+                              <div className="bg-gray-50 rounded-lg p-2">
+                                <p className="text-xs text-gray-500">Modules Done</p>
+                                <p className="font-semibold text-sm">{enrollment.completedModules.length}/{course?.curriculum?.length || 0}</p>
+                              </div>
+                            )}
+                            {enrollment.assessmentScore !== undefined && (
+                              <div className="bg-gray-50 rounded-lg p-2">
+                                <p className="text-xs text-gray-500">Assessment</p>
+                                <p className="font-semibold text-sm">{enrollment.assessmentScore}%</p>
+                              </div>
+                            )}
+                            {enrollment.attendance !== undefined && enrollment.attendance > 0 && (
+                              <div className="bg-gray-50 rounded-lg p-2">
+                                <p className="text-xs text-gray-500">Attendance</p>
+                                <p className="font-semibold text-sm">{enrollment.attendance}%</p>
+                              </div>
+                            )}
                           </div>
                         )}
-                        <Button size="sm" variant="ghost" className="text-purple-600"
-                          onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
-                          View Course
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+
+                        {/* Actions */}
+                        <div className="flex gap-2 flex-wrap">
+                          {enrollment.status === 'ongoing' && (
+                            <Button size="sm" className="bg-purple-600 hover:bg-purple-700"
+                              onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
+                              <PlayCircle className="h-3 w-3 mr-1" /> Continue Learning
+                            </Button>
+                          )}
+                          {(enrollment.status === 'approved') && (
+                            <Button size="sm" variant="outline" className="text-purple-600 border-purple-200 hover:bg-purple-50"
+                              onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
+                              <BookOpen className="h-3 w-3 mr-1" /> View Course
+                            </Button>
+                          )}
+                          {(enrollment.status === 'certified' || (enrollment.status === 'completed' && enrollment.certificateUrl)) && (
+                            <Button size="sm" variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50"
+                              onClick={() => handleDownloadCert(enrollment)}>
+                              <Download className="h-3 w-3 mr-1" /> Download Certificate
+                            </Button>
+                          )}
+                          {(enrollment.status === 'completed' || enrollment.status === 'certified') && !enrollment.candidateFeedback && (
+                            <Button size="sm" variant="outline" className="text-purple-600 border-purple-200 hover:bg-purple-50"
+                              onClick={() => { setShowFeedback(enrollment.id); setFeedbackText(''); setFeedbackRating(0); }}>
+                              <MessageSquare className="h-3 w-3 mr-1" /> Submit Feedback
+                            </Button>
+                          )}
+                          {enrollment.candidateFeedback && (
+                            <div className="text-xs text-gray-500 flex items-center gap-1">
+                              <MessageSquare className="h-3 w-3" /> Feedback submitted
+                            </div>
+                          )}
+                          {enrollment.status !== 'ongoing' && enrollment.status !== 'approved' && (
+                            <Button size="sm" variant="ghost" className="text-purple-600"
+                              onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
+                              View Course
+                            </Button>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -276,6 +328,32 @@ export default function CandidateDashboard() {
               }
               setShowFeedback(null);
             }}>Submit Feedback</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Certificate Display */}
+      <Dialog open={!!showCert} onOpenChange={() => setShowCert(null)}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Certificate of Completion</DialogTitle>
+            <DialogDescription>Your verified training certificate.</DialogDescription>
+          </DialogHeader>
+          <div className="border-4 border-double border-purple-300 rounded-xl p-8 text-center bg-gradient-to-b from-purple-50 to-white">
+            <Award className="h-12 w-12 text-purple-500 mx-auto mb-4" />
+            <p className="text-sm text-gray-500 uppercase tracking-widest mb-2">Certificate of Completion</p>
+            <h3 className="text-2xl font-bold text-gray-900 mb-1">{showCert?.course}</h3>
+            <Separator className="my-4" />
+            <p className="text-sm text-gray-500 mb-1">This is to certify that</p>
+            <p className="text-xl font-bold text-gray-900 mb-1">{showCert?.name}</p>
+            <p className="text-sm text-gray-500 mb-4">has successfully completed the training program</p>
+            <div className="flex justify-center gap-8 text-sm text-gray-500">
+              <div><span className="font-medium text-gray-700">Score:</span> {showCert?.score}%</div>
+              <div><span className="font-medium text-gray-700">Date:</span> {showCert?.date}</div>
+            </div>
+            <Button variant="outline" className="mt-6 border-purple-300 text-purple-700">
+              <Download className="h-4 w-4 mr-2" /> Download Certificate
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

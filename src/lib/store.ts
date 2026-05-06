@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole } from './types';
+import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole, ReturneeApprovalStatus } from './types';
 
 // ============ MOCK DATA ============
 
@@ -229,7 +229,7 @@ const mockTrainingProviders: TrainingProvider[] = [
   { id: 'tp4', name: 'ProSkill International', type: 'private', address: 'Dhanmondi, Dhaka', phone: '+8802-9612345', categories: ['Chef', 'Hospitality', 'Food Safety', 'Hotel Management'], rating: 4.7 },
 ];
 
-// ===== NEW: Training Courses Mock Data =====
+// ===== Training Courses Mock Data (Enhanced with curriculum & assessment) =====
 const mockTrainingCourses: TrainingCourse[] = [
   {
     id: 'tc1', title: 'Advanced Welding Certification', category: 'Welding', agencyId: 'u8', agencyName: 'TechSkill Training Center',
@@ -240,6 +240,31 @@ const mockTrainingCourses: TrainingCourse[] = [
     fees: 'BDT 8,000', feesAmount: 8000, certification: true, certificationDetails: 'Internationally recognized welding certification valid for 3 years',
     schedule: 'Mon-Fri, 9:00 AM - 5:00 PM', trainerInfo: 'Engr. Mohammad Ali - 15 years welding experience, AWS Certified',
     destinationCountry: 'Saudi Arabia', featured: true, published: true, status: 'open',
+    level: 'Intermediate', rating: 4.6, ratingCount: 48,
+    curriculum: [
+      { id: 'm1-1', title: 'Introduction to Welding Safety', description: 'Safety protocols, PPE usage, and workshop safety standards', order: 1, duration: '3 hours', lessons: [
+        { id: 'l1-1-1', title: 'Workshop Safety Overview', type: 'video', duration: '45 min', url: '#' },
+        { id: 'l1-1-2', title: 'PPE Selection & Usage', type: 'video', duration: '30 min', url: '#' },
+        { id: 'l1-1-3', title: 'Safety Protocols Assessment', type: 'assignment', duration: '60 min' },
+      ]},
+      { id: 'm1-2', title: 'TIG Welding Fundamentals', description: 'Tungsten Inert Gas welding theory and practice', order: 2, duration: '8 hours', lessons: [
+        { id: 'l1-2-1', title: 'TIG Welding Theory', type: 'video', duration: '90 min', url: '#' },
+        { id: 'l1-2-2', title: 'TIG Welding Safety & Setup', type: 'pdf', duration: '30 min' },
+        { id: 'l1-2-3', title: 'TIG Practice: Stainless Steel', type: 'assignment', duration: '4 hours' },
+      ]},
+      { id: 'm1-3', title: 'MIG & Arc Welding', description: 'Metal Inert Gas and Arc welding techniques for pipeline work', order: 3, duration: '10 hours', lessons: [
+        { id: 'l1-3-1', title: 'MIG Welding Overview', type: 'video', duration: '60 min', url: '#' },
+        { id: 'l1-3-2', title: 'Arc Welding Techniques', type: 'video', duration: '60 min', url: '#' },
+        { id: 'l1-3-3', title: 'Blueprint Reading for Welders', type: 'pdf', duration: '45 min' },
+      ]},
+    ],
+    assessment: { id: 'as1', title: 'Welding Certification Exam', description: 'Final assessment covering all welding techniques and safety', passMark: 70, totalMarks: 100, duration: '60 minutes', questions: [
+      { id: 'q1-1', question: 'What does TIG stand for in welding?', options: ['Tungsten Inert Gas', 'Thermal Induction Gas', 'Titanum Inert Gas', 'Tungsten Intermittent Gas'], correctAnswer: 0, marks: 20 },
+      { id: 'q1-2', question: 'Which PPE is mandatory for arc welding?', options: ['Safety goggles only', 'Full face shield and leather gloves', 'Sunglasses', 'Canvas apron'], correctAnswer: 1, marks: 20 },
+      { id: 'q1-3', question: 'What is the primary shielding gas used in MIG welding?', options: ['Oxygen', 'Argon or Argon/CO2 mix', 'Nitrogen', 'Helium only'], correctAnswer: 1, marks: 20 },
+      { id: 'q1-4', question: 'What does a blue print reading symbol with a triangle indicate?', options: ['Weld joint type', 'Surface finish', 'Material grade', 'Dimension tolerance'], correctAnswer: 0, marks: 20 },
+      { id: 'q1-5', question: 'What is the correct procedure for extinguishing a welding fire?', options: ['Use water', 'Use Class D fire extinguisher', 'Use sand or dry powder', 'Blow it out'], correctAnswer: 2, marks: 20 },
+    ]},
     createdAt: '2025-02-01T10:00:00Z', updatedAt: '2025-03-15T10:00:00Z'
   },
   {
@@ -251,6 +276,29 @@ const mockTrainingCourses: TrainingCourse[] = [
     fees: 'Free', feesAmount: 0, certification: true, certificationDetails: 'BMET Certified Driving Qualification',
     schedule: 'Sat-Thu, 8:00 AM - 4:00 PM', trainerInfo: 'Md. Jahangir Alam - Former Saudi Arabia transport supervisor',
     destinationCountry: 'Saudi Arabia', featured: true, published: true, status: 'open',
+    level: 'Beginner', rating: 4.3, ratingCount: 35,
+    curriculum: [
+      { id: 'm2-1', title: 'Traffic Laws & Road Signs', description: 'Middle Eastern traffic regulations and international road signs', order: 1, duration: '4 hours', lessons: [
+        { id: 'l2-1-1', title: 'Saudi Traffic Law Overview', type: 'video', duration: '60 min', url: '#' },
+        { id: 'l2-1-2', title: 'International Road Signs', type: 'pdf', duration: '30 min' },
+        { id: 'l2-1-3', title: 'Traffic Law Quiz', type: 'assignment', duration: '30 min' },
+      ]},
+      { id: 'm2-2', title: 'Defensive Driving Techniques', description: 'Safe driving practices for highway and urban conditions', order: 2, duration: '6 hours', lessons: [
+        { id: 'l2-2-1', title: 'Defensive Driving Principles', type: 'video', duration: '45 min', url: '#' },
+        { id: 'l2-2-2', title: 'Hazard Perception Training', type: 'video', duration: '40 min', url: '#' },
+      ]},
+      { id: 'm2-3', title: 'GPS Navigation & Vehicle Maintenance', description: 'Using GPS systems and basic vehicle upkeep', order: 3, duration: '5 hours', lessons: [
+        { id: 'l2-3-1', title: 'GPS Navigation Systems', type: 'video', duration: '35 min', url: '#' },
+        { id: 'l2-3-2', title: 'Basic Vehicle Maintenance', type: 'pdf', duration: '45 min' },
+        { id: 'l2-3-3', title: 'Route Planning Exercise', type: 'assignment', duration: '90 min' },
+      ]},
+    ],
+    assessment: { id: 'as2', title: 'Driving Safety Assessment', description: 'Knowledge test on traffic laws and defensive driving', passMark: 60, totalMarks: 100, duration: '45 minutes', questions: [
+      { id: 'q2-1', question: 'What is the speed limit in urban areas in Saudi Arabia?', options: ['40 km/h', '60 km/h', '80 km/h', '100 km/h'], correctAnswer: 2, marks: 25 },
+      { id: 'q2-2', question: 'What does a red triangle sign indicate?', options: ['Stop', 'Warning/Hazard', 'No Entry', 'Speed Limit'], correctAnswer: 1, marks: 25 },
+      { id: 'q2-3', question: 'When should you use your hazard lights?', options: ['When parking', 'When driving in rain', 'When your vehicle is disabled or in emergency', 'When changing lanes'], correctAnswer: 2, marks: 25 },
+      { id: 'q2-4', question: 'What is the safe following distance at highway speed?', options: ['1 second', '2 seconds', '3 seconds', '5 seconds'], correctAnswer: 2, marks: 25 },
+    ]},
     createdAt: '2025-02-05T10:00:00Z', updatedAt: '2025-03-10T10:00:00Z'
   },
   {
@@ -262,6 +310,31 @@ const mockTrainingCourses: TrainingCourse[] = [
     fees: 'Free', feesAmount: 0, certification: true, certificationDetails: 'Government-recognized Nursing Assistant Certificate',
     schedule: 'Sat-Thu, 9:00 AM - 5:00 PM', trainerInfo: 'Dr. Salma Begum - Senior Nurse Educator, BSc Nursing',
     destinationCountry: 'Malaysia', featured: true, published: true, status: 'open',
+    level: 'Intermediate', rating: 4.8, ratingCount: 72,
+    curriculum: [
+      { id: 'm3-1', title: 'Patient Care Fundamentals', description: 'Basic patient care, vital signs, and hygiene protocols', order: 1, duration: '12 hours', lessons: [
+        { id: 'l3-1-1', title: 'Patient Assessment Basics', type: 'video', duration: '60 min', url: '#' },
+        { id: 'l3-1-2', title: 'Vital Signs Measurement', type: 'video', duration: '45 min', url: '#' },
+        { id: 'l3-1-3', title: 'Patient Hygiene Protocol', type: 'pdf', duration: '30 min' },
+      ]},
+      { id: 'm3-2', title: 'Medication & IV Therapy', description: 'Medication administration and intravenous therapy procedures', order: 2, duration: '10 hours', lessons: [
+        { id: 'l3-2-1', title: 'Medication Administration Safety', type: 'video', duration: '50 min', url: '#' },
+        { id: 'l3-2-2', title: 'IV Therapy Setup & Monitoring', type: 'video', duration: '55 min', url: '#' },
+        { id: 'l3-2-3', title: 'Medication Calculation Exercise', type: 'assignment', duration: '60 min' },
+      ]},
+      { id: 'm3-3', title: 'Emergency Response & Infection Control', description: 'Emergency procedures and infection prevention', order: 3, duration: '8 hours', lessons: [
+        { id: 'l3-3-1', title: 'Emergency Response Protocols', type: 'video', duration: '60 min', url: '#' },
+        { id: 'l3-3-2', title: 'Infection Control Guidelines', type: 'pdf', duration: '30 min' },
+        { id: 'l3-3-3', title: 'CPR & First Aid Practice', type: 'assignment', duration: '120 min' },
+      ]},
+    ],
+    assessment: { id: 'as3', title: 'Nursing Competency Exam', description: 'Comprehensive assessment of nursing knowledge and skills', passMark: 65, totalMarks: 100, duration: '90 minutes', questions: [
+      { id: 'q3-1', question: 'What is the normal range for adult blood pressure?', options: ['80/40 mmHg', '120/80 mmHg', '160/100 mmHg', '200/120 mmHg'], correctAnswer: 1, marks: 20 },
+      { id: 'q3-2', question: 'What are the 5 rights of medication administration?', options: ['Right patient, drug, dose, route, time', 'Right doctor, nurse, pharmacy, room, bed', 'Right syringe, needle, vial, label, bag', 'Right hand, arm, leg, eye, ear'], correctAnswer: 0, marks: 20 },
+      { id: 'q3-3', question: 'What is the first step in infection control?', options: ['Wearing gloves', 'Hand hygiene', 'Wearing a mask', 'Using disinfectant'], correctAnswer: 1, marks: 20 },
+      { id: 'q3-4', question: 'What does IV stand for?', options: ['Intravenous', 'Intravascular', 'Intravital', 'Intraventricular'], correctAnswer: 0, marks: 20 },
+      { id: 'q3-5', question: 'What is the ABC of emergency response?', options: ['Airway, Breathing, Circulation', 'Assess, Bandage, Carry', 'Alert, Back, Chest', 'Arm, Body, Cranium'], correctAnswer: 0, marks: 20 },
+    ]},
     createdAt: '2025-02-10T10:00:00Z', updatedAt: '2025-03-12T10:00:00Z'
   },
   {
@@ -273,6 +346,29 @@ const mockTrainingCourses: TrainingCourse[] = [
     fees: 'BDT 12,000', feesAmount: 12000, certification: true, certificationDetails: 'HACCP-certified Culinary Diploma',
     schedule: 'Mon-Fri, 10:00 AM - 6:00 PM', trainerInfo: 'Chef Rashid Ahmed - 12 years experience in 5-star hotels',
     destinationCountry: 'UAE', featured: true, published: true, status: 'open',
+    level: 'Intermediate', rating: 4.5, ratingCount: 28,
+    curriculum: [
+      { id: 'm4-1', title: 'Food Safety & HACCP', description: 'Food safety standards and HACCP certification basics', order: 1, duration: '6 hours', lessons: [
+        { id: 'l4-1-1', title: 'HACCP Principles Overview', type: 'video', duration: '50 min', url: '#' },
+        { id: 'l4-1-2', title: 'Food Safety Regulations', type: 'pdf', duration: '30 min' },
+        { id: 'l4-1-3', title: 'Food Safety Audit Simulation', type: 'assignment', duration: '90 min' },
+      ]},
+      { id: 'm4-2', title: 'International Cuisine Techniques', description: 'South Asian and Middle Eastern cooking methods', order: 2, duration: '12 hours', lessons: [
+        { id: 'l4-2-1', title: 'Middle Eastern Cuisine Basics', type: 'video', duration: '60 min', url: '#' },
+        { id: 'l4-2-2', title: 'South Asian Cooking Techniques', type: 'video', duration: '55 min', url: '#' },
+        { id: 'l4-2-3', title: 'Recipe Standardization', type: 'assignment', duration: '120 min' },
+      ]},
+      { id: 'm4-3', title: 'Kitchen Management & Menu Planning', description: 'Kitchen operations, menu design, and presentation', order: 3, duration: '8 hours', lessons: [
+        { id: 'l4-3-1', title: 'Kitchen Operations Management', type: 'video', duration: '45 min', url: '#' },
+        { id: 'l4-3-2', title: 'Menu Planning & Costing', type: 'pdf', duration: '30 min' },
+      ]},
+    ],
+    assessment: { id: 'as4', title: 'Culinary Skills Assessment', description: 'Test covering food safety and culinary knowledge', passMark: 60, totalMarks: 100, duration: '45 minutes', questions: [
+      { id: 'q4-1', question: 'What does HACCP stand for?', options: ['Hazard Analysis Critical Control Points', 'Health And Culinary Control Plan', 'Hygiene And Cooking Certification Program', 'Hazard Assessment Culinary Control Protocol'], correctAnswer: 0, marks: 25 },
+      { id: 'q4-2', question: 'What is the minimum safe internal temperature for cooked poultry?', options: ['55°C', '63°C', '74°C', '85°C'], correctAnswer: 2, marks: 25 },
+      { id: 'q4-3', question: 'What is the FIFO method in kitchen management?', options: ['First In First Out', 'Fresh Ingredients First Option', 'Food Is For Orders', 'Fast Inventory Food Output'], correctAnswer: 0, marks: 25 },
+      { id: 'q4-4', question: 'What is a mis en place?', options: ['A cooking technique', 'Everything in its place / preparation', 'A type of knife cut', 'A French dish'], correctAnswer: 1, marks: 25 },
+    ]},
     createdAt: '2025-02-15T10:00:00Z', updatedAt: '2025-03-14T10:00:00Z'
   },
   {
@@ -284,6 +380,28 @@ const mockTrainingCourses: TrainingCourse[] = [
     fees: 'BDT 7,500', feesAmount: 7500, certification: true, certificationDetails: 'Trade Certificate in Electrical Work',
     schedule: 'Mon-Sat, 9:00 AM - 4:00 PM', trainerInfo: 'Engr. Shahidul Islam - Licensed Electrical Engineer',
     destinationCountry: 'Qatar', featured: false, published: true, status: 'open',
+    level: 'Intermediate', rating: 4.4, ratingCount: 22,
+    curriculum: [
+      { id: 'm5-1', title: 'Electrical Safety & Standards', description: 'IEC safety standards and electrical codes', order: 1, duration: '5 hours', lessons: [
+        { id: 'l5-1-1', title: 'IEC Safety Standards', type: 'video', duration: '50 min', url: '#' },
+        { id: 'l5-1-2', title: 'Electrical Code Reference', type: 'pdf', duration: '30 min' },
+      ]},
+      { id: 'm5-2', title: 'Wiring & Panel Board Installation', description: 'Residential and industrial wiring techniques', order: 2, duration: '10 hours', lessons: [
+        { id: 'l5-2-1', title: 'Wiring Techniques', type: 'video', duration: '60 min', url: '#' },
+        { id: 'l5-2-2', title: 'Panel Board Setup', type: 'video', duration: '55 min', url: '#' },
+        { id: 'l5-2-3', title: 'Wiring Installation Project', type: 'assignment', duration: '180 min' },
+      ]},
+      { id: 'm5-3', title: 'Motor Control & Troubleshooting', description: 'Motor control circuits and fault diagnosis', order: 3, duration: '8 hours', lessons: [
+        { id: 'l5-3-1', title: 'Motor Control Circuits', type: 'video', duration: '45 min', url: '#' },
+        { id: 'l5-3-2', title: 'Troubleshooting Methods', type: 'pdf', duration: '40 min' },
+      ]},
+    ],
+    assessment: { id: 'as5', title: 'Electrical Competency Test', description: 'Assessment of electrical knowledge and safety', passMark: 65, totalMarks: 100, duration: '60 minutes', questions: [
+      { id: 'q5-1', question: 'What is the standard voltage for residential wiring in the Gulf?', options: ['110V', '220-240V', '380V', '440V'], correctAnswer: 1, marks: 25 },
+      { id: 'q5-2', question: 'What does a circuit breaker do?', options: ['Increases voltage', 'Converts AC to DC', 'Protects from overcurrent', 'Stores electricity'], correctAnswer: 2, marks: 25 },
+      { id: 'q5-3', question: 'What color is the earth/ground wire in standard wiring?', options: ['Red', 'Blue', 'Green/Yellow', 'Black'], correctAnswer: 2, marks: 25 },
+      { id: 'q5-4', question: 'What is the purpose of a contactor in motor control?', options: ['Measure current', 'Switch motor power remotely', 'Reduce voltage', 'Convert frequency'], correctAnswer: 1, marks: 25 },
+    ]},
     createdAt: '2025-02-20T10:00:00Z', updatedAt: '2025-03-08T10:00:00Z'
   },
   {
@@ -295,6 +413,29 @@ const mockTrainingCourses: TrainingCourse[] = [
     fees: 'Free', feesAmount: 0, certification: true, certificationDetails: 'Caregiver Certificate + First Aid Certificate',
     schedule: 'Sat-Thu, 9:00 AM - 3:00 PM + Online modules', trainerInfo: 'Nurjahan Akter - Certified Geriatric Care Specialist',
     destinationCountry: 'Australia', featured: false, published: true, status: 'open',
+    level: 'Beginner', rating: 4.7, ratingCount: 56,
+    curriculum: [
+      { id: 'm6-1', title: 'Personal Care & Assistance', description: 'Daily living assistance and personal care techniques', order: 1, duration: '10 hours', lessons: [
+        { id: 'l6-1-1', title: 'Personal Care Fundamentals', type: 'video', duration: '60 min', url: '#' },
+        { id: 'l6-1-2', title: 'Mobility Support Techniques', type: 'video', duration: '45 min', url: '#' },
+        { id: 'l6-1-3', title: 'Personal Care Practice', type: 'assignment', duration: '120 min' },
+      ]},
+      { id: 'm6-2', title: 'Medication & Health Monitoring', description: 'Medication management and health observation', order: 2, duration: '8 hours', lessons: [
+        { id: 'l6-2-1', title: 'Medication Management Safety', type: 'video', duration: '50 min', url: '#' },
+        { id: 'l6-2-2', title: 'Health Monitoring Checklist', type: 'pdf', duration: '30 min' },
+      ]},
+      { id: 'm6-3', title: 'First Aid & Communication', description: 'Emergency first aid and effective communication', order: 3, duration: '8 hours', lessons: [
+        { id: 'l6-3-1', title: 'First Aid Essentials', type: 'video', duration: '55 min', url: '#' },
+        { id: 'l6-3-2', title: 'Communication with Elderly', type: 'pdf', duration: '25 min' },
+        { id: 'l6-3-3', title: 'Emergency Scenario Practice', type: 'assignment', duration: '90 min' },
+      ]},
+    ],
+    assessment: { id: 'as6', title: 'Caregiver Competency Assessment', description: 'Knowledge test on caregiving skills', passMark: 60, totalMarks: 100, duration: '45 minutes', questions: [
+      { id: 'q6-1', question: 'What is the most important aspect of elderly care?', options: ['Speed', 'Dignity and respect', 'Cost efficiency', 'Physical strength'], correctAnswer: 1, marks: 25 },
+      { id: 'q6-2', question: 'When assisting with medication, you should:', options: ['Give extra dose if missed', 'Check the 5 rights', 'Crush all pills', 'Skip if patient refuses once'], correctAnswer: 1, marks: 25 },
+      { id: 'q6-3', question: 'What is the first thing to do in a fall incident?', options: ['Move the person immediately', 'Check for consciousness and injuries', 'Call their family', 'Leave them on the floor'], correctAnswer: 1, marks: 25 },
+      { id: 'q6-4', question: 'What does RICE stand for in first aid?', options: ['Run, Ice, Compress, Elevate', 'Rest, Ice, Compression, Elevation', 'Rest, Inspect, Cover, Examine', 'Recover, Ice, Care, Exercise'], correctAnswer: 1, marks: 25 },
+    ]},
     createdAt: '2025-02-25T10:00:00Z', updatedAt: '2025-03-16T10:00:00Z'
   },
   {
@@ -306,6 +447,28 @@ const mockTrainingCourses: TrainingCourse[] = [
     fees: 'BDT 10,000', feesAmount: 10000, certification: true, certificationDetails: 'HVAC Technician Certificate + Refrigerant Handling License',
     schedule: 'Mon-Fri, 9:00 AM - 5:00 PM', trainerInfo: 'Engr. Kamal Hossain - HVAC Specialist, 10 years Gulf experience',
     destinationCountry: 'UAE', featured: false, published: true, status: 'open',
+    level: 'Advanced', rating: 4.2, ratingCount: 18,
+    curriculum: [
+      { id: 'm7-1', title: 'AC System Fundamentals', description: 'Refrigeration cycle and AC system basics', order: 1, duration: '8 hours', lessons: [
+        { id: 'l7-1-1', title: 'Refrigeration Cycle Theory', type: 'video', duration: '55 min', url: '#' },
+        { id: 'l7-1-2', title: 'AC Components Overview', type: 'pdf', duration: '30 min' },
+      ]},
+      { id: 'm7-2', title: 'Installation & Maintenance', description: 'Split AC and central AC installation procedures', order: 2, duration: '12 hours', lessons: [
+        { id: 'l7-2-1', title: 'Split AC Installation', type: 'video', duration: '70 min', url: '#' },
+        { id: 'l7-2-2', title: 'Central AC Systems', type: 'video', duration: '60 min', url: '#' },
+        { id: 'l7-2-3', title: 'Installation Practice', type: 'assignment', duration: '240 min' },
+      ]},
+      { id: 'm7-3', title: 'Diagnostics & Refrigerant Handling', description: 'Fault diagnosis and safe refrigerant procedures', order: 3, duration: '8 hours', lessons: [
+        { id: 'l7-3-1', title: 'System Diagnostics', type: 'video', duration: '50 min', url: '#' },
+        { id: 'l7-3-2', title: 'Refrigerant Safety', type: 'pdf', duration: '35 min' },
+      ]},
+    ],
+    assessment: { id: 'as7', title: 'HVAC Certification Exam', description: 'Technical assessment for HVAC technicians', passMark: 70, totalMarks: 100, duration: '60 minutes', questions: [
+      { id: 'q7-1', question: 'What is the function of a compressor in an AC system?', options: ['Cool the air', 'Compress refrigerant gas', 'Expand refrigerant', 'Filter the air'], correctAnswer: 1, marks: 25 },
+      { id: 'q7-2', question: 'What refrigerant is most commonly used in modern AC systems?', options: ['R-22', 'R-410A', 'R-12', 'Ammonia'], correctAnswer: 1, marks: 25 },
+      { id: 'q7-3', question: 'What does HVAC stand for?', options: ['High Voltage Air Conditioning', 'Heating Ventilation and Air Conditioning', 'Heavy Vehicle AC', 'Hybrid Ventilation and Cooling'], correctAnswer: 1, marks: 25 },
+      { id: 'q7-4', question: 'What is superheat in AC systems?', options: ['Temperature above boiling point', 'Excessive system pressure', 'Over-charged refrigerant', 'High ambient temperature'], correctAnswer: 0, marks: 25 },
+    ]},
     createdAt: '2025-03-01T10:00:00Z', updatedAt: '2025-03-18T10:00:00Z'
   },
   {
@@ -317,6 +480,28 @@ const mockTrainingCourses: TrainingCourse[] = [
     fees: 'Free', feesAmount: 0, certification: true, certificationDetails: 'Scaffolding Safety Certificate + OSHA Card',
     schedule: 'Sat-Thu, 8:00 AM - 2:00 PM', trainerInfo: 'Md. Faruk - Certified Safety Officer, 8 years Kuwait experience',
     destinationCountry: 'Kuwait', featured: false, published: true, status: 'open',
+    level: 'Beginner', rating: 4.0, ratingCount: 15,
+    curriculum: [
+      { id: 'm8-1', title: 'Scaffold Safety Fundamentals', description: 'OSHA safety standards and fall protection', order: 1, duration: '4 hours', lessons: [
+        { id: 'l8-1-1', title: 'OSHA Safety Standards', type: 'video', duration: '45 min', url: '#' },
+        { id: 'l8-1-2', title: 'Fall Protection Equipment', type: 'pdf', duration: '25 min' },
+      ]},
+      { id: 'm8-2', title: 'Scaffold Erection & Dismantling', description: 'Proper scaffold construction and safe dismantling', order: 2, duration: '8 hours', lessons: [
+        { id: 'l8-2-1', title: 'Scaffold Erection Steps', type: 'video', duration: '50 min', url: '#' },
+        { id: 'l8-2-2', title: 'Safe Dismantling Procedures', type: 'video', duration: '40 min', url: '#' },
+        { id: 'l8-2-3', title: 'Erection Practice Session', type: 'assignment', duration: '180 min' },
+      ]},
+      { id: 'm8-3', title: 'Inspection & Working at Heights', description: 'Scaffold inspection and working at height protocols', order: 3, duration: '6 hours', lessons: [
+        { id: 'l8-3-1', title: 'Inspection Checklist', type: 'pdf', duration: '20 min' },
+        { id: 'l8-3-2', title: 'Working at Heights Safety', type: 'video', duration: '40 min', url: '#' },
+      ]},
+    ],
+    assessment: { id: 'as8', title: 'Scaffolding Safety Exam', description: 'Safety knowledge assessment for scaffolding workers', passMark: 60, totalMarks: 100, duration: '30 minutes', questions: [
+      { id: 'q8-1', question: 'What is the maximum height for a free-standing scaffold?', options: ['2 meters', '3 meters', '4 meters', 'No limit'], correctAnswer: 2, marks: 25 },
+      { id: 'q8-2', question: 'What must be worn when working at heights above 2m?', options: ['Hard hat only', 'Fall protection harness', 'Safety glasses', 'Gloves'], correctAnswer: 1, marks: 25 },
+      { id: 'q8-3', question: 'How often should scaffolds be inspected?', options: ['Monthly', 'Weekly', 'Before each shift', 'Only after storms'], correctAnswer: 2, marks: 25 },
+      { id: 'q8-4', question: 'What does OSHA stand for?', options: ['Overseas Safety & Health Association', 'Occupational Safety and Health Administration', 'Operational Security & Hazard Assessment', 'Organizational Safety & Health Authority'], correctAnswer: 1, marks: 25 },
+    ]},
     createdAt: '2025-03-05T10:00:00Z', updatedAt: '2025-03-20T10:00:00Z'
   },
   {
@@ -328,6 +513,28 @@ const mockTrainingCourses: TrainingCourse[] = [
     fees: 'Free', feesAmount: 0, certification: true, certificationDetails: 'BMET Domestic Worker Clearance Certificate',
     schedule: 'Sat-Thu, 9:00 AM - 1:00 PM', trainerInfo: 'Social Worker Team - BMET certified trainers',
     destinationCountry: 'Oman', featured: false, published: true, status: 'open',
+    level: 'Beginner', rating: 4.1, ratingCount: 95,
+    curriculum: [
+      { id: 'm9-1', title: 'Household Management & Cooking', description: 'Home management skills and Middle Eastern cooking', order: 1, duration: '6 hours', lessons: [
+        { id: 'l9-1-1', title: 'Household Management Basics', type: 'video', duration: '40 min', url: '#' },
+        { id: 'l9-1-2', title: 'Middle Eastern Cooking Basics', type: 'video', duration: '50 min', url: '#' },
+      ]},
+      { id: 'm9-2', title: 'Childcare & Elderly Care', description: 'Care techniques for children and elderly', order: 2, duration: '6 hours', lessons: [
+        { id: 'l9-2-1', title: 'Childcare Essentials', type: 'video', duration: '45 min', url: '#' },
+        { id: 'l9-2-2', title: 'Elderly Care Basics', type: 'pdf', duration: '30 min' },
+        { id: 'l9-2-3', title: 'Care Scenario Practice', type: 'assignment', duration: '60 min' },
+      ]},
+      { id: 'm9-3', title: 'Arabic Language & Workers Rights', description: 'Basic Arabic communication and legal rights', order: 3, duration: '6 hours', lessons: [
+        { id: 'l9-3-1', title: 'Basic Arabic Phrases', type: 'video', duration: '40 min', url: '#' },
+        { id: 'l9-3-2', title: 'Workers Rights & Safety', type: 'pdf', duration: '35 min' },
+      ]},
+    ],
+    assessment: { id: 'as9', title: 'Domestic Worker Readiness Test', description: 'Assessment of readiness for domestic work abroad', passMark: 60, totalMarks: 100, duration: '30 minutes', questions: [
+      { id: 'q9-1', question: 'What is the Arabic word for "hello"?', options: ['Shukran', 'Marhaba', 'Ma as-salama', 'Naam'], correctAnswer: 1, marks: 25 },
+      { id: 'q9-2', question: 'What should you do if your employer is abusive?', options: ['Continue working', 'Contact your embassy or helpline', 'Argue with them', 'Leave without telling anyone'], correctAnswer: 1, marks: 25 },
+      { id: 'q9-3', question: 'What is the safe temperature for storing cooked food?', options: ['Room temperature', 'Below 5°C or above 60°C', 'Below 20°C', 'Any temperature'], correctAnswer: 1, marks: 25 },
+      { id: 'q9-4', question: 'When caring for a child, what is most important?', options: ['Discipline', 'Safety and supervision', 'Entertainment', 'Academic learning'], correctAnswer: 1, marks: 25 },
+    ]},
     createdAt: '2025-03-08T10:00:00Z', updatedAt: '2025-03-22T10:00:00Z'
   },
   {
@@ -339,68 +546,108 @@ const mockTrainingCourses: TrainingCourse[] = [
     fees: 'BDT 4,000', feesAmount: 4000, certification: true, certificationDetails: 'Plumbing Skills Certificate',
     schedule: 'Self-paced + Weekly live sessions (Sat 10AM-12PM)', trainerInfo: 'Engr. Rafiqul Islam - Plumbing Consultant',
     featured: false, published: true, status: 'open',
+    level: 'Advanced', rating: 4.3, ratingCount: 20,
+    curriculum: [
+      { id: 'm10-1', title: 'Modern Plumbing Techniques', description: 'Advanced plumbing methods and tools', order: 1, duration: '6 hours', lessons: [
+        { id: 'l10-1-1', title: 'Modern Pipe Fitting Methods', type: 'video', duration: '50 min', url: '#' },
+        { id: 'l10-1-2', title: 'Advanced Tool Usage', type: 'pdf', duration: '30 min' },
+      ]},
+      { id: 'm10-2', title: 'Drainage & Water Supply Design', description: 'System design for drainage and water supply', order: 2, duration: '8 hours', lessons: [
+        { id: 'l10-2-1', title: 'Drainage System Design', type: 'video', duration: '55 min', url: '#' },
+        { id: 'l10-2-2', title: 'Water Supply Systems', type: 'video', duration: '50 min', url: '#' },
+        { id: 'l10-2-3', title: 'Design Calculation Exercise', type: 'assignment', duration: '90 min' },
+      ]},
+      { id: 'm10-3', title: 'Pool Maintenance & International Codes', description: 'Swimming pool systems and international plumbing codes', order: 3, duration: '6 hours', lessons: [
+        { id: 'l10-3-1', title: 'Pool Maintenance Guide', type: 'video', duration: '40 min', url: '#' },
+        { id: 'l10-3-2', title: 'International Plumbing Codes', type: 'pdf', duration: '35 min' },
+      ]},
+    ],
+    assessment: { id: 'as10', title: 'Plumbing Skills Certification', description: 'Assessment of plumbing knowledge and skills', passMark: 65, totalMarks: 100, duration: '45 minutes', questions: [
+      { id: 'q10-1', question: 'What is the standard slope for a drainage pipe?', options: ['1/4 inch per foot', '1/8 inch per foot', '1/2 inch per foot', '1 inch per foot'], correctAnswer: 0, marks: 25 },
+      { id: 'q10-2', question: 'What type of pipe is used for hot water supply?', options: ['PVC', 'CPVC or PPR', 'Galvanized iron only', 'Clay pipe'], correctAnswer: 1, marks: 25 },
+      { id: 'q10-3', question: 'What is a P-trap used for?', options: ['Pressure regulation', 'Prevent sewer gas entry', 'Increase water flow', 'Filter debris'], correctAnswer: 1, marks: 25 },
+      { id: 'q10-4', question: 'What is the minimum pipe size for a main water supply line?', options: ['1/2 inch', '3/4 inch', '1 inch', '2 inches'], correctAnswer: 1, marks: 25 },
+    ]},
     createdAt: '2025-03-10T10:00:00Z', updatedAt: '2025-03-24T10:00:00Z'
   }
 ];
 
-// ===== NEW: Training Enrollments Mock Data =====
+// ===== Training Enrollments Mock Data (Enhanced with progress tracking) =====
 const mockTrainingEnrollments: TrainingEnrollment[] = [
   {
     id: 'te1', courseId: 'tc1', candidateId: 'u1', agencyId: 'u8',
     status: 'completed', enrollmentType: 'recruiter_assigned', batch: 'WEL-2025-B1',
     attendance: 95, performanceRating: 4, candidateFeedback: 'Excellent training program. Instructors were very knowledgeable.',
     agencyRemarks: 'Good performance. Ready for deployment.', certificateUrl: '#',
-    applicationId: 'a1', enrolledAt: '2025-03-03T10:00:00Z', completedAt: '2025-04-02T10:00:00Z'
+    applicationId: 'a1', enrolledAt: '2025-03-03T10:00:00Z', completedAt: '2025-04-02T10:00:00Z',
+    progress: 100, completedLessons: ['l1-1-1','l1-1-2','l1-1-3','l1-2-1','l1-2-2','l1-2-3','l1-3-1','l1-3-2','l1-3-3'],
+    completedModules: ['m1-1','m1-2','m1-3'], assessmentScore: 85, assessmentAttemptedAt: '2025-04-01T10:00:00Z'
   },
   {
     id: 'te2', courseId: 'tc4', candidateId: 'u2', agencyId: 'u8',
     status: 'ongoing', enrollmentType: 'recruiter_assigned', batch: 'HOS-2025-B1',
     attendance: 80, performanceRating: 0,
-    applicationId: 'a2', enrolledAt: '2025-03-07T10:00:00Z'
+    applicationId: 'a2', enrolledAt: '2025-03-07T10:00:00Z',
+    progress: 45, completedLessons: ['l4-1-1','l4-1-2','l4-1-3','l4-2-1'],
+    completedModules: ['m4-1']
   },
   {
     id: 'te3', courseId: 'tc3', candidateId: 'u3', agencyId: 'u9',
     status: 'certified', enrollmentType: 'self', batch: 'NUR-2025-B2',
     attendance: 100, performanceRating: 5, candidateFeedback: 'The nursing training was comprehensive and well-structured. Helped me pass the Malaysia licensing exam.',
     agencyRemarks: 'Outstanding candidate. Top of the class.', certificateUrl: '#',
-    enrolledAt: '2025-02-15T10:00:00Z', completedAt: '2025-04-01T10:00:00Z'
+    enrolledAt: '2025-02-15T10:00:00Z', completedAt: '2025-04-01T10:00:00Z',
+    progress: 100, completedLessons: ['l3-1-1','l3-1-2','l3-1-3','l3-2-1','l3-2-2','l3-2-3','l3-3-1','l3-3-2','l3-3-3'],
+    completedModules: ['m3-1','m3-2','m3-3'], assessmentScore: 92, assessmentAttemptedAt: '2025-03-30T10:00:00Z',
+    certificateGeneratedAt: '2025-04-01T10:00:00Z'
   },
   {
     id: 'te4', courseId: 'tc2', candidateId: 'u4', agencyId: 'u9',
     status: 'pending', enrollmentType: 'self',
-    enrolledAt: '2025-03-20T10:00:00Z'
+    enrolledAt: '2025-03-20T10:00:00Z',
+    progress: 0, completedLessons: [], completedModules: []
   },
   {
     id: 'te5', courseId: 'tc9', candidateId: 'u5', agencyId: 'u9',
     status: 'completed', enrollmentType: 'recruiter_assigned', batch: 'DOM-2025-B3',
     attendance: 92, performanceRating: 4, candidateFeedback: 'Good orientation. The Arabic language basics were very helpful.',
     agencyRemarks: 'Completed successfully. Culturally prepared.', certificateUrl: '#',
-    applicationId: 'a8', enrolledAt: '2025-03-15T10:00:00Z', completedAt: '2025-03-29T10:00:00Z'
+    applicationId: 'a8', enrolledAt: '2025-03-15T10:00:00Z', completedAt: '2025-03-29T10:00:00Z',
+    progress: 100, completedLessons: ['l9-1-1','l9-1-2','l9-2-1','l9-2-2','l9-2-3','l9-3-1','l9-3-2'],
+    completedModules: ['m9-1','m9-2','m9-3'], assessmentScore: 75, assessmentAttemptedAt: '2025-03-28T10:00:00Z'
   },
   {
     id: 'te6', courseId: 'tc6', candidateId: 'u5', agencyId: 'u9',
     status: 'pending', enrollmentType: 'self',
-    enrolledAt: '2025-03-22T10:00:00Z'
+    enrolledAt: '2025-03-22T10:00:00Z',
+    progress: 0, completedLessons: [], completedModules: []
   }
 ];
 
+// ===== Returnee Migrants (Enhanced) =====
 const mockReturnees: ReturneeMigrant[] = [
   {
-    id: 'r1', userId: 'u2', previousCountry: 'UAE', previousJobRole: 'Chef',
+    id: 'r1', userId: 'u2', passportNo: 'CD9876543', fullName: 'Karim Hossain', age: 36,
+    previousCountry: 'UAE', previousJobRole: 'Chef',
     experienceYears: 5, experienceDetails: 'Worked as Sous Chef at Hilton Dubai Creek for 5 years. Managed a team of 8 kitchen staff, handled menu planning and food procurement.',
     skills: ['Cooking', 'Kitchen Management', 'Menu Planning', 'Food Safety', 'HACCP'], available: true,
+    approvalStatus: 'approved', approvedBy: 'u14', approvedAt: '2025-02-02T10:00:00Z',
     createdAt: '2025-02-01T10:00:00Z'
   },
   {
-    id: 'r2', userId: 'u5', previousCountry: 'Saudi Arabia', previousJobRole: 'Domestic Worker',
+    id: 'r2', userId: 'u5', passportNo: 'IJ3334455', fullName: 'Nasreen Akter', age: 31,
+    previousCountry: 'Saudi Arabia', previousJobRole: 'Domestic Worker',
     experienceYears: 3, experienceDetails: 'Worked for a Saudi family in Jeddah for 3 years. Managed household operations, cooking, and childcare for a family of 6.',
     skills: ['Household Management', 'Cooking', 'Childcare', 'Arabic Communication'], available: true,
+    approvalStatus: 'approved', approvedBy: 'u14', approvedAt: '2025-02-06T10:00:00Z',
     createdAt: '2025-02-05T10:00:00Z'
   },
   {
-    id: 'r3', userId: 'u1', previousCountry: 'Malaysia', previousJobRole: 'Welder',
+    id: 'r3', userId: 'u1', passportNo: 'AB1234567', fullName: 'Rahim Uddin', age: 32,
+    previousCountry: 'Malaysia', previousJobRole: 'Welder',
     experienceYears: 4, experienceDetails: 'Worked on petrochemical plant construction in Johor Bahru. Specialized in TIG welding for stainless steel pipelines.',
     skills: ['TIG Welding', 'MIG Welding', 'Pipe Welding', 'Blueprint Reading'], available: true,
+    approvalStatus: 'approved', approvedBy: 'u14', approvedAt: '2025-02-11T10:00:00Z',
     createdAt: '2025-02-10T10:00:00Z'
   }
 ];
@@ -413,7 +660,7 @@ const mockNotifications: Notification[] = [
   { id: 'n5', userId: 'u6', title: 'Visa Update', message: 'VisaPro Services has updated visa status to Processing for Rahim Uddin.', type: 'info', read: true, createdAt: '2025-03-20T10:00:00Z' },
   { id: 'n6', userId: 'u3', title: 'Application Completed', message: 'Congratulations! Your application for Registered Nurse - Hospital has been completed. Ticket has been issued.', type: 'success', read: false, createdAt: '2025-03-25T10:00:00Z' },
   { id: 'n7', userId: 'u8', title: 'New Training Assignment', message: 'Rahim Uddin has been assigned to your training center for Welding certification.', type: 'info', read: true, createdAt: '2025-03-05T10:00:00Z' },
-  { id: 'n8', userId: 'u10', title: 'New Visa Assignment', message: 'Fatima Begum has been assigned for visa processing.', type: 'info', read: false, createdAt: '2025-03-19T10:00:00Z' },
+  { id: 'n8', userId: 'u10', title: 'New Visa Assignment', message: 'A candidate has been assigned for visa processing.', type: 'info', read: false, createdAt: '2025-03-19T10:00:00Z' },
   { id: 'n9', userId: 'u12', title: 'Ticket Processing Complete', message: 'Ticket for Fatima Begum (Malaysia) has been issued successfully.', type: 'success', read: true, createdAt: '2025-03-25T10:00:00Z' },
   { id: 'n10', userId: 'u4', title: 'Application Under Review', message: 'Your application for Heavy Vehicle Driver position is under screening.', type: 'info', read: false, createdAt: '2025-03-11T10:00:00Z' },
   { id: 'n11', userId: 'u4', title: 'Enrollment Confirmed', message: 'Your enrollment for Professional Driving & Safety Course has been confirmed.', type: 'success', read: false, createdAt: '2025-03-20T10:00:00Z' },
@@ -440,6 +687,7 @@ interface AppState {
   searchQuery: string;
   filterCategory: string;
   filterCountry: string;
+  filterAgeRange: string;
   trainingSearchQuery: string;
   trainingFilterCategory: string;
   trainingFilterMode: string;
@@ -455,6 +703,7 @@ interface AppState {
   setSearchQuery: (q: string) => void;
   setFilterCategory: (c: string) => void;
   setFilterCountry: (c: string) => void;
+  setFilterAgeRange: (r: string) => void;
   setTrainingSearchQuery: (q: string) => void;
   setTrainingFilterCategory: (c: string) => void;
   setTrainingFilterMode: (m: string) => void;
@@ -470,6 +719,7 @@ interface AppState {
   addNotification: (notif: Notification) => void;
   markNotificationRead: (id: string) => void;
   addReturnee: (r: ReturneeMigrant) => void;
+  updateReturnee: (id: string, updates: Partial<ReturneeMigrant>) => void;
   addUser: (u: User) => void;
 
   // Training actions
@@ -517,6 +767,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   searchQuery: '',
   filterCategory: '',
   filterCountry: '',
+  filterAgeRange: '',
   trainingSearchQuery: '',
   trainingFilterCategory: '',
   trainingFilterMode: '',
@@ -532,6 +783,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setSearchQuery: (q) => set({ searchQuery: q }),
   setFilterCategory: (c) => set({ filterCategory: c }),
   setFilterCountry: (c) => set({ filterCountry: c }),
+  setFilterAgeRange: (r) => set({ filterAgeRange: r }),
   setTrainingSearchQuery: (q) => set({ trainingSearchQuery: q }),
   setTrainingFilterCategory: (c) => set({ trainingFilterCategory: c }),
   setTrainingFilterMode: (m) => set({ trainingFilterMode: m }),
@@ -553,6 +805,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     notifications: s.notifications.map((n) => n.id === id ? { ...n, read: true } : n)
   })),
   addReturnee: (r) => set((s) => ({ returnees: [...s.returnees, r] })),
+  updateReturnee: (id, updates) => set((s) => ({
+    returnees: s.returnees.map((r) => r.id === id ? { ...r, ...updates } : r)
+  })),
   addUser: (u) => set((s) => ({ users: [...s.users, u] })),
 
   // Training actions
@@ -566,13 +821,26 @@ export const useAppStore = create<AppState>((set, get) => ({
   })),
 
   getFilteredJobs: () => {
-    const { jobs, searchQuery, filterCategory, filterCountry } = get();
+    const { jobs, searchQuery, filterCategory, filterCountry, filterAgeRange, currentUser } = get();
     return jobs.filter((j) => {
       if (j.status !== 'active') return false;
       if (searchQuery && !j.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
           !j.description.toLowerCase().includes(searchQuery.toLowerCase())) return false;
       if (filterCategory && filterCategory !== 'all' && j.category !== filterCategory) return false;
       if (filterCountry && filterCountry !== 'all' && j.country !== filterCountry) return false;
+      // Age range filter
+      if (filterAgeRange) {
+        let ageMin = 0, ageMax = 100;
+        if (filterAgeRange === '18-25') { ageMin = 18; ageMax = 25; }
+        else if (filterAgeRange === '26-35') { ageMin = 26; ageMax = 35; }
+        else if (filterAgeRange === '36-45') { ageMin = 36; ageMax = 45; }
+        else if (filterAgeRange === '45+') { ageMin = 45; ageMax = 100; }
+        // Check if the age range overlaps with job's ageMin/ageMax
+        const jobAgeMin = j.ageMin || 0;
+        const jobAgeMax = j.ageMax || 100;
+        // Overlap: ageMin <= jobAgeMax && ageMax >= jobAgeMin
+        if (!(ageMin <= jobAgeMax && ageMax >= jobAgeMin)) return false;
+      }
       return true;
     });
   },

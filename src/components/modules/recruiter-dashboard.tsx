@@ -174,6 +174,8 @@ function CreateJobDialog({ open, onClose, recruiterId, recruiterName }: { open: 
   const [desc, setDesc] = useState('');
   const [skills, setSkills] = useState('');
   const [qualifications, setQualifications] = useState('');
+  const [ageMin, setAgeMin] = useState('');
+  const [ageMax, setAgeMax] = useState('');
 
   const handleCreate = () => {
     if (!title || !category || !country || !count) return;
@@ -186,6 +188,8 @@ function CreateJobDialog({ open, onClose, recruiterId, recruiterName }: { open: 
       skills: skills.split(',').map(s => s.trim()).filter(Boolean),
       qualifications,
       salary: salary || undefined,
+      ageMin: ageMin ? parseInt(ageMin) : undefined,
+      ageMax: ageMax ? parseInt(ageMax) : undefined,
       status: 'active',
       postedBy: recruiterId,
       postedByName: recruiterName,
@@ -222,6 +226,10 @@ function CreateJobDialog({ open, onClose, recruiterId, recruiterName }: { open: 
           <div className="grid grid-cols-2 gap-4">
             <div><Label>Required Count *</Label><Input type="number" value={count} onChange={e => setCount(e.target.value)} placeholder="10" className="mt-1" /></div>
             <div><Label>Salary</Label><Input value={salary} onChange={e => setSalary(e.target.value)} placeholder="SAR 3,000-4,000/month" className="mt-1" /></div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div><Label>Minimum Age</Label><Input type="number" value={ageMin} onChange={e => setAgeMin(e.target.value)} placeholder="e.g. 25" className="mt-1" min={18} max={65} /></div>
+            <div><Label>Maximum Age</Label><Input type="number" value={ageMax} onChange={e => setAgeMax(e.target.value)} placeholder="e.g. 45" className="mt-1" min={18} max={65} /></div>
           </div>
           <div><Label>Description</Label><Textarea value={desc} onChange={e => setDesc(e.target.value)} placeholder="Detailed job description..." className="mt-1" rows={3} /></div>
           <div><Label>Required Skills (comma-separated)</Label><Input value={skills} onChange={e => setSkills(e.target.value)} placeholder="Welding, Fabrication, Pipe Fitting" className="mt-1" /></div>

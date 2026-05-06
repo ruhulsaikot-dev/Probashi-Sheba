@@ -1,17 +1,19 @@
 'use client';
 
 import { useAppStore, JOB_CATEGORIES, COUNTRIES, countryFlagsMap } from '@/lib/store';
+import { AGE_RANGES } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star } from 'lucide-react';
+import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star, Calendar } from 'lucide-react';
 import type { Job } from '@/lib/types';
 
 export default function LandingPage() {
   const { getFilteredJobs, setCurrentView, setSelectedJobId, setShowAuthDialog, setAuthMode,
-          searchQuery, setSearchQuery, filterCategory, setFilterCategory, filterCountry, setFilterCountry, currentUser,
+          searchQuery, setSearchQuery, filterCategory, setFilterCategory, filterCountry, setFilterCountry,
+          filterAgeRange, setFilterAgeRange, currentUser,
           trainingCourses, setSelectedTrainingId } = useAppStore();
 
   const filteredJobs = getFilteredJobs();
@@ -108,7 +110,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ===== NEW: Training & Skill Development Section ===== */}
+      {/* Training Section */}
       <section className="py-12 md:py-16 bg-gradient-to-b from-purple-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
@@ -117,7 +119,6 @@ export default function LandingPage() {
             <p className="text-gray-600 text-lg max-w-2xl mx-auto">Professional training programs to prepare you for overseas employment. Get certified and boost your job prospects.</p>
           </div>
 
-          {/* Featured Training Cards */}
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {trainingCourses.filter(c => c.featured && c.published).slice(0, 4).map(course => (
               <Card key={course.id} className="border-0 shadow-md hover:shadow-lg transition-shadow cursor-pointer group border-t-4 border-t-purple-400"
@@ -161,7 +162,7 @@ export default function LandingPage() {
 
           {/* Search & Filters */}
           <div className="bg-white rounded-2xl shadow-lg p-4 md:p-6 mb-8 border">
-            <div className="grid md:grid-cols-4 gap-4">
+            <div className="grid md:grid-cols-5 gap-4">
               <div className="md:col-span-2 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
@@ -195,8 +196,20 @@ export default function LandingPage() {
                   ))}
                 </SelectContent>
               </Select>
+              <Select value={filterAgeRange} onValueChange={setFilterAgeRange}>
+                <SelectTrigger className="h-11">
+                  <Calendar className="h-4 w-4 mr-2 text-gray-400" />
+                  <SelectValue placeholder="All Ages" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Age Ranges</SelectItem>
+                  {AGE_RANGES.map((ar) => (
+                    <SelectItem key={ar.label} value={ar.label}>{ar.label} years</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-            {(filterCategory || filterCountry || searchQuery) && (
+            {(filterCategory || filterCountry || searchQuery || filterAgeRange) && (
               <div className="mt-3 flex items-center gap-2">
                 <span className="text-sm text-gray-500">Filters:</span>
                 {filterCategory && filterCategory !== 'all' && (
@@ -209,8 +222,13 @@ export default function LandingPage() {
                     {filterCountry} ×
                   </Badge>
                 )}
+                {filterAgeRange && filterAgeRange !== 'all' && (
+                  <Badge variant="secondary" className="cursor-pointer" onClick={() => setFilterAgeRange('')}>
+                    Age: {filterAgeRange} ×
+                  </Badge>
+                )}
                 <Button variant="ghost" size="sm" className="text-gray-500"
-                  onClick={() => { setSearchQuery(''); setFilterCategory(''); setFilterCountry(''); }}>
+                  onClick={() => { setSearchQuery(''); setFilterCategory(''); setFilterCountry(''); setFilterAgeRange(''); }}>
                   Clear All
                 </Button>
               </div>
@@ -294,6 +312,12 @@ function JobCard({ job, onApply, onClick }: { job: Job; onApply: (id: string) =>
             <Users className="h-4 w-4 text-gray-400" />
             <span>{job.filledCount}/{job.requiredCount} filled</span>
           </div>
+          {(job.ageMin || job.ageMax) && (
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <Calendar className="h-4 w-4 text-gray-400" />
+              <span>Age: {job.ageMin || '18'}-{job.ageMax || '65'}</span>
+            </div>
+          )}
           <div className="w-full bg-gray-100 rounded-full h-2">
             <div className="bg-emerald-500 h-2 rounded-full transition-all" style={{ width: `${filledPercent}%` }}></div>
           </div>

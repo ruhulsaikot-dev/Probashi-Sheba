@@ -20,6 +20,8 @@ export type TicketStatus = 'pending' | 'documents_verified' | 'ticket_issued' | 
 export type JobStatus = 'active' | 'closed' | 'paused';
 export type NotificationType = 'info' | 'success' | 'warning' | 'error';
 
+export type ReturneeApprovalStatus = 'pending' | 'approved' | 'rejected';
+
 export interface User {
   id: string;
   email: string;
@@ -87,67 +89,126 @@ export interface TrainingProvider {
   rating: number;
 }
 
-// ===== NEW: Training Course =====
+// ===== Curriculum & Content Types =====
+export interface CourseModule {
+  id: string;
+  title: string;
+  description: string;
+  order: number;
+  lessons: CourseLesson[];
+  duration?: string;
+}
+
+export interface CourseLesson {
+  id: string;
+  title: string;
+  type: 'video' | 'pdf' | 'assignment';
+  url?: string; // Video URL or PDF URL
+  duration?: string; // Video duration or estimated time
+  completed?: boolean;
+}
+
+export interface CourseAssessment {
+  id: string;
+  title: string;
+  description: string;
+  questions: AssessmentQuestion[];
+  passMark: number; // percentage
+  totalMarks: number;
+  duration?: string; // e.g. "30 minutes"
+}
+
+export interface AssessmentQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctAnswer: number; // index of correct option
+  marks: number;
+}
+
+// ===== Training Course (Enhanced) =====
 export interface TrainingCourse {
   id: string;
   title: string;
-  category: string; // Driving, Nursing, Welding, Hospitality, etc.
-  agencyId: string; // Training Agency user ID
+  category: string;
+  agencyId: string;
   agencyName: string;
   description: string;
   skills: string[];
-  qualifications: string; // Eligibility criteria
-  duration: string; // e.g. "30 Days"
+  qualifications: string;
+  duration: string;
   durationDays: number;
   mode: 'Online' | 'Offline' | 'Hybrid';
   location: string;
   seatCapacity: number;
   seatsFilled: number;
-  fees: string; // "Free" or "BDT 5,000"
-  feesAmount: number; // 0 for free
+  fees: string;
+  feesAmount: number;
   certification: boolean;
   certificationDetails?: string;
-  schedule?: string; // e.g. "Mon-Fri, 9AM-5PM"
+  schedule?: string;
   trainerInfo?: string;
-  destinationCountry?: string; // Optional alignment
+  destinationCountry?: string;
   featured: boolean;
   published: boolean;
   status: 'open' | 'in_progress' | 'completed' | 'closed';
+  // Coursera-style additions
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  rating?: number;
+  ratingCount?: number;
+  curriculum: CourseModule[];
+  assessment?: CourseAssessment;
   createdAt: string;
   updatedAt: string;
 }
 
-// ===== NEW: Training Enrollment =====
+// ===== Training Enrollment (Enhanced) =====
 export interface TrainingEnrollment {
   id: string;
   courseId: string;
   candidateId: string;
   agencyId: string;
-  status: TrainingEnrollmentStatus; // pending, approved, rejected, ongoing, completed, certified
-  enrollmentType: 'self' | 'recruiter_assigned'; // Self-enrollment or recruiter-driven
+  status: TrainingEnrollmentStatus;
+  enrollmentType: 'self' | 'recruiter_assigned';
   batch?: string;
-  attendance?: number; // percentage
-  performanceRating?: number; // 1-5 stars
+  attendance?: number;
+  performanceRating?: number;
   candidateFeedback?: string;
   agencyRemarks?: string;
   certificateUrl?: string;
-  applicationId?: string; // Link to job application if recruiter-assigned
+  applicationId?: string;
   enrolledAt: string;
   completedAt?: string;
+  // Coursera-style progress tracking
+  progress: number; // 0-100 percentage
+  completedLessons: string[]; // lesson IDs
+  completedModules: string[]; // module IDs
+  assessmentScore?: number; // percentage
+  assessmentAttemptedAt?: string;
+  certificateGeneratedAt?: string;
   // Joined data
   course?: TrainingCourse;
   candidate?: User;
 }
 
+// ===== Returnee Migrant (Enhanced) =====
 export interface ReturneeMigrant {
   id: string;
-  userId: string;
+  userId?: string;
+  passportNo: string;
+  fullName: string;
+  age: number;
   previousCountry: string;
   previousJobRole: string;
   experienceYears: number;
   experienceDetails?: string;
-  skills?: string[];
+  skills: string[];
+  certificationFile?: string; // optional upload
   available: boolean;
+  approvalStatus: ReturneeApprovalStatus;
+  approvalRemarks?: string;
+  approvedBy?: string;
+  approvedAt?: string;
   createdAt: string;
   user?: User;
 }
@@ -177,9 +238,37 @@ export type ViewType =
   | 'returnee-registry'
   | 'training-listing'
   | 'training-detail'
+  | 'returnee-register'
   | 'profile';
 
 export const TRAINING_CATEGORIES = [
   'Driving', 'Nursing', 'Welding', 'Hospitality', 'Electrician',
   'Construction', 'AC Technician', 'Plumbing', 'Caregiving', 'Domestic Work', 'Scaffolding'
+];
+
+export const JOB_ROLE_OPTIONS = [
+  'Chef', 'Nurse', 'Driver', 'Welding', 'Electrician', 'Plumber',
+  'AC Technician', 'Caregiver', 'Domestic Worker', 'Construction Worker',
+  'Scaffold Builder', 'Housekeeper', 'Others'
+];
+
+export const SKILL_OPTIONS = [
+  'TIG Welding', 'MIG Welding', 'Arc Welding', 'Pipe Welding', 'Blueprint Reading',
+  'Heavy Vehicle Driving', 'Defensive Driving', 'GPS Navigation', 'Vehicle Maintenance',
+  'Patient Care', 'IV Therapy', 'Medication Administration', 'Emergency Response', 'Infection Control',
+  'Cooking', 'Kitchen Management', 'Menu Planning', 'Food Safety', 'HACCP',
+  'Electrical Wiring', 'Panel Board Setup', 'Motor Control', 'Troubleshooting',
+  'Elderly Care', 'Personal Care', 'Childcare', 'First Aid',
+  'Household Management', 'Arabic Communication', 'English Communication',
+  'Scaffolding', 'Safety Protocols', 'Fall Protection', 'Working at Heights',
+  'AC Installation', 'Central AC Systems', 'Refrigerant Handling', 'Preventive Maintenance',
+  'Plumbing', 'Drainage Systems', 'Pool Maintenance', 'Water Supply Design',
+  'Workers Rights', 'Cultural Orientation'
+];
+
+export const AGE_RANGES = [
+  { label: '18-25', min: 18, max: 25 },
+  { label: '26-35', min: 26, max: 35 },
+  { label: '36-45', min: 36, max: 45 },
+  { label: '45+', min: 45, max: 100 },
 ];

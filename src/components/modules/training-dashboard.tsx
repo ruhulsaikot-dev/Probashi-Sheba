@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useAppStore, STATUS_COLORS, STATUS_LABELS, countryFlagsMap } from '@/lib/store';
 import { TRAINING_CATEGORIES } from '@/lib/types';
+import type { TrainingCourse, TrainingEnrollment, CourseModule, CourseLesson, AssessmentQuestion } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,8 +13,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { GraduationCap, Users, CheckCircle, Clock, Award, BookOpen, Plus, Eye, Star, MessageSquare, Download, Upload, ToggleLeft, ToggleRight, Building2 } from 'lucide-react';
-import type { TrainingCourse, TrainingEnrollment } from '@/lib/types';
+import { GraduationCap, Users, CheckCircle, Clock, Award, BookOpen, Plus, Eye, Star, MessageSquare, Download, Upload, ToggleLeft, ToggleRight, Building2, Play, FileText, ClipboardList, Trash2, PlusCircle } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
 export default function TrainingDashboard() {
   const { currentUser, getCoursesByAgency, getEnrollmentsByAgency, addTrainingCourse, updateTrainingCourse,
@@ -21,6 +22,7 @@ export default function TrainingDashboard() {
   const [showCreateCourse, setShowCreateCourse] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<TrainingCourse | null>(null);
   const [selectedEnrollment, setSelectedEnrollment] = useState<TrainingEnrollment | null>(null);
+  const [editingCourse, setEditingCourse] = useState<TrainingCourse | null>(null);
 
   if (!currentUser) return null;
 
@@ -68,6 +70,8 @@ export default function TrainingDashboard() {
         <TabsList>
           <TabsTrigger value="courses">Course Management ({myCourses.length})</TabsTrigger>
           <TabsTrigger value="enrollments">Enrollments ({myEnrollments.length})</TabsTrigger>
+          <TabsTrigger value="content">Content & Curriculum</TabsTrigger>
+          <TabsTrigger value="assessment">Assessment Setup</TabsTrigger>
         </TabsList>
 
         {/* ===== Course Management ===== */}
@@ -84,6 +88,7 @@ export default function TrainingDashboard() {
                         <Badge className={course.published ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-700'}>
                           {course.published ? 'Published' : 'Draft'}
                         </Badge>
+                        <Badge variant="outline" className="text-xs">{course.level}</Badge>
                       </div>
                       <h4 className="font-semibold">{course.title}</h4>
                     </div>
@@ -93,13 +98,17 @@ export default function TrainingDashboard() {
                     <div className="flex justify-between"><span>Mode:</span><span className="font-medium">{course.mode}</span></div>
                     <div className="flex justify-between"><span>Seats:</span><span className="font-medium">{course.seatsFilled}/{course.seatCapacity}</span></div>
                     <div className="flex justify-between"><span>Fees:</span><span className={`font-medium ${course.feesAmount === 0 ? 'text-emerald-600' : ''}`}>{course.fees}</span></div>
+                    <div className="flex justify-between"><span>Curriculum:</span><span className="font-medium">{course.curriculum?.length || 0} modules</span></div>
                   </div>
                   <div className="w-full bg-gray-100 rounded-full h-2 mb-3">
                     <div className="bg-purple-500 h-2 rounded-full" style={{ width: `${(course.seatsFilled / course.seatCapacity) * 100}%` }}></div>
                   </div>
                   <div className="flex gap-2 flex-wrap">
                     <Button size="sm" variant="outline" onClick={() => setSelectedCourse(course)}>
-                      <Eye className="h-3 w-3 mr-1" /> Manage
+                      <Eye className="h-3 w-3 mr-1" /> View
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => setEditingCourse(course)}>
+                      <BookOpen className="h-3 w-3 mr-1" /> Edit Content
                     </Button>
                     <Button size="sm" variant="outline"
                       className={course.published ? 'text-yellow-600 border-yellow-200' : 'text-emerald-600 border-emerald-200'}
@@ -166,15 +175,11 @@ export default function TrainingDashboard() {
                       </div>
                     </div>
 
-                    {/* Quick stats for ongoing/completed */}
                     {(enrollment.status === 'ongoing' || enrollment.status === 'completed' || enrollment.status === 'certified') && (
                       <div className="flex gap-4 text-sm text-gray-500 mb-2">
-                        {enrollment.attendance !== undefined && <span>Attendance: {enrollment.attendance}%</span>}
-                        {enrollment.performanceRating !== undefined && enrollment.performanceRating > 0 && (
-                          <span className="flex items-center gap-1">Rating: {Array.from({ length: 5 }).map((_, i) => (
-                            <Star key={i} className={`h-3 w-3 ${i < enrollment.performanceRating! ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} />
-                          ))}</span>
-                        )}
+                        {enrollment.attendance !== undefined && enrollment.attendance > 0 && <span>Attendance: {enrollment.attendance}%</span>}
+                        {enrollment.progress > 0 && <span>Progress: {enrollment.progress}%</span>}
+                        {enrollment.assessmentScore !== undefined && <span>Score: {enrollment.assessmentScore}%</span>}
                       </div>
                     )}
                   </CardContent>
@@ -182,6 +187,95 @@ export default function TrainingDashboard() {
               ))}
             </div>
           )}
+        </TabsContent>
+
+        {/* ===== Content Management ===== */}
+        <TabsContent value="content">
+          <Card className="border-0 shadow-sm">
+            <CardHeader><CardTitle className="text-base">Course Content Management</CardTitle></CardHeader>
+            <CardContent>
+              {myCourses.length === 0 ? (
+                <p className="text-gray-500 text-center py-8">No courses to manage content for.</p>
+              ) : (
+                <div className="space-y-3">
+                  {myCourses.map(course => (
+                    <div key={course.id} className="border rounded-xl p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <div>
+                          <h4 className="font-semibold">{course.title}</h4>
+                          <p className="text-sm text-gray-500">{course.curriculum?.length || 0} modules • {course.curriculum?.reduce((a, m) => a + m.lessons.length, 0) || 0} lessons</p>
+                        </div>
+                        <Button size="sm" variant="outline" onClick={() => setEditingCourse(course)}>
+                          <BookOpen className="h-3 w-3 mr-1" /> Edit Curriculum
+                        </Button>
+                      </div>
+                      {course.curriculum && course.curriculum.length > 0 && (
+                        <div className="space-y-2">
+                          {course.curriculum.map(m => (
+                            <div key={m.id} className="bg-gray-50 rounded-lg p-3">
+                              <p className="font-medium text-sm">{m.title}</p>
+                              <div className="flex flex-wrap gap-2 mt-1">
+                                {m.lessons.map(l => (
+                                  <Badge key={l.id} variant="outline" className="text-xs flex items-center gap-1">
+                                    {l.type === 'video' && <Play className="h-3 w-3" />}
+                                    {l.type === 'pdf' && <FileText className="h-3 w-3" />}
+                                    {l.type === 'assignment' && <ClipboardList className="h-3 w-3" />}
+                                    {l.title}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* ===== Assessment Setup ===== */}
+        <TabsContent value="assessment">
+          <Card className="border-0 shadow-sm">
+            <CardHeader><CardTitle className="text-base">Assessment Setup</CardTitle></CardHeader>
+            <CardContent>
+              {myCourses.length === 0 ? (
+                <p className="text-gray-500 text-center py-8">No courses to set up assessments for.</p>
+              ) : (
+                <div className="space-y-4">
+                  {myCourses.map(course => (
+                    <div key={course.id} className="border rounded-xl p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <div>
+                          <h4 className="font-semibold">{course.title}</h4>
+                          {course.assessment ? (
+                            <p className="text-sm text-emerald-600">Assessment configured • {course.assessment.questions.length} questions • Pass: {course.assessment.passMark}%</p>
+                          ) : (
+                            <p className="text-sm text-yellow-600">No assessment configured</p>
+                          )}
+                        </div>
+                        <Button size="sm" variant="outline" onClick={() => setEditingCourse(course)}>
+                          {course.assessment ? <Eye className="h-3 w-3 mr-1" /> : <Plus className="h-3 w-3 mr-1" />}
+                          {course.assessment ? 'View' : 'Create Assessment'}
+                        </Button>
+                      </div>
+                      {course.assessment && (
+                        <div className="mt-2 space-y-1">
+                          {course.assessment.questions.map((q, i) => (
+                            <div key={q.id} className="text-xs text-gray-500 bg-gray-50 rounded p-2">
+                              Q{i + 1}: {q.question} ({q.marks} marks)
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 
@@ -193,6 +287,9 @@ export default function TrainingDashboard() {
 
       {/* Manage Enrollment Dialog */}
       {selectedEnrollment && <ManageEnrollmentDialog enrollment={selectedEnrollment} onClose={() => setSelectedEnrollment(null)} />}
+
+      {/* Edit Course Content/Assessment Dialog */}
+      {editingCourse && <EditCourseDialog course={editingCourse} onClose={() => setEditingCourse(null)} />}
     </div>
   );
 }
@@ -216,6 +313,7 @@ function CreateCourseDialog({ open, onClose, agencyId, agencyName }: { open: boo
   const [certificationDetails, setCertificationDetails] = useState('');
   const [schedule, setSchedule] = useState('');
   const [trainerInfo, setTrainerInfo] = useState('');
+  const [level, setLevel] = useState<'Beginner' | 'Intermediate' | 'Advanced'>('Beginner');
 
   const handleCreate = () => {
     if (!title || !category || !duration || !seatCapacity) return;
@@ -232,6 +330,8 @@ function CreateCourseDialog({ open, onClose, agencyId, agencyName }: { open: boo
       certification, certificationDetails,
       schedule, trainerInfo,
       featured: false, published: false, status: 'open',
+      level,
+      curriculum: [],
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
     };
     addTrainingCourse(course);
@@ -261,6 +361,18 @@ function CreateCourseDialog({ open, onClose, agencyId, agencyName }: { open: boo
           <div className="grid grid-cols-3 gap-4">
             <div><Label>Duration *</Label><Input value={duration} onChange={e => setDuration(e.target.value)} placeholder="30 Days" className="mt-1" /></div>
             <div><Label>Duration (days)</Label><Input type="number" value={durationDays} onChange={e => setDurationDays(e.target.value)} placeholder="30" className="mt-1" /></div>
+            <div><Label>Level *</Label>
+              <Select value={level} onValueChange={v => setLevel(v as any)}>
+                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Beginner">Beginner</SelectItem>
+                  <SelectItem value="Intermediate">Intermediate</SelectItem>
+                  <SelectItem value="Advanced">Advanced</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
             <div><Label>Mode *</Label>
               <Select value={mode} onValueChange={v => setMode(v as any)}>
                 <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
@@ -271,8 +383,6 @@ function CreateCourseDialog({ open, onClose, agencyId, agencyName }: { open: boo
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
             <div><Label>Location</Label><Input value={location} onChange={e => setLocation(e.target.value)} placeholder="Gulshan-2, Dhaka" className="mt-1" /></div>
             <div><Label>Seat Capacity *</Label><Input type="number" value={seatCapacity} onChange={e => setSeatCapacity(e.target.value)} placeholder="20" className="mt-1" /></div>
           </div>
@@ -308,11 +418,9 @@ function ManageCourseDialog({ course, onClose }: { course: TrainingCourse; onClo
       <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{course.title}</DialogTitle>
-          <DialogDescription>{course.category} • {course.duration} • {course.mode}</DialogDescription>
+          <DialogDescription>{course.category} • {course.duration} • {course.mode} • {course.level}</DialogDescription>
         </DialogHeader>
-
         <div className="space-y-4">
-          {/* Course Info */}
           <div className="bg-purple-50 rounded-lg p-4">
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div><span className="text-gray-500">Agency:</span> <span className="font-medium">{course.agencyName}</span></div>
@@ -320,11 +428,9 @@ function ManageCourseDialog({ course, onClose }: { course: TrainingCourse; onClo
               <div><span className="text-gray-500">Seats:</span> <span className="font-medium">{course.seatsFilled}/{course.seatCapacity}</span></div>
               <div><span className="text-gray-500">Fees:</span> <span className="font-medium">{course.fees}</span></div>
               <div><span className="text-gray-500">Certification:</span> <span className="font-medium">{course.certification ? 'Yes' : 'No'}</span></div>
-              <div><span className="text-gray-500">Status:</span> <Badge className={course.published ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-700'}>{course.published ? 'Published' : 'Draft'}</Badge></div>
+              <div><span className="text-gray-500">Curriculum:</span> <span className="font-medium">{course.curriculum?.length || 0} modules</span></div>
             </div>
           </div>
-
-          {/* Enrolled Candidates */}
           <div>
             <h4 className="font-semibold text-sm mb-3">Enrolled Candidates ({enrollments.length})</h4>
             {enrollments.length === 0 ? (
@@ -339,7 +445,7 @@ function ManageCourseDialog({ course, onClose }: { course: TrainingCourse; onClo
                       </div>
                       <div>
                         <p className="text-sm font-medium">{e.candidate?.name}</p>
-                        <p className="text-xs text-gray-400">{e.candidate?.passportNo} • {e.enrollmentType === 'self' ? 'Self' : 'Assigned'}</p>
+                        <p className="text-xs text-gray-400">{e.candidate?.passportNo} • {e.enrollmentType === 'self' ? 'Self' : 'Assigned'} • Progress: {e.progress}%</p>
                       </div>
                     </div>
                     <Badge className={STATUS_COLORS[e.status] || 'bg-gray-100 text-gray-800'}>{STATUS_LABELS[e.status] || e.status}</Badge>
@@ -384,17 +490,13 @@ function ManageEnrollmentDialog({ enrollment, onClose }: { enrollment: TrainingE
   };
 
   const completeTraining = () => {
-    updateTrainingEnrollment(enrollment.id, { status: 'completed', agencyRemarks: remarks, performanceRating: rating, completedAt: new Date().toISOString() });
+    updateTrainingEnrollment(enrollment.id, { status: 'completed', agencyRemarks: remarks, performanceRating: rating, completedAt: new Date().toISOString(), progress: 100 });
     notify(enrollment.candidateId, 'Training Completed', `Your training for "${enrollment.course?.title}" has been marked as completed.`, 'success');
-    // Also notify recruiter if this was recruiter-assigned
-    if (enrollment.applicationId) {
-      notify(enrollment.candidateId, 'Training Update', `Training for candidate has been completed. You can now proceed with visa processing.`, 'info');
-    }
     onClose();
   };
 
   const certifyCandidate = () => {
-    updateTrainingEnrollment(enrollment.id, { status: 'certified', agencyRemarks: remarks, performanceRating: rating, certificateUrl: '#' });
+    updateTrainingEnrollment(enrollment.id, { status: 'certified', agencyRemarks: remarks, performanceRating: rating, certificateUrl: '#', certificateGeneratedAt: new Date().toISOString() });
     notify(enrollment.candidateId, 'Certification Issued', `Your certification for "${enrollment.course?.title}" has been issued!`, 'success');
     onClose();
   };
@@ -406,42 +508,31 @@ function ManageEnrollmentDialog({ enrollment, onClose }: { enrollment: TrainingE
           <DialogTitle>Manage Enrollment</DialogTitle>
           <DialogDescription>{enrollment.candidate?.name} — {enrollment.course?.title}</DialogDescription>
         </DialogHeader>
-
         <div className="space-y-4 mt-2">
-          {/* Candidate Info */}
           <div className="bg-gray-50 rounded-lg p-4">
             <div className="grid grid-cols-2 gap-2 text-sm">
               <div><span className="text-gray-500">Name:</span> <span className="font-medium">{enrollment.candidate?.name}</span></div>
               <div><span className="text-gray-500">Passport:</span> <span className="font-medium">{enrollment.candidate?.passportNo}</span></div>
-              <div><span className="text-gray-500">Type:</span> <span className="font-medium">{enrollment.enrollmentType === 'self' ? 'Self-enrolled' : 'Recruiter assigned'}</span></div>
               <div><span className="text-gray-500">Status:</span> <Badge className={STATUS_COLORS[enrollment.status]}>{STATUS_LABELS[enrollment.status]}</Badge></div>
+              <div><span className="text-gray-500">Progress:</span> <span className="font-medium">{enrollment.progress}%</span></div>
+              {enrollment.assessmentScore !== undefined && <div><span className="text-gray-500">Score:</span> <span className="font-medium">{enrollment.assessmentScore}%</span></div>}
               <div><span className="text-gray-500">Enrolled:</span> <span className="font-medium">{new Date(enrollment.enrolledAt).toLocaleDateString()}</span></div>
-              {enrollment.completedAt && <div><span className="text-gray-500">Completed:</span> <span className="font-medium">{new Date(enrollment.completedAt).toLocaleDateString()}</span></div>}
             </div>
           </div>
-
-          {/* Actions by Status */}
           <div className="space-y-3">
             <h4 className="font-medium text-sm text-gray-700">Actions:</h4>
-
             {enrollment.status === 'pending' && (
               <div className="space-y-3">
                 <div><Label>Assign Batch</Label><Input value={batch} onChange={e => setBatch(e.target.value)} placeholder="e.g. WEL-2025-B2" className="mt-1" /></div>
                 <div className="flex gap-2">
-                  <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={approveEnrollment}>
-                    <CheckCircle className="h-4 w-4 mr-2" /> Approve
-                  </Button>
+                  <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={approveEnrollment}><CheckCircle className="h-4 w-4 mr-2" /> Approve</Button>
                   <Button variant="destructive" className="flex-1" onClick={rejectEnrollment}>Reject</Button>
                 </div>
               </div>
             )}
-
             {enrollment.status === 'approved' && (
-              <Button className="w-full bg-purple-600 hover:bg-purple-700" onClick={startTraining}>
-                <GraduationCap className="h-4 w-4 mr-2" /> Start Training
-              </Button>
+              <Button className="w-full bg-purple-600 hover:bg-purple-700" onClick={startTraining}><GraduationCap className="h-4 w-4 mr-2" /> Start Training</Button>
             )}
-
             {enrollment.status === 'ongoing' && (
               <div className="space-y-3">
                 <div><Label>Agency Remarks</Label><Textarea value={remarks} onChange={e => setRemarks(e.target.value)} placeholder="Performance notes..." className="mt-1" rows={2} /></div>
@@ -454,12 +545,9 @@ function ManageEnrollmentDialog({ enrollment, onClose }: { enrollment: TrainingE
                     ))}
                   </div>
                 </div>
-                <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={completeTraining}>
-                  <CheckCircle className="h-4 w-4 mr-2" /> Mark as Completed
-                </Button>
+                <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={completeTraining}><CheckCircle className="h-4 w-4 mr-2" /> Mark as Completed</Button>
               </div>
             )}
-
             {enrollment.status === 'completed' && (
               <div className="space-y-3">
                 <div><Label>Remarks (optional)</Label><Input value={remarks} onChange={e => setRemarks(e.target.value)} className="mt-1" /></div>
@@ -472,12 +560,9 @@ function ManageEnrollmentDialog({ enrollment, onClose }: { enrollment: TrainingE
                     ))}
                   </div>
                 </div>
-                <Button className="w-full bg-amber-600 hover:bg-amber-700" onClick={certifyCandidate}>
-                  <Award className="h-4 w-4 mr-2" /> Issue Certificate
-                </Button>
+                <Button className="w-full bg-amber-600 hover:bg-amber-700" onClick={certifyCandidate}><Award className="h-4 w-4 mr-2" /> Generate Certificate</Button>
               </div>
             )}
-
             {enrollment.status === 'certified' && (
               <div className="bg-emerald-50 rounded-lg p-4 text-center">
                 <Award className="h-8 w-8 text-emerald-600 mx-auto mb-2" />
@@ -490,13 +575,221 @@ function ManageEnrollmentDialog({ enrollment, onClose }: { enrollment: TrainingE
                 )}
               </div>
             )}
-
             {enrollment.status === 'rejected' && (
-              <div className="bg-red-50 rounded-lg p-4 text-center">
-                <p className="font-medium text-red-700">Enrollment Rejected</p>
+              <div className="bg-red-50 rounded-lg p-4 text-center"><p className="font-medium text-red-700">Enrollment Rejected</p></div>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ===== Edit Course Content & Assessment Dialog =====
+function EditCourseDialog({ course, onClose }: { course: TrainingCourse; onClose: () => void }) {
+  const { updateTrainingCourse } = useAppStore();
+  const [modules, setModules] = useState<CourseModule[]>(course.curriculum || []);
+  const [assessment, setAssessment] = useState<CourseAssessment | null>(course.assessment || null);
+  const [activeTab, setActiveTab] = useState<'curriculum' | 'assessment'>('curriculum');
+
+  const addModule = () => {
+    const newModule: CourseModule = {
+      id: 'm' + Date.now(),
+      title: '',
+      description: '',
+      order: modules.length + 1,
+      lessons: [],
+    };
+    setModules([...modules, newModule]);
+  };
+
+  const updateModule = (idx: number, updates: Partial<CourseModule>) => {
+    const newModules = [...modules];
+    newModules[idx] = { ...newModules[idx], ...updates };
+    setModules(newModules);
+  };
+
+  const removeModule = (idx: number) => {
+    setModules(modules.filter((_, i) => i !== idx));
+  };
+
+  const addLesson = (moduleIdx: number, type: 'video' | 'pdf' | 'assignment') => {
+    const newLesson: CourseLesson = {
+      id: 'l' + Date.now(),
+      title: '',
+      type,
+      duration: type === 'video' ? '30 min' : type === 'pdf' ? '15 min' : '60 min',
+    };
+    const newModules = [...modules];
+    newModules[moduleIdx] = {
+      ...newModules[moduleIdx],
+      lessons: [...newModules[moduleIdx].lessons, newLesson],
+    };
+    setModules(newModules);
+  };
+
+  const updateLesson = (moduleIdx: number, lessonIdx: number, updates: Partial<CourseLesson>) => {
+    const newModules = [...modules];
+    newModules[moduleIdx].lessons[lessonIdx] = { ...newModules[moduleIdx].lessons[lessonIdx], ...updates };
+    setModules(newModules);
+  };
+
+  const removeLesson = (moduleIdx: number, lessonIdx: number) => {
+    const newModules = [...modules];
+    newModules[moduleIdx] = { ...newModules[moduleIdx], lessons: newModules[moduleIdx].lessons.filter((_, i) => i !== lessonIdx) };
+    setModules(newModules);
+  };
+
+  const addQuestion = () => {
+    const newQ: AssessmentQuestion = {
+      id: 'q' + Date.now(),
+      question: '',
+      options: ['', '', '', ''],
+      correctAnswer: 0,
+      marks: 20,
+    };
+    setAssessment(prev => prev ? {
+      ...prev,
+      questions: [...prev.questions, newQ],
+    } : {
+      id: 'as' + Date.now(),
+      title: `${course.title} Assessment`,
+      description: 'Final assessment',
+      passMark: 60,
+      totalMarks: 100,
+      duration: '60 minutes',
+      questions: [newQ],
+    });
+  };
+
+  const updateQuestion = (qIdx: number, updates: Partial<AssessmentQuestion>) => {
+    if (!assessment) return;
+    const newQuestions = [...assessment.questions];
+    newQuestions[qIdx] = { ...newQuestions[qIdx], ...updates };
+    setAssessment({ ...assessment, questions: newQuestions });
+  };
+
+  const removeQuestion = (qIdx: number) => {
+    if (!assessment) return;
+    setAssessment({ ...assessment, questions: assessment.questions.filter((_, i) => i !== qIdx) });
+  };
+
+  const handleSave = () => {
+    updateTrainingCourse(course.id, { curriculum: modules, assessment: assessment || undefined, updatedAt: new Date().toISOString() });
+    onClose();
+  };
+
+  return (
+    <Dialog open={true} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Edit: {course.title}</DialogTitle>
+          <DialogDescription>Manage curriculum content and assessment</DialogDescription>
+        </DialogHeader>
+
+        <div className="flex gap-2 mb-4">
+          <Button variant={activeTab === 'curriculum' ? 'default' : 'outline'} size="sm" onClick={() => setActiveTab('curriculum')}>
+            <BookOpen className="h-4 w-4 mr-1" /> Curriculum
+          </Button>
+          <Button variant={activeTab === 'assessment' ? 'default' : 'outline'} size="sm" onClick={() => setActiveTab('assessment')}>
+            <ClipboardList className="h-4 w-4 mr-1" /> Assessment
+          </Button>
+        </div>
+
+        {activeTab === 'curriculum' && (
+          <div className="space-y-4">
+            {modules.map((mod, mi) => (
+              <div key={mod.id} className="border rounded-xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <Badge variant="outline" className="text-xs">Module {mi + 1}</Badge>
+                  <Button variant="ghost" size="sm" className="text-red-500 h-7" onClick={() => removeModule(mi)}><Trash2 className="h-3 w-3" /></Button>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label>Module Title</Label><Input value={mod.title} onChange={e => updateModule(mi, { title: e.target.value })} placeholder="Module title" className="mt-1" /></div>
+                  <div><Label>Duration</Label><Input value={mod.duration || ''} onChange={e => updateModule(mi, { duration: e.target.value })} placeholder="e.g. 4 hours" className="mt-1" /></div>
+                </div>
+                <div><Label>Description</Label><Input value={mod.description} onChange={e => updateModule(mi, { description: e.target.value })} placeholder="Module description" className="mt-1" /></div>
+                
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm">Lessons ({mod.lessons.length})</Label>
+                    <div className="flex gap-1">
+                      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => addLesson(mi, 'video')}><Play className="h-3 w-3 mr-1" /> Video</Button>
+                      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => addLesson(mi, 'pdf')}><FileText className="h-3 w-3 mr-1" /> PDF</Button>
+                      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => addLesson(mi, 'assignment')}><ClipboardList className="h-3 w-3 mr-1" /> Assignment</Button>
+                    </div>
+                  </div>
+                  {mod.lessons.map((lesson, li) => (
+                    <div key={lesson.id} className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
+                      {lesson.type === 'video' && <Play className="h-4 w-4 text-purple-500 shrink-0" />}
+                      {lesson.type === 'pdf' && <FileText className="h-4 w-4 text-orange-500 shrink-0" />}
+                      {lesson.type === 'assignment' && <ClipboardList className="h-4 w-4 text-emerald-500 shrink-0" />}
+                      <Input value={lesson.title} onChange={e => updateLesson(mi, li, { title: e.target.value })} placeholder="Lesson title" className="h-8 text-sm flex-1" />
+                      {lesson.type === 'video' && <Input value={lesson.url || ''} onChange={e => updateLesson(mi, li, { url: e.target.value })} placeholder="Video URL" className="h-8 text-sm w-32" />}
+                      <Input value={lesson.duration || ''} onChange={e => updateLesson(mi, li, { duration: e.target.value })} placeholder="Duration" className="h-8 text-sm w-20" />
+                      <Button variant="ghost" size="sm" className="text-red-500 h-7 w-7 p-0" onClick={() => removeLesson(mi, li)}><Trash2 className="h-3 w-3" /></Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <Button variant="outline" className="w-full" onClick={addModule}><PlusCircle className="h-4 w-4 mr-2" /> Add Module</Button>
+          </div>
+        )}
+
+        {activeTab === 'assessment' && (
+          <div className="space-y-4">
+            {assessment ? (
+              <>
+                <div className="grid grid-cols-3 gap-3">
+                  <div><Label>Title</Label><Input value={assessment.title} onChange={e => setAssessment({ ...assessment, title: e.target.value })} className="mt-1" /></div>
+                  <div><Label>Pass Mark (%)</Label><Input type="number" value={assessment.passMark} onChange={e => setAssessment({ ...assessment, passMark: parseInt(e.target.value) || 0 })} className="mt-1" /></div>
+                  <div><Label>Duration</Label><Input value={assessment.duration || ''} onChange={e => setAssessment({ ...assessment, duration: e.target.value })} placeholder="60 minutes" className="mt-1" /></div>
+                </div>
+                <div><Label>Description</Label><Textarea value={assessment.description} onChange={e => setAssessment({ ...assessment, description: e.target.value })} className="mt-1" rows={2} /></div>
+                
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <Label className="font-semibold">Questions ({assessment.questions.length})</Label>
+                  <Button size="sm" variant="outline" onClick={addQuestion}><PlusCircle className="h-3 w-3 mr-1" /> Add Question</Button>
+                </div>
+                
+                {assessment.questions.map((q, qi) => (
+                  <div key={q.id} className="border rounded-xl p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline">Q{qi + 1}</Badge>
+                      <Button variant="ghost" size="sm" className="text-red-500 h-7" onClick={() => removeQuestion(qi)}><Trash2 className="h-3 w-3" /></Button>
+                    </div>
+                    <div className="grid grid-cols-4 gap-3">
+                      <div className="col-span-3"><Label>Question</Label><Input value={q.question} onChange={e => updateQuestion(qi, { question: e.target.value })} className="mt-1" placeholder="Enter question" /></div>
+                      <div><Label>Marks</Label><Input type="number" value={q.marks} onChange={e => updateQuestion(qi, { marks: parseInt(e.target.value) || 0 })} className="mt-1" /></div>
+                    </div>
+                    {q.options.map((opt, oi) => (
+                      <div key={oi} className="flex items-center gap-2">
+                        <input type="radio" name={`correct-${q.id}`} checked={q.correctAnswer === oi} onChange={() => updateQuestion(qi, { correctAnswer: oi })} className="shrink-0" />
+                        <Input value={opt} onChange={e => {
+                          const newOpts = [...q.options];
+                          newOpts[oi] = e.target.value;
+                          updateQuestion(qi, { options: newOpts });
+                        }} placeholder={`Option ${oi + 1}`} className="h-8 text-sm" />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div className="text-center py-8">
+                <ClipboardList className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                <p className="text-gray-500 mb-4">No assessment configured yet.</p>
+                <Button onClick={addQuestion}><PlusCircle className="h-4 w-4 mr-2" /> Create Assessment</Button>
               </div>
             )}
           </div>
+        )}
+
+        <div className="flex gap-3 mt-4">
+          <Button variant="outline" className="flex-1" onClick={onClose}>Cancel</Button>
+          <Button className="flex-1 bg-purple-600 hover:bg-purple-700" onClick={handleSave}>Save Changes</Button>
         </div>
       </DialogContent>
     </Dialog>
