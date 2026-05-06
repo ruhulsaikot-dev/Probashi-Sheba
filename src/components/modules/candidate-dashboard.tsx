@@ -299,7 +299,6 @@ export default function CandidateDashboard() {
             )}
           </div>
         </TabsContent>
-      </Tabs>
 
         {/* ===== Returnee Profile Tab ===== */}
         <TabsContent value="returnee">
@@ -425,6 +424,7 @@ export default function CandidateDashboard() {
             )}
           </div>
         </TabsContent>
+      </Tabs>
 
       {/* Feedback Dialog */}
       <Dialog open={!!showFeedback} onOpenChange={() => setShowFeedback(null)}>
