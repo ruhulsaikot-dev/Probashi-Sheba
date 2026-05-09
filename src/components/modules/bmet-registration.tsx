@@ -53,6 +53,7 @@ export default function BMETRegistrationForm() {
   const [step, setStep] = useState(1);
   const [showSuccess, setShowSuccess] = useState(false);
   const [processingPayment, setProcessingPayment] = useState(false);
+  const [successRegId, setSuccessRegId] = useState('');
 
   // Form state
   const [form, setForm] = useState({
@@ -91,6 +92,7 @@ export default function BMETRegistrationForm() {
     if (!currentUser) return;
 
     const regId = `BMET-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 999999)).padStart(6, '0')}`;
+    setSuccessRegId(regId);
     const newReg: BMETRegistration = {
       id: 'bmet' + Date.now(),
       userId: currentUser.id,
@@ -277,7 +279,7 @@ export default function BMETRegistrationForm() {
             <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
               <div className="text-center">
                 <p className="text-sm text-emerald-600 mb-1">Registration ID</p>
-                <p className="text-2xl font-bold text-emerald-800">BMET-{new Date().getFullYear()}-{String(Math.floor(Math.random() * 999999)).padStart(6, '0')}</p>
+                <p className="text-2xl font-bold text-emerald-800">{successRegId}</p>
               </div>
             </div>
             <div className="space-y-2 text-sm text-gray-600">

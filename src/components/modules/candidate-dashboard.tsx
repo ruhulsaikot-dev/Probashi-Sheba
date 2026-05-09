@@ -20,7 +20,7 @@ export default function CandidateDashboard() {
   const [showFeedback, setShowFeedback] = useState<string | null>(null);
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackRating, setFeedbackRating] = useState(0);
-  const [showCert, setShowCert] = useState<{ name: string; course: string; score: number; date: string } | null>(null);
+  const [showCert, setShowCert] = useState<{ name: string; course: string; score: number; date: string; certId: string } | null>(null);
 
   if (!currentUser) return null;
 
@@ -38,11 +38,13 @@ export default function CandidateDashboard() {
 
   const handleDownloadCert = (enrollment: any) => {
     const course = enrollment.course;
+    const certId = `CERT-${new Date().getFullYear()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
     setShowCert({
       name: currentUser.name,
       course: course?.title || 'Training Course',
       score: enrollment.assessmentScore || 100,
       date: enrollment.certificateGeneratedAt ? new Date(enrollment.certificateGeneratedAt).toLocaleDateString() : new Date().toLocaleDateString(),
+      certId,
     });
   };
 
@@ -541,7 +543,7 @@ export default function CandidateDashboard() {
               <div><span className="font-medium text-gray-700">Date:</span> {showCert?.date}</div>
             </div>
             <div className="mt-3">
-              <p className="text-xs text-gray-400">Certificate ID: CERT-{new Date().getFullYear()}-{Math.random().toString(36).substring(2, 8).toUpperCase()}</p>
+              <p className="text-xs text-gray-400">Certificate ID: {showCert?.certId || 'N/A'}</p>
             </div>
             <div className="mt-6 flex gap-3 justify-center">
               <Button variant="outline" className="border-purple-300 text-purple-700">

@@ -1,0 +1,20 @@
+813104a pre-protection: commit 5 changes before installing protection
+a9e4de7 fix: Healthcare landing page blank + Doctor role integration
+1bd9845 feat: Add Healthcare & Telemedicine Module with Patient Portal, Doctor Portal, and Admin Portal
+17870a7 5d4f4cf6-dd98-4340-b790-58d4018ac6dd
+60e7f30 ec7a0d53-b0d6-465e-b0e5-2bf275c21354
+88e20fa Enhance remittance module: 6 candidate tabs (Overview, Send Money, Exchange Rate, Beneficiary, Track Transfer, KYC) + 6 admin tabs (Overview, Country Analytics, Transaction Analytics, Flow Monitoring, User Activity, Management)
+eeaa3fd Fix: Landing page button visibility - Register Now and Agency Login buttons now use solid white bg with dark text instead of invisible white-on-green outline
+3d24c9b feat: fix all 7 issues - remittance on landing, sender account selection, AI bank rates with 2.5% govt incentive, international remittance, BMET moved to main menu, button visibility fix
+72d88a6 docs: update worklog with rollback fix details
+5bb9bd6 feat: add deployment protection - auto-persist daemon, startup verification, and build integrity checks
+0fc6580 protection: auto-commit 8 changes during verify
+120bfbd e18d7c7d-ea73-4f10-9d08-f790935de441
+fcf9c4e 2180ed9b-e49f-4360-abe6-82d18ee99aa8
+eb4e76f 3d97cca8-2e3c-4805-9aa2-c31565a381c4
+80c13cf bf6e5d46-165d-4115-b287-e749809e6eed
+1f95809 8a520783-67ef-42e8-8064-0a3d4e9bfdd3
+f3f9018 7dd0b122-d2a5-4a9b-902b-181d1db610eb
+3a28f91 00fded7d-e07b-4096-be16-0f8386b9c6d6
+fd0cffe 2b385100-75b1-4b04-9c39-78c8b3b6d5b0
+432241b Initial commit

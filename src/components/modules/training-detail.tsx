@@ -27,6 +27,8 @@ export default function TrainingDetailPage() {
   const [assessmentAnswers, setAssessmentAnswers] = useState<Record<string, number>>({});
   const [assessmentResult, setAssessmentResult] = useState<{ score: number; passed: boolean } | null>(null);
   const [showCertificate, setShowCertificate] = useState(false);
+  const [certificateId, setCertificateId] = useState('');
+  const [certificateDate, setCertificateDate] = useState('');
 
   if (!selectedTrainingId) return null;
   const course = getTrainingCourseById(selectedTrainingId);
@@ -143,10 +145,13 @@ export default function TrainingDetailPage() {
 
   const generateCertificate = () => {
     if (!enrollment) return;
+    const now = new Date();
+    setCertificateId(`CERT-${course.id.replace('tc', '')}-${enrollment.id.replace('te', '') || '000'}-${now.getFullYear()}`);
+    setCertificateDate(now.toLocaleDateString());
     updateTrainingEnrollment(enrollment.id, {
       status: 'certified',
       certificateUrl: '#',
-      certificateGeneratedAt: new Date().toISOString(),
+      certificateGeneratedAt: now.toISOString(),
     });
     addNotification({
       id: 'n' + Date.now(),
@@ -155,7 +160,7 @@ export default function TrainingDetailPage() {
       message: `Your certificate for "${course.title}" has been generated!`,
       type: 'success',
       read: false,
-      createdAt: new Date().toISOString(),
+      createdAt: now.toISOString(),
     });
     setShowCertificate(true);
   };
@@ -438,7 +443,13 @@ export default function TrainingDetailPage() {
                     <Award className="h-8 w-8 text-emerald-500 mx-auto mb-2" />
                     <h4 className="font-semibold text-emerald-800">Certified!</h4>
                     <p className="text-sm text-emerald-600 mb-3">You have earned your certification for this course.</p>
-                    <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setShowCertificate(true)}>
+                    <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => {
+                      if (!certificateId) {
+                        setCertificateId(`CERT-${course.id.replace('tc', '')}-${enrollment?.id.replace('te', '') || '000'}-${new Date().getFullYear()}`);
+                        setCertificateDate(enrollment?.certificateGeneratedAt ? new Date(enrollment.certificateGeneratedAt).toLocaleDateString() : new Date().toLocaleDateString());
+                      }
+                      setShowCertificate(true);
+                    }}>
                       <Download className="h-4 w-4 mr-2" /> View Certificate
                     </Button>
                   </div>
@@ -595,10 +606,10 @@ export default function TrainingDetailPage() {
             <p className="text-sm text-gray-500 mb-4">has successfully completed the course</p>
             <div className="flex justify-center gap-8 text-sm text-gray-500">
               <div><span className="font-medium text-gray-700">Score:</span> {enrollment?.assessmentScore || 100}%</div>
-              <div><span className="font-medium text-gray-700">Date:</span> {enrollment?.certificateGeneratedAt ? new Date(enrollment.certificateGeneratedAt).toLocaleDateString() : new Date().toLocaleDateString()}</div>
+              <div><span className="font-medium text-gray-700">Date:</span> {certificateDate}</div>
             </div>
             <div className="mt-3">
-              <p className="text-xs text-gray-400">Certificate ID: CERT-{course.id.replace('tc', '')}-{enrollment?.id.replace('te', '') || '000'}-{new Date().getFullYear()}</p>
+              <p className="text-xs text-gray-400">Certificate ID: {certificateId}</p>
             </div>
             <div className="mt-6 flex gap-3 justify-center">
               <Button variant="outline" className="border-purple-300 text-purple-700">

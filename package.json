@@ -1,9 +1,14 @@
 {
   "name": "nextjs_tailwind_shadcn_ts",
-  "version": "0.2.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000 2>&1 | tee dev.log",
+    "dev": "bash protect-deployment-v2.sh verify && bash protect-deployment-v2.sh daemon && next dev -p 3000 2>&1 | tee dev.log",
+    "protect:status": "bash protect-deployment-v2.sh status",
+    "protect:verify": "bash protect-deployment-v2.sh verify",
+    "protect:commit": "bash protect-deployment-v2.sh commit",
+    "protect:log": "bash protect-deployment-v2.sh log",
+    "protect:snapshot": "bash protect-deployment-v2.sh snapshot",
     "build": "next build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
     "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",

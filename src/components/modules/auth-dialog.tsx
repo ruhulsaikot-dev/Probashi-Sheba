@@ -35,6 +35,7 @@ export default function AuthDialog() {
         training_agency: 'training-dashboard',
         visa_agency: 'visa-dashboard',
         ticketing_agency: 'ticketing-dashboard',
+        doctor: 'healthcare-dashboard',
         admin: 'admin-dashboard'
       };
       setCurrentView(viewMap[user.role] as any);
@@ -72,6 +73,7 @@ export default function AuthDialog() {
       training_agency: 'training-dashboard',
       visa_agency: 'visa-dashboard',
       ticketing_agency: 'ticketing-dashboard',
+      doctor: 'healthcare-dashboard',
       admin: 'admin-dashboard'
     };
     setCurrentView(viewMap[regRole] as any);
@@ -83,6 +85,7 @@ export default function AuthDialog() {
     { email: 'techtrain@example.com', role: 'training_agency', label: 'Training (TechSkill)' },
     { email: 'visapro@example.com', role: 'visa_agency', label: 'Visa (VisaPro)' },
     { email: 'flyaway@example.com', role: 'ticketing_agency', label: 'Ticketing (FlyAway)' },
+    { email: 'dr.aminul@health.bd', role: 'doctor', label: 'Doctor (Aminul)' },
     { email: 'admin@migrantplatform.gov', role: 'admin', label: 'Admin' },
   ];
 
@@ -156,6 +159,7 @@ export default function AuthDialog() {
                     <SelectItem value="training_agency">Training Agency</SelectItem>
                     <SelectItem value="visa_agency">Visa Processing Agency</SelectItem>
                     <SelectItem value="ticketing_agency">Ticketing Agency</SelectItem>
+                    <SelectItem value="doctor">Doctor (Healthcare)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

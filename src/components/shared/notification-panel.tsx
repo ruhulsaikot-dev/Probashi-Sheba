@@ -66,7 +66,7 @@ export default function NotificationPanel() {
                           {!n.read && <div className="h-2 w-2 rounded-full bg-blue-500 shrink-0"></div>}
                         </div>
                         <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{n.message}</p>
-                        <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString()}</p>
+                        <p className="text-xs text-gray-400 mt-1" suppressHydrationWarning>{new Date(n.createdAt).toLocaleDateString()}</p>
                       </div>
                     </div>
                   </div>

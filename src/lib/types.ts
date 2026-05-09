@@ -1,4 +1,4 @@
-export type UserRole = 'candidate' | 'recruiter' | 'training_agency' | 'visa_agency' | 'ticketing_agency' | 'admin';
+export type UserRole = 'candidate' | 'recruiter' | 'training_agency' | 'visa_agency' | 'ticketing_agency' | 'doctor' | 'admin';
 
 export type ApplicationStatus =
   | 'applied'
@@ -338,7 +338,264 @@ export type ViewType =
   | 'returnee-register'
   | 'bmet-registration'
   | 'bmet-smart-card'
-  | 'profile';
+  | 'profile'
+  | 'remittance-dashboard'
+  | 'healthcare-dashboard';
+
+// ===== Remittance Types =====
+export type RemittanceStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'refunded';
+export type RemittanceType = 'salary_transfer' | 'family_support' | 'emergency' | 'savings' | 'business';
+export type RemittanceDirection = 'inbound' | 'outbound';
+
+// ===== Sender Account (Source Account for Remittance) =====
+export interface SenderAccount {
+  id: string;
+  userId: string;
+  label: string;
+  bankName: string;
+  accountNumber: string;
+  branchName: string;
+  balance: number;
+  currency: string;
+  country: string;
+  isDefault: boolean;
+  createdAt: string;
+}
+
+// ===== Bank Exchange Rate (for AI rate comparison) =====
+export interface BankExchangeRate {
+  id: string;
+  bankName: string;
+  currency: string;
+  rate: number;
+  fee: number;
+  processingTime: string;
+  lastUpdated: string;
+}
+
+export interface RemittanceTransaction {
+  id: string;
+  senderId: string;
+  senderName: string;
+  senderPassport: string;
+  senderCountry: string;
+  senderPhone: string;
+  senderAccountId: string;
+  senderAccountLabel: string;
+  direction: RemittanceDirection;
+  recipientName: string;
+  recipientRelation: string;
+  recipientAccount: string;
+  recipientBank: string;
+  recipientBranch: string;
+  recipientPhone: string;
+  recipientCountry: string;
+  amount: number;
+  currency: string;
+  exchangeRate: number;
+  bdtAmount: number;
+  govtIncentive: number;
+  totalCredited: number;
+  selectedBank: string;
+  fee: number;
+  totalDeducted: number;
+  type: RemittanceType;
+  status: RemittanceStatus;
+  purpose: string;
+  remarks?: string;
+  transactionRef?: string;
+  completedAt?: string;
+  failureReason?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RemittanceBeneficiary {
+  id: string;
+  userId: string;
+  name: string;
+  relation: string;
+  bankName: string;
+  accountNumber: string;
+  branchName: string;
+  routingNumber?: string;
+  phone: string;
+  isDefault: boolean;
+  createdAt: string;
+}
+
+// ===== Healthcare & Telemedicine Types =====
+export type DoctorStatus = 'pending' | 'bmdc_verified' | 'admin_approved' | 'active' | 'suspended' | 'rejected';
+export type ConsultationType = 'video' | 'audio' | 'chat';
+export type ConsultationStatus = 'queued' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+export type PrescriptionStatus = 'active' | 'expired' | 'cancelled';
+export type MedicineOrderStatus = 'pending' | 'pharmacy_processing' | 'out_for_delivery' | 'delivered' | 'cancelled';
+export type DiagnosticTestStatus = 'booked' | 'sample_collected' | 'processing' | 'report_ready' | 'cancelled';
+export type PaymentMethod = 'bkash' | 'nagad' | 'rocket' | 'sslcommerz' | 'card';
+
+export interface HealthcareProfile {
+  id: string;
+  userId: string;
+  fullName: string;
+  gender: string;
+  dateOfBirth: string;
+  bloodGroup: string;
+  allergyInfo: string;
+  chronicDiseases: string;
+  emergencyContact: string;
+  medicalHistory: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FamilyMember {
+  id: string;
+  userId: string;
+  name: string;
+  relation: string;
+  gender: string;
+  dateOfBirth: string;
+  bloodGroup: string;
+  allergyInfo: string;
+  chronicDiseases: string;
+  createdAt: string;
+}
+
+export interface Doctor {
+  id: string;
+  userId?: string;
+  name: string;
+  email: string;
+  phone: string;
+  gender: string;
+  specialty: string;
+  bmdcNumber: string;
+  qualifications: string;
+  experience: number; // years
+  consultationFee: number;
+  available: boolean;
+  onlineStatus: 'online' | 'offline' | 'busy';
+  rating: number;
+  ratingCount: number;
+  totalConsultations: number;
+  avatar?: string;
+  status: DoctorStatus;
+  verifiedAt?: string;
+  approvedAt?: string;
+  rejectionReason?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Consultation {
+  id: string;
+  patientId: string;
+  patientName: string;
+  doctorId: string;
+  doctorName: string;
+  doctorSpecialty: string;
+  familyMemberId?: string;
+  familyMemberName?: string;
+  type: ConsultationType;
+  status: ConsultationStatus;
+  isInstant: boolean;
+  scheduledAt?: string;
+  startedAt?: string;
+  completedAt?: string;
+  symptoms: string;
+  patientNotes?: string;
+  files?: string[];
+  prescriptionId?: string;
+  paymentMethod: PaymentMethod;
+  fee: number;
+  paymentStatus: 'pending' | 'paid' | 'refunded';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Prescription {
+  id: string;
+  consultationId: string;
+  patientId: string;
+  patientName: string;
+  doctorId: string;
+  doctorName: string;
+  doctorSpecialty: string;
+  diagnosis: string;
+  medicines: PrescriptionMedicine[];
+  advice: string;
+  followUpDate?: string;
+  recommendedTests: string[];
+  status: PrescriptionStatus;
+  createdAt: string;
+}
+
+export interface PrescriptionMedicine {
+  name: string;
+  dosage: string;
+  duration: string;
+  frequency: string;
+  instructions?: string;
+}
+
+export interface MedicineOrder {
+  id: string;
+  prescriptionId: string;
+  patientId: string;
+  patientName: string;
+  pharmacyName: string;
+  items: MedicineOrderItem[];
+  totalAmount: number;
+  deliveryAddress: string;
+  status: MedicineOrderStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: 'pending' | 'paid' | 'refunded';
+  orderedAt: string;
+  deliveredAt?: string;
+}
+
+export interface MedicineOrderItem {
+  name: string;
+  dosage: string;
+  quantity: number;
+  price: number;
+}
+
+export interface DiagnosticTest {
+  id: string;
+  patientId: string;
+  patientName: string;
+  testName: string;
+  testCategory: string;
+  labName: string;
+  homeCollection: boolean;
+  scheduledAt: string;
+  status: DiagnosticTestStatus;
+  reportUrl?: string;
+  fee: number;
+  paymentMethod: PaymentMethod;
+  paymentStatus: 'pending' | 'paid' | 'refunded';
+  bookedAt: string;
+  reportReadyAt?: string;
+}
+
+export const HEALTHCARE_SPECIALTIES = [
+  'General Medicine', 'Gynecology', 'Pediatrics', 'Dermatology',
+  'Cardiology', 'Psychiatry', 'Neurology', 'Orthopedics',
+  'Diabetes', 'Gastroenterology'
+];
+
+export const DIAGNOSTIC_TEST_CATEGORIES = [
+  'Blood Test', 'Diabetes Profile', 'COVID Test', 'Health Package', 'Imaging Referral'
+];
+
+export const HEALTHCARE_PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
+  { value: 'bkash', label: 'bKash' },
+  { value: 'nagad', label: 'Nagad' },
+  { value: 'rocket', label: 'Rocket' },
+  { value: 'sslcommerz', label: 'SSLCommerz' },
+  { value: 'card', label: 'Card Payment' },
+];
 
 export const TRAINING_CATEGORIES = [
   'Driving', 'Nursing', 'Welding', 'Hospitality', 'Electrician',

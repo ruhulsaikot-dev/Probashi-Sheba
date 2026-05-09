@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Based on the screenshot provided, this appears to be a **Remittance Overview page** (not a Training Course Catalog page with sidebar as mentioned in your request). The page shows a dashboard with remittance statistics, transfer options, recent transfers, and promotional content. Since the page doesn't match what you described, I cannot evaluate the specific elements you asked about (course cards, search filters, category grid, etc.) as they aren't present in this screenshot.\n\nIf you intended to share a different screenshot of the Training Course Catalog page, please provide the correct image so I can properly review the layout, spacing, and design elements you've specified.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1778467552,
+  "id": "2026051110454730aa48960e2f4a48",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026051110454730aa48960e2f4a48",
+  "usage": {
+    "completion_tokens": 132,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 3045,
+    "prompt_tokens_details": {
+      "cached_tokens": 12
+    },
+    "total_tokens": 3177
+  }
+}

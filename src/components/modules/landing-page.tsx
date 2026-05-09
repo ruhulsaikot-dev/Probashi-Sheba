@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star, Calendar, X, IdCard } from 'lucide-react';
+import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star, Calendar, X, IdCard, Send, Sparkles, ArrowRightLeft, Wallet, Heart, Stethoscope, Video, Pill, FlaskConical, Phone } from 'lucide-react';
 import type { Job } from '@/lib/types';
 
 export default function LandingPage() {
@@ -69,11 +69,11 @@ export default function LandingPage() {
               Connect with verified overseas employers, get skill-validated training, and manage your entire migration journey — all in one platform.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-yellow-400 text-emerald-900 hover:bg-yellow-300 font-semibold text-lg px-8 h-12"
+              <Button size="lg" className="bg-yellow-400 text-emerald-900 hover:bg-yellow-300 font-semibold text-lg px-8 h-12 shadow-lg"
                 onClick={() => { document.getElementById('jobs-section')?.scrollIntoView({ behavior: 'smooth' }); }}>
                 Browse Jobs <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
-              <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 font-semibold text-lg px-8 h-12"
+              <Button size="lg" className="bg-white text-emerald-700 hover:bg-gray-100 font-semibold text-lg px-8 h-12 shadow-lg border-2 border-white"
                 onClick={() => { setShowAuthDialog(true); setAuthMode('register'); }}>
                 Register Now
               </Button>
@@ -245,6 +245,60 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Remittance Section */}
+      <section className="py-12 md:py-16 bg-gradient-to-b from-blue-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <div>
+              <Badge className="mb-3 bg-blue-100 text-blue-700">AI-Optimized Remittance</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">Remittance Center</h2>
+              <p className="text-gray-600 text-lg mb-6">Send money home with the best exchange rates. Our AI automatically compares bank rates and selects the optimal channel for maximum savings. Plus, get 2.5% government incentive on inbound transfers.</p>
+              <div className="space-y-3 mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center"><Sparkles className="h-4 w-4 text-blue-600" /></div>
+                  <span className="text-gray-700">AI Auto-Selects Best Bank Rate</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center"><Wallet className="h-4 w-4 text-emerald-600" /></div>
+                  <span className="text-gray-700">2.5% Bangladesh Govt Incentive on Inbound</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center"><Globe className="h-4 w-4 text-purple-600" /></div>
+                  <span className="text-gray-700">International Transfer to Any Country</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center"><ArrowRightLeft className="h-4 w-4 text-amber-600" /></div>
+                  <span className="text-gray-700">Sender Account & Beneficiary Selection</span>
+                </div>
+              </div>
+              <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 h-12" onClick={() => setCurrentView('remittance-dashboard')}>
+                <Send className="h-5 w-5 mr-2" /> Go to Remittance Center
+              </Button>
+            </div>
+            <div className="flex justify-center">
+              <div className="w-full max-w-sm">
+                <Card className="border-0 shadow-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
+                  <CardContent className="p-5">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2"><Send className="h-6 w-6" /><div><p className="font-bold text-sm">MigrantJobs</p><p className="text-[10px] text-blue-200">Remittance Preview</p></div></div>
+                      <Badge className="bg-white/20 text-white text-[10px]">AI-OPTIMIZED</Badge>
+                    </div>
+                    <div className="bg-white/10 rounded-xl p-4 space-y-3">
+                      <div className="flex justify-between text-sm"><span className="text-blue-200">Send:</span><span className="font-bold">1,500 SAR</span></div>
+                      <div className="flex justify-between text-sm"><span className="text-blue-200">Rate (AI Best):</span><span className="font-medium">1 SAR = 31.55 BDT</span></div>
+                      <div className="flex justify-between text-sm"><span className="text-blue-200">BDT Amount:</span><span className="font-bold">47,325 BDT</span></div>
+                      <div className="flex justify-between text-sm items-center"><span className="text-blue-200 flex items-center gap-1"><Sparkles className="h-3 w-3 text-yellow-300" />2.5% Incentive:</span><span className="font-bold text-yellow-300">+1,183 BDT</span></div>
+                      <div className="border-t border-white/20 pt-2 flex justify-between"><span className="font-medium">Total Credited:</span><span className="text-lg font-bold text-yellow-300">48,508 BDT</span></div>
+                    </div>
+                    <div className="mt-3 text-[10px] text-blue-200 text-center">via Islami Bank Bangladesh (AI Recommended)</div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* BMET Registration Section */}
       <section className="py-12 md:py-16 bg-gradient-to-b from-emerald-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -307,8 +361,8 @@ export default function LandingPage() {
                     <div className="text-center">
                       <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center">
                         <div className="grid grid-cols-5 gap-px p-1">
-                          {Array.from({length: 25}).map((_, i) => (
-                            <div key={i} className={`w-1.5 h-1.5 rounded-sm ${Math.random() > 0.4 ? 'bg-gray-800' : 'bg-white'}`} />
+                          {[1,0,1,0,1,0,1,1,0,1,0,1,0,0,1,1,0,1,0,1,1,0,0,1,0].map((v, i) => (
+                            <div key={i} className={`w-1.5 h-1.5 rounded-sm ${v ? 'bg-gray-800' : 'bg-white'}`} />
                           ))}
                         </div>
                       </div>
@@ -322,17 +376,97 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Healthcare & Telemedicine Section */}
+      <section className="py-12 md:py-16 bg-gradient-to-b from-teal-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <Badge className="mb-3 bg-teal-100 text-teal-700 border-teal-200">Digital Healthcare for Migrants</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Healthcare & Telemedicine</h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Access quality healthcare from anywhere. Consult verified doctors online, get e-prescriptions, order medicines, and book diagnostic tests — all from your phone.</p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <Card className="border-teal-100 hover:shadow-lg transition-shadow">
+              <CardContent className="p-6 text-center">
+                <div className="w-14 h-14 bg-teal-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Video className="h-7 w-7 text-teal-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">Video Consultation</h3>
+                <p className="text-sm text-gray-500">Connect with BMDC-verified doctors via video, audio, or chat from anywhere in the world</p>
+              </CardContent>
+            </Card>
+            <Card className="border-teal-100 hover:shadow-lg transition-shadow">
+              <CardContent className="p-6 text-center">
+                <div className="w-14 h-14 bg-cyan-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Stethoscope className="h-7 w-7 text-cyan-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">E-Prescription</h3>
+                <p className="text-sm text-gray-500">Get digital prescriptions with diagnosis, medicine details, dosage instructions, and follow-up schedules</p>
+              </CardContent>
+            </Card>
+            <Card className="border-teal-100 hover:shadow-lg transition-shadow">
+              <CardContent className="p-6 text-center">
+                <div className="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Pill className="h-7 w-7 text-emerald-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">Medicine Delivery</h3>
+                <p className="text-sm text-gray-500">Order medicines from your prescription and get them delivered to your doorstep with real-time tracking</p>
+              </CardContent>
+            </Card>
+            <Card className="border-teal-100 hover:shadow-lg transition-shadow">
+              <CardContent className="p-6 text-center">
+                <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <FlaskConical className="h-7 w-7 text-blue-600" />
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">Diagnostic Tests</h3>
+                <p className="text-sm text-gray-500">Book lab tests with home sample collection and receive digital reports — blood tests, diabetes profile, and more</p>
+              </CardContent>
+            </Card>
+          </div>
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="bg-gradient-to-r from-teal-50 to-cyan-50 border-teal-200">
+              <CardContent className="p-6">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Heart className="h-5 w-5 text-teal-600" /> Patient Portal</h3>
+                <ul className="space-y-2 text-sm text-gray-600">
+                  <li className="flex items-center gap-2"><Shield className="h-4 w-4 text-teal-500" /> Create health profile with medical history</li>
+                  <li className="flex items-center gap-2"><Users className="h-4 w-4 text-teal-500" /> Add family members and manage their records</li>
+                  <li className="flex items-center gap-2"><Phone className="h-4 w-4 text-teal-500" /> Search doctors by specialty, gender, and availability</li>
+                  <li className="flex items-center gap-2"><Clock className="h-4 w-4 text-teal-500" /> Instant or scheduled consultation booking</li>
+                  <li className="flex items-center gap-2"><Wallet className="h-4 w-4 text-teal-500" /> Pay via bKash, Nagad, Rocket, Card</li>
+                </ul>
+              </CardContent>
+            </Card>
+            <Card className="bg-gradient-to-r from-cyan-50 to-teal-50 border-teal-200">
+              <CardContent className="p-6">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Shield className="h-5 w-5 text-teal-600" /> Doctor & Admin Portal</h3>
+                <ul className="space-y-2 text-sm text-gray-600">
+                  <li className="flex items-center gap-2"><Award className="h-4 w-4 text-teal-500" /> BMDC verification for all registered doctors</li>
+                  <li className="flex items-center gap-2"><Building2 className="h-4 w-4 text-teal-500" /> Doctor approval workflow by platform admin</li>
+                  <li className="flex items-center gap-2"><Zap className="h-4 w-4 text-teal-500" /> Real-time consultation monitoring</li>
+                  <li className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-teal-500" /> Prescription audit and analytics</li>
+                  <li className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-teal-500" /> Revenue analytics and specialty insights</li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+          <div className="text-center mt-8">
+            <Button size="lg" className="bg-teal-600 hover:bg-teal-700 font-semibold px-8 h-12" onClick={() => setCurrentView('healthcare-dashboard')}>
+              <Heart className="h-5 w-5 mr-2" /> Access Healthcare Services
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="py-16 bg-gradient-to-r from-emerald-700 to-teal-800 text-white">
         <div className="max-w-4xl mx-auto text-center px-4">
           <h2 className="text-3xl font-bold mb-4">Ready to Start Your Journey?</h2>
           <p className="text-emerald-100 text-lg mb-8">Register today and get matched with verified overseas employers. Your dream job is just a few clicks away.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-yellow-400 text-emerald-900 hover:bg-yellow-300 font-semibold px-8 h-12"
+            <Button size="lg" className="bg-yellow-400 text-emerald-900 hover:bg-yellow-300 font-bold px-8 h-12 shadow-lg"
               onClick={() => { setShowAuthDialog(true); setAuthMode('register'); }}>
               Register as Job Seeker
             </Button>
-            <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 font-semibold px-8 h-12"
+            <Button size="lg" className="bg-white text-emerald-700 hover:bg-gray-100 font-bold px-8 h-12 shadow-lg border-2 border-white"
               onClick={() => { setShowAuthDialog(true); setAuthMode('login'); }}>
               Agency Login
             </Button>
@@ -431,7 +565,7 @@ function JobCard({ job, onApply, onClick }: { job: Job; onApply: (id: string) =>
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
               <Badge variant="secondary" className="bg-emerald-50 text-emerald-700 text-xs">{job.category}</Badge>
-              <span className="text-xs text-gray-500">{new Date(job.createdAt).toLocaleDateString()}</span>
+              <span className="text-xs text-gray-500" suppressHydrationWarning>{new Date(job.createdAt).toLocaleDateString()}</span>
             </div>
             <h3 className="font-semibold text-gray-900 group-hover:text-emerald-700 transition-colors line-clamp-1">{job.title}</h3>
           </div>

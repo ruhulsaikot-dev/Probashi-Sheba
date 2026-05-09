@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole, ReturneeApprovalStatus, TrainingAssignment, BMETRegistration, BMETRegistrationStatus } from './types';
+import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole, ReturneeApprovalStatus, TrainingAssignment, BMETRegistration, BMETRegistrationStatus, RemittanceTransaction, RemittanceBeneficiary, SenderAccount, BankExchangeRate, Doctor, Consultation, Prescription, MedicineOrder, DiagnosticTest, HealthcareProfile, FamilyMember } from './types';
 
 // ============ MOCK DATA ============
 
@@ -69,6 +69,12 @@ const mockUsers: User[] = [
   {
     id: 'u14', email: 'admin@migrantplatform.gov', name: 'System Administrator', role: 'admin',
     createdAt: '2025-01-01T10:00:00Z'
+  },
+  {
+    id: 'u15', email: 'dr.aminul@health.bd', name: 'Dr. Aminul Islam', role: 'doctor',
+    passportNo: 'DOC-BMDC-45231', phone: '+8801711000001', dateOfBirth: '1975-06-20',
+    skills: ['General Medicine', 'FCPS'], experience: '15 years in medicine',
+    preferredCategory: 'General Medicine', createdAt: '2025-01-08T10:00:00Z'
   }
 ];
 
@@ -744,6 +750,187 @@ const mockBMETRegistrations: BMETRegistration[] = [
   },
 ];
 
+// ===== Remittance Mock Data =====
+const mockRemittanceTransactions: RemittanceTransaction[] = [
+  {
+    id: 'rem1', senderId: 'u1', senderName: 'Rahim Uddin', senderPassport: 'AB1234567',
+    senderCountry: 'Saudi Arabia', senderPhone: '+966501234567',
+    recipientName: 'Fatema Begum', recipientRelation: 'Mother', recipientAccount: 'BDT-1203456789',
+    recipientBank: 'Dutch-Bangla Bank', recipientBranch: 'Gulshan, Dhaka', recipientPhone: '+880171234567',
+    amount: 1500, currency: 'SAR', exchangeRate: 31.45, bdtAmount: 47175, fee: 15, totalDeducted: 1515,
+    type: 'family_support', status: 'completed', purpose: 'Monthly family support',
+    transactionRef: 'TXN-SAR-2025-001', completedAt: '2025-03-20T14:30:00Z',
+    createdAt: '2025-03-20T10:00:00Z', updatedAt: '2025-03-20T14:30:00Z'
+  },
+  {
+    id: 'rem2', senderId: 'u2', senderName: 'Karim Hossain', senderPassport: 'CD9876543',
+    senderCountry: 'UAE', senderPhone: '+971501234567',
+    recipientName: 'Selina Hossain', recipientRelation: 'Wife', recipientAccount: 'BDT-9876543210',
+    recipientBank: 'BRAC Bank', recipientBranch: 'Dhanmondi, Dhaka', recipientPhone: '+880189876543',
+    amount: 3000, currency: 'AED', exchangeRate: 32.15, bdtAmount: 96450, fee: 20, totalDeducted: 3020,
+    type: 'salary_transfer', status: 'completed', purpose: 'Monthly salary transfer',
+    transactionRef: 'TXN-AED-2025-002', completedAt: '2025-03-22T16:00:00Z',
+    createdAt: '2025-03-22T12:00:00Z', updatedAt: '2025-03-22T16:00:00Z'
+  },
+  {
+    id: 'rem3', senderId: 'u3', senderName: 'Fatima Begum', senderPassport: 'EF5551234',
+    senderCountry: 'Malaysia', senderPhone: '+60123456789',
+    recipientName: 'Abdul Karim', recipientRelation: 'Father', recipientAccount: 'BDT-5551234567',
+    recipientBank: 'Sonali Bank', recipientBranch: 'Motijheel, Dhaka', recipientPhone: '+880155512345',
+    amount: 800, currency: 'MYR', exchangeRate: 22.80, bdtAmount: 18240, fee: 10, totalDeducted: 810,
+    type: 'savings', status: 'processing', purpose: 'Savings deposit',
+    createdAt: '2025-03-25T09:00:00Z', updatedAt: '2025-03-25T09:00:00Z'
+  },
+  {
+    id: 'rem4', senderId: 'u4', senderName: 'Alam Mia', senderPassport: 'GH7778899',
+    senderCountry: 'Saudi Arabia', senderPhone: '+966509876543',
+    recipientName: 'Roksana Mia', recipientRelation: 'Sister', recipientAccount: 'BDT-7778899000',
+    recipientBank: 'Islami Bank Bangladesh', recipientBranch: 'Chattogram', recipientPhone: '+880167788990',
+    amount: 2000, currency: 'SAR', exchangeRate: 31.45, bdtAmount: 62900, fee: 15, totalDeducted: 2015,
+    type: 'emergency', status: 'pending', purpose: 'Medical emergency - hospital bills',
+    remarks: 'Urgent: Father hospitalization expenses',
+    createdAt: '2025-03-26T08:00:00Z', updatedAt: '2025-03-26T08:00:00Z'
+  },
+  {
+    id: 'rem5', senderId: 'u5', senderName: 'Nasreen Akter', senderPassport: 'IJ3334455',
+    senderCountry: 'Oman', senderPhone: '+96899887766',
+    recipientName: 'Jahanara Akter', recipientRelation: 'Mother', recipientAccount: 'BDT-3344556677',
+    recipientBank: 'Agrani Bank', recipientBranch: 'Sylhet', recipientPhone: '+880133344556',
+    amount: 100, currency: 'OMR', exchangeRate: 305.20, bdtAmount: 30520, fee: 2, totalDeducted: 102,
+    type: 'family_support', status: 'completed', purpose: 'Monthly family support',
+    transactionRef: 'TXN-OMR-2025-005', completedAt: '2025-03-18T11:30:00Z',
+    createdAt: '2025-03-18T10:00:00Z', updatedAt: '2025-03-18T11:30:00Z'
+  },
+  {
+    id: 'rem6', senderId: 'u1', senderName: 'Rahim Uddin', senderPassport: 'AB1234567',
+    senderCountry: 'Saudi Arabia', senderPhone: '+966501234567',
+    recipientName: 'Kamal Uddin', recipientRelation: 'Brother', recipientAccount: 'BDT-1122334455',
+    recipientBank: 'Prime Bank', recipientBranch: 'Uttara, Dhaka', recipientPhone: '+880181122334',
+    amount: 500, currency: 'SAR', exchangeRate: 31.45, bdtAmount: 15725, fee: 15, totalDeducted: 515,
+    type: 'business', status: 'failed', purpose: 'Business investment',
+    failureReason: 'Recipient account verification failed. Please update beneficiary details.',
+    createdAt: '2025-03-24T15:00:00Z', updatedAt: '2025-03-24T16:00:00Z'
+  },
+];
+
+const mockRemittanceBeneficiaries: RemittanceBeneficiary[] = [
+  { id: 'ben1', userId: 'u1', name: 'Fatema Begum', relation: 'Mother', bankName: 'Dutch-Bangla Bank', accountNumber: 'BDT-1203456789', branchName: 'Gulshan, Dhaka', routingNumber: '120345678', phone: '+880171234567', isDefault: true, createdAt: '2025-01-15T10:00:00Z' },
+  { id: 'ben2', userId: 'u1', name: 'Kamal Uddin', relation: 'Brother', bankName: 'Prime Bank', accountNumber: 'BDT-1122334455', branchName: 'Uttara, Dhaka', routingNumber: '112233445', phone: '+880181122334', isDefault: false, createdAt: '2025-02-10T10:00:00Z' },
+  { id: 'ben3', userId: 'u2', name: 'Selina Hossain', relation: 'Wife', bankName: 'BRAC Bank', accountNumber: 'BDT-9876543210', branchName: 'Dhanmondi, Dhaka', routingNumber: '987654321', phone: '+880189876543', isDefault: true, createdAt: '2025-01-20T10:00:00Z' },
+  { id: 'ben4', userId: 'u3', name: 'Abdul Karim', relation: 'Father', bankName: 'Sonali Bank', accountNumber: 'BDT-5551234567', branchName: 'Motijheel, Dhaka', routingNumber: '555123456', phone: '+880155512345', isDefault: true, createdAt: '2025-02-01T10:00:00Z' },
+  { id: 'ben5', userId: 'u4', name: 'Roksana Mia', relation: 'Sister', bankName: 'Islami Bank Bangladesh', accountNumber: 'BDT-7778899000', branchName: 'Chattogram', routingNumber: '777889900', phone: '+880167788990', isDefault: true, createdAt: '2025-02-10T10:00:00Z' },
+  { id: 'ben6', userId: 'u5', name: 'Jahanara Akter', relation: 'Mother', bankName: 'Agrani Bank', accountNumber: 'BDT-3344556677', branchName: 'Sylhet', routingNumber: '334455667', phone: '+880133344556', isDefault: true, createdAt: '2025-02-15T10:00:00Z' },
+];
+
+// ===== Sender Accounts Mock Data (Source accounts for remittance) =====
+const mockSenderAccounts: SenderAccount[] = [
+  { id: 'sa1', userId: 'u1', label: 'My Al Rajhi Account', bankName: 'Al Rajhi Bank', accountNumber: 'SAR-9988776655', branchName: 'Riyadh, Saudi Arabia', balance: 12500, currency: 'SAR', country: 'Saudi Arabia', isDefault: true, createdAt: '2025-01-20T10:00:00Z' },
+  { id: 'sa2', userId: 'u1', label: 'My NCB Account', bankName: 'National Commercial Bank', accountNumber: 'SAR-5544332211', branchName: 'Jeddah, Saudi Arabia', balance: 8300, currency: 'SAR', country: 'Saudi Arabia', isDefault: false, createdAt: '2025-02-15T10:00:00Z' },
+  { id: 'sa3', userId: 'u2', label: 'My Emirates NBD Account', bankName: 'Emirates NBD', accountNumber: 'AED-1122334455', branchName: 'Dubai, UAE', balance: 18000, currency: 'AED', country: 'UAE', isDefault: true, createdAt: '2025-01-25T10:00:00Z' },
+  { id: 'sa4', userId: 'u3', label: 'My Maybank Account', bankName: 'Maybank', accountNumber: 'MYR-6677889900', branchName: 'Kuala Lumpur, Malaysia', balance: 6500, currency: 'MYR', country: 'Malaysia', isDefault: true, createdAt: '2025-02-05T10:00:00Z' },
+  { id: 'sa5', userId: 'u4', label: 'My Alinma Account', bankName: 'Alinma Bank', accountNumber: 'SAR-3344556677', branchName: 'Riyadh, Saudi Arabia', balance: 9800, currency: 'SAR', country: 'Saudi Arabia', isDefault: true, createdAt: '2025-02-12T10:00:00Z' },
+  { id: 'sa6', userId: 'u5', label: 'My Bank Muscat Account', bankName: 'Bank Muscat', accountNumber: 'OMR-7788990011', branchName: 'Muscat, Oman', balance: 420, currency: 'OMR', country: 'Oman', isDefault: true, createdAt: '2025-02-18T10:00:00Z' },
+  // BDT accounts for outbound remittance from Bangladesh
+  { id: 'sa-bdt1', userId: 'u1', label: 'My Dutch-Bangla Account', bankName: 'Dutch-Bangla Bank', accountNumber: 'BDT-1203456789', branchName: 'Gulshan, Dhaka', balance: 250000, currency: 'BDT', country: 'Bangladesh', isDefault: false, createdAt: '2025-03-01T10:00:00Z' },
+  { id: 'sa-bdt2', userId: 'u2', label: 'My BRAC Account', bankName: 'BRAC Bank', accountNumber: 'BDT-9876543210', branchName: 'Dhanmondi, Dhaka', balance: 380000, currency: 'BDT', country: 'Bangladesh', isDefault: false, createdAt: '2025-03-05T10:00:00Z' },
+];
+
+// ===== Bank Exchange Rates (for AI comparison) =====
+const mockBankExchangeRates: BankExchangeRate[] = [
+  // SAR rates
+  { id: 'br1', bankName: 'Sonali Bank', currency: 'SAR', rate: 31.50, fee: 10, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br2', bankName: 'Dutch-Bangla Bank', currency: 'SAR', rate: 31.45, fee: 15, processingTime: 'Instant', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br3', bankName: 'BRAC Bank', currency: 'SAR', rate: 31.40, fee: 12, processingTime: '1-3 hours', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br4', bankName: 'Islami Bank Bangladesh', currency: 'SAR', rate: 31.55, fee: 8, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br5', bankName: 'Prime Bank', currency: 'SAR', rate: 31.35, fee: 18, processingTime: '2-4 hours', lastUpdated: '2025-03-26T10:00:00Z' },
+  // AED rates
+  { id: 'br6', bankName: 'Sonali Bank', currency: 'AED', rate: 32.20, fee: 15, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br7', bankName: 'Dutch-Bangla Bank', currency: 'AED', rate: 32.15, fee: 20, processingTime: 'Instant', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br8', bankName: 'BRAC Bank', currency: 'AED', rate: 32.10, fee: 18, processingTime: '1-3 hours', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br9', bankName: 'Islami Bank Bangladesh', currency: 'AED', rate: 32.25, fee: 12, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  // MYR rates
+  { id: 'br10', bankName: 'Sonali Bank', currency: 'MYR', rate: 22.85, fee: 8, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br11', bankName: 'Dutch-Bangla Bank', currency: 'MYR', rate: 22.80, fee: 10, processingTime: 'Instant', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br12', bankName: 'BRAC Bank', currency: 'MYR', rate: 22.75, fee: 10, processingTime: '1-3 hours', lastUpdated: '2025-03-26T10:00:00Z' },
+  // OMR rates
+  { id: 'br13', bankName: 'Sonali Bank', currency: 'OMR', rate: 305.30, fee: 1.5, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br14', bankName: 'Islami Bank Bangladesh', currency: 'OMR', rate: 305.20, fee: 2, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  // QAR rates
+  { id: 'br15', bankName: 'Sonali Bank', currency: 'QAR', rate: 29.40, fee: 10, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br16', bankName: 'Dutch-Bangla Bank', currency: 'QAR', rate: 29.35, fee: 12, processingTime: 'Instant', lastUpdated: '2025-03-26T10:00:00Z' },
+  // KWD rates
+  { id: 'br17', bankName: 'Sonali Bank', currency: 'KWD', rate: 370.60, fee: 1, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br18', bankName: 'BRAC Bank', currency: 'KWD', rate: 370.50, fee: 1.5, processingTime: '1-3 hours', lastUpdated: '2025-03-26T10:00:00Z' },
+  // BHD rates
+  { id: 'br19', bankName: 'Sonali Bank', currency: 'BHD', rate: 299.20, fee: 1, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br20', bankName: 'Islami Bank Bangladesh', currency: 'BHD', rate: 299.10, fee: 1.5, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  // BDT outbound rates (Bangladesh to foreign)
+  { id: 'br21', bankName: 'Dutch-Bangla Bank', currency: 'USD', rate: 0.0083, fee: 500, processingTime: '2-3 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br22', bankName: 'BRAC Bank', currency: 'USD', rate: 0.0082, fee: 600, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br23', bankName: 'Sonali Bank', currency: 'USD', rate: 0.0084, fee: 400, processingTime: '3-5 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br24', bankName: 'Dutch-Bangla Bank', currency: 'GBP', rate: 0.0065, fee: 500, processingTime: '2-3 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br25', bankName: 'BRAC Bank', currency: 'EUR', rate: 0.0076, fee: 600, processingTime: '1-2 days', lastUpdated: '2025-03-26T10:00:00Z' },
+  { id: 'br26', bankName: 'Sonali Bank', currency: 'INR', rate: 0.70, fee: 300, processingTime: '2-3 days', lastUpdated: '2025-03-26T10:00:00Z' },
+];
+
+// ============ HEALTHCARE MOCK DATA ============
+
+const mockDoctors: Doctor[] = [
+  { id: 'doc1', name: 'Dr. Aminul Islam', email: 'aminul@health.bd', phone: '+8801711000001', gender: 'Male', specialty: 'General Medicine', bmdcNumber: 'BMDC-45231', qualifications: 'MBBS, FCPS (Medicine)', experience: 15, consultationFee: 500, available: true, onlineStatus: 'online', rating: 4.8, ratingCount: 234, totalConsultations: 1520, status: 'active', verifiedAt: '2025-01-10T10:00:00Z', approvedAt: '2025-01-12T10:00:00Z', createdAt: '2025-01-08T10:00:00Z', updatedAt: '2025-03-20T10:00:00Z' },
+  { id: 'doc2', name: 'Dr. Nadia Rahman', email: 'nadia@health.bd', phone: '+8801711000002', gender: 'Female', specialty: 'Gynecology', bmdcNumber: 'BMDC-38921', qualifications: 'MBBS, MS (Gynae)', experience: 12, consultationFee: 800, available: true, onlineStatus: 'online', rating: 4.9, ratingCount: 189, totalConsultations: 980, status: 'active', verifiedAt: '2025-01-15T10:00:00Z', approvedAt: '2025-01-16T10:00:00Z', createdAt: '2025-01-12T10:00:00Z', updatedAt: '2025-03-18T10:00:00Z' },
+  { id: 'doc3', name: 'Dr. Suresh Chandra', email: 'suresh@health.bd', phone: '+8801711000003', gender: 'Male', specialty: 'Cardiology', bmdcNumber: 'BMDC-51023', qualifications: 'MBBS, MD (Cardiology)', experience: 20, consultationFee: 1200, available: true, onlineStatus: 'busy', rating: 4.7, ratingCount: 312, totalConsultations: 2100, status: 'active', verifiedAt: '2025-02-01T10:00:00Z', approvedAt: '2025-02-03T10:00:00Z', createdAt: '2025-01-28T10:00:00Z', updatedAt: '2025-03-22T10:00:00Z' },
+  { id: 'doc4', name: 'Dr. Farhana Akter', email: 'farhana@health.bd', phone: '+8801711000004', gender: 'Female', specialty: 'Dermatology', bmdcNumber: 'BMDC-42110', qualifications: 'MBBS, DD (Dermatology)', experience: 8, consultationFee: 600, available: true, onlineStatus: 'online', rating: 4.6, ratingCount: 156, totalConsultations: 720, status: 'active', verifiedAt: '2025-02-10T10:00:00Z', approvedAt: '2025-02-12T10:00:00Z', createdAt: '2025-02-05T10:00:00Z', updatedAt: '2025-03-15T10:00:00Z' },
+  { id: 'doc5', name: 'Dr. Imran Hossain', email: 'imran@health.bd', phone: '+8801711000005', gender: 'Male', specialty: 'Pediatrics', bmdcNumber: 'BMDC-39874', qualifications: 'MBBS, DCH', experience: 10, consultationFee: 500, available: true, onlineStatus: 'offline', rating: 4.5, ratingCount: 98, totalConsultations: 540, status: 'active', verifiedAt: '2025-02-15T10:00:00Z', approvedAt: '2025-02-17T10:00:00Z', createdAt: '2025-02-10T10:00:00Z', updatedAt: '2025-03-10T10:00:00Z' },
+  { id: 'doc6', name: 'Dr. Rashida Begum', email: 'rashida@health.bd', phone: '+8801711000006', gender: 'Female', specialty: 'Psychiatry', bmdcNumber: 'BMDC-44567', qualifications: 'MBBS, MPhil (Psychiatry)', experience: 14, consultationFee: 900, available: true, onlineStatus: 'online', rating: 4.8, ratingCount: 76, totalConsultations: 420, status: 'active', verifiedAt: '2025-03-01T10:00:00Z', approvedAt: '2025-03-03T10:00:00Z', createdAt: '2025-02-25T10:00:00Z', updatedAt: '2025-03-20T10:00:00Z' },
+  { id: 'doc7', name: 'Dr. Mahbub Alam', email: 'mahbub@health.bd', phone: '+8801711000007', gender: 'Male', specialty: 'Neurology', bmdcNumber: 'BMDC-55432', qualifications: 'MBBS, MD (Neurology)', experience: 18, consultationFee: 1500, available: false, onlineStatus: 'offline', rating: 4.9, ratingCount: 201, totalConsultations: 1340, status: 'active', verifiedAt: '2025-01-20T10:00:00Z', approvedAt: '2025-01-22T10:00:00Z', createdAt: '2025-01-18T10:00:00Z', updatedAt: '2025-03-05T10:00:00Z' },
+  { id: 'doc8', name: 'Dr. Salma Khatun', email: 'salma@health.bd', phone: '+8801711000008', gender: 'Female', specialty: 'Diabetes', bmdcNumber: 'BMDC-41234', qualifications: 'MBBS, MD (Endocrinology)', experience: 11, consultationFee: 700, available: true, onlineStatus: 'online', rating: 4.7, ratingCount: 145, totalConsultations: 890, status: 'active', verifiedAt: '2025-02-20T10:00:00Z', approvedAt: '2025-02-22T10:00:00Z', createdAt: '2025-02-15T10:00:00Z', updatedAt: '2025-03-18T10:00:00Z' },
+  { id: 'doc9', name: 'Dr. Kamal Das', email: 'kamal@health.bd', phone: '+8801711000009', gender: 'Male', specialty: 'Orthopedics', bmdcNumber: 'BMDC-48901', qualifications: 'MBBS, MS (Ortho)', experience: 16, consultationFee: 1000, available: true, onlineStatus: 'busy', rating: 4.6, ratingCount: 178, totalConsultations: 1100, status: 'active', verifiedAt: '2025-01-25T10:00:00Z', approvedAt: '2025-01-27T10:00:00Z', createdAt: '2025-01-22T10:00:00Z', updatedAt: '2025-03-12T10:00:00Z' },
+  { id: 'doc10', name: 'Dr. Rabeya Sultana', email: 'rabeya@health.bd', phone: '+8801711000010', gender: 'Female', specialty: 'Gastroenterology', bmdcNumber: 'BMDC-52345', qualifications: 'MBBS, MD (Gastro)', experience: 13, consultationFee: 800, available: true, onlineStatus: 'online', rating: 4.5, ratingCount: 112, totalConsultations: 680, status: 'active', verifiedAt: '2025-03-05T10:00:00Z', approvedAt: '2025-03-07T10:00:00Z', createdAt: '2025-03-01T10:00:00Z', updatedAt: '2025-03-20T10:00:00Z' },
+  // Pending doctors (for admin approval)
+  { id: 'doc11', name: 'Dr. Hasan Mahmud', email: 'hasan@health.bd', phone: '+8801711000011', gender: 'Male', specialty: 'General Medicine', bmdcNumber: 'BMDC-60001', qualifications: 'MBBS', experience: 3, consultationFee: 300, available: false, onlineStatus: 'offline', rating: 0, ratingCount: 0, totalConsultations: 0, status: 'pending', createdAt: '2025-03-20T10:00:00Z', updatedAt: '2025-03-20T10:00:00Z' },
+  { id: 'doc12', name: 'Dr. Jahanara Begum', email: 'jahanara@health.bd', phone: '+8801711000012', gender: 'Female', specialty: 'Pediatrics', bmdcNumber: 'BMDC-60002', qualifications: 'MBBS, DCH', experience: 5, consultationFee: 400, available: false, onlineStatus: 'offline', rating: 0, ratingCount: 0, totalConsultations: 0, status: 'bmdc_verified', verifiedAt: '2025-03-22T10:00:00Z', createdAt: '2025-03-18T10:00:00Z', updatedAt: '2025-03-22T10:00:00Z' },
+];
+
+const mockHealthcareProfiles: HealthcareProfile[] = [
+  { id: 'hp1', userId: 'u1', fullName: 'Rahim Uddin', gender: 'Male', dateOfBirth: '1992-05-15', bloodGroup: 'O+', allergyInfo: 'Penicillin', chronicDiseases: 'None', emergencyContact: '+880171234567', medicalHistory: 'Appendectomy in 2018', createdAt: '2025-02-01T10:00:00Z', updatedAt: '2025-03-15T10:00:00Z' },
+  { id: 'hp2', userId: 'u2', fullName: 'Karim Hossain', gender: 'Male', dateOfBirth: '1988-11-20', bloodGroup: 'A+', allergyInfo: 'None', chronicDiseases: 'Mild hypertension', emergencyContact: '+880189876543', medicalHistory: 'On regular BP medication', createdAt: '2025-02-05T10:00:00Z', updatedAt: '2025-03-10T10:00:00Z' },
+  { id: 'hp3', userId: 'u3', fullName: 'Fatima Begum', gender: 'Female', dateOfBirth: '1995-03-08', bloodGroup: 'B+', allergyInfo: 'Sulfa drugs', chronicDiseases: 'None', emergencyContact: '+880155512345', medicalHistory: 'No significant history', createdAt: '2025-02-10T10:00:00Z', updatedAt: '2025-03-20T10:00:00Z' },
+];
+
+const mockFamilyMembers: FamilyMember[] = [
+  { id: 'fm1', userId: 'u1', name: 'Selina Begum', relation: 'Wife', gender: 'Female', dateOfBirth: '1995-08-12', bloodGroup: 'A+', allergyInfo: 'None', chronicDiseases: 'None', createdAt: '2025-02-01T10:00:00Z' },
+  { id: 'fm2', userId: 'u1', name: 'Arif Uddin', relation: 'Son', gender: 'Male', dateOfBirth: '2020-03-20', bloodGroup: 'O+', allergyInfo: 'None', chronicDiseases: 'None', createdAt: '2025-02-01T10:00:00Z' },
+  { id: 'fm3', userId: 'u2', name: 'Aisha Khatun', relation: 'Mother', gender: 'Female', dateOfBirth: '1965-06-10', bloodGroup: 'AB+', allergyInfo: 'Aspirin', chronicDiseases: 'Diabetes Type 2', createdAt: '2025-02-05T10:00:00Z' },
+  { id: 'fm4', userId: 'u3', name: 'Rafiq Islam', relation: 'Husband', gender: 'Male', dateOfBirth: '1990-12-01', bloodGroup: 'B+', allergyInfo: 'None', chronicDiseases: 'None', createdAt: '2025-02-10T10:00:00Z' },
+];
+
+const mockConsultations: Consultation[] = [
+  { id: 'con1', patientId: 'u1', patientName: 'Rahim Uddin', doctorId: 'doc1', doctorName: 'Dr. Aminul Islam', doctorSpecialty: 'General Medicine', type: 'video', status: 'completed', isInstant: false, scheduledAt: '2025-03-10T10:00:00Z', startedAt: '2025-03-10T10:02:00Z', completedAt: '2025-03-10T10:32:00Z', symptoms: 'Headache, mild fever for 2 days', prescriptionId: 'pres1', paymentMethod: 'bkash', fee: 500, paymentStatus: 'paid', createdAt: '2025-03-09T15:00:00Z', updatedAt: '2025-03-10T10:32:00Z' },
+  { id: 'con2', patientId: 'u1', patientName: 'Rahim Uddin', doctorId: 'doc4', doctorName: 'Dr. Farhana Akter', doctorSpecialty: 'Dermatology', familyMemberId: 'fm1', familyMemberName: 'Selina Begum', type: 'chat', status: 'completed', isInstant: true, startedAt: '2025-03-12T14:00:00Z', completedAt: '2025-03-12T14:25:00Z', symptoms: 'Skin rash on arms for 1 week', prescriptionId: 'pres2', paymentMethod: 'nagad', fee: 600, paymentStatus: 'paid', createdAt: '2025-03-12T13:55:00Z', updatedAt: '2025-03-12T14:25:00Z' },
+  { id: 'con3', patientId: 'u2', patientName: 'Karim Hossain', doctorId: 'doc3', doctorName: 'Dr. Suresh Chandra', doctorSpecialty: 'Cardiology', type: 'video', status: 'completed', isInstant: false, scheduledAt: '2025-03-15T11:00:00Z', startedAt: '2025-03-15T11:02:00Z', completedAt: '2025-03-15T11:35:00Z', symptoms: 'Chest discomfort, shortness of breath', prescriptionId: 'pres3', paymentMethod: 'card', fee: 1200, paymentStatus: 'paid', createdAt: '2025-03-14T10:00:00Z', updatedAt: '2025-03-15T11:35:00Z' },
+  { id: 'con4', patientId: 'u3', patientName: 'Fatima Begum', doctorId: 'doc2', doctorName: 'Dr. Nadia Rahman', doctorSpecialty: 'Gynecology', type: 'video', status: 'queued', isInstant: false, scheduledAt: '2025-03-28T09:00:00Z', symptoms: 'Routine checkup', paymentMethod: 'bkash', fee: 800, paymentStatus: 'paid', createdAt: '2025-03-25T10:00:00Z', updatedAt: '2025-03-25T10:00:00Z' },
+  { id: 'con5', patientId: 'u1', patientName: 'Rahim Uddin', doctorId: 'doc8', doctorName: 'Dr. Salma Khatun', doctorSpecialty: 'Diabetes', familyMemberId: 'fm3', familyMemberName: 'Aisha Khatun', type: 'audio', status: 'in_progress', isInstant: true, startedAt: '2025-03-26T16:00:00Z', symptoms: 'Blood sugar levels fluctuating', paymentMethod: 'nagad', fee: 700, paymentStatus: 'paid', createdAt: '2025-03-26T15:58:00Z', updatedAt: '2025-03-26T16:00:00Z' },
+];
+
+const mockPrescriptions: Prescription[] = [
+  { id: 'pres1', consultationId: 'con1', patientId: 'u1', patientName: 'Rahim Uddin', doctorId: 'doc1', doctorName: 'Dr. Aminul Islam', doctorSpecialty: 'General Medicine', diagnosis: 'Viral fever with headache', medicines: [{ name: 'Paracetamol 500mg', dosage: '1+0+1', duration: '5 days', frequency: 'After meal' }, { name: 'Omeprazole 20mg', dosage: '0+0+1', duration: '7 days', frequency: 'Before meal' }], advice: 'Drink plenty of water, take rest, avoid cold food', followUpDate: '2025-03-17', recommendedTests: ['Blood Test (CBC)'], status: 'active', createdAt: '2025-03-10T10:30:00Z' },
+  { id: 'pres2', consultationId: 'con2', patientId: 'u1', patientName: 'Selina Begum', doctorId: 'doc4', doctorName: 'Dr. Farhana Akter', doctorSpecialty: 'Dermatology', diagnosis: 'Allergic dermatitis', medicines: [{ name: 'Cetirizine 10mg', dosage: '0+0+1', duration: '14 days', frequency: 'At bedtime' }, { name: 'Betaderm Cream', dosage: 'Apply thin layer', duration: '10 days', frequency: 'Twice daily on affected area' }], advice: 'Avoid allergen exposure, use mild soap, keep skin moisturized', followUpDate: '2025-03-26', recommendedTests: [], status: 'active', createdAt: '2025-03-12T14:20:00Z' },
+  { id: 'pres3', consultationId: 'con3', patientId: 'u2', patientName: 'Karim Hossain', doctorId: 'doc3', doctorName: 'Dr. Suresh Chandra', doctorSpecialty: 'Cardiology', diagnosis: 'Mild angina, hypertension', medicines: [{ name: 'Amlodipine 5mg', dosage: '1+0+0', duration: '30 days', frequency: 'Morning' }, { name: 'Nitroglycerin 0.4mg SL', dosage: 'As needed', duration: 'As needed', frequency: 'During chest pain' }, { name: 'Aspirin 75mg', dosage: '0+0+1', duration: 'Ongoing', frequency: 'After dinner' }], advice: 'Reduce salt intake, walk 30 min daily, monitor BP regularly', followUpDate: '2025-04-15', recommendedTests: ['ECG', 'Blood Test (Lipid Profile)'], status: 'active', createdAt: '2025-03-15T11:30:00Z' },
+];
+
+const mockMedicineOrders: MedicineOrder[] = [
+  { id: 'mo1', prescriptionId: 'pres1', patientId: 'u1', patientName: 'Rahim Uddin', pharmacyName: 'Lazz Pharma', items: [{ name: 'Paracetamol 500mg', dosage: '1+0+1', quantity: 10, price: 50 }, { name: 'Omeprazole 20mg', dosage: '0+0+1', quantity: 7, price: 70 }], totalAmount: 120, deliveryAddress: 'House 12, Road 5, Dhanmondi, Dhaka', status: 'delivered', paymentMethod: 'bkash', paymentStatus: 'paid', orderedAt: '2025-03-10T11:00:00Z', deliveredAt: '2025-03-11T09:30:00Z' },
+  { id: 'mo2', prescriptionId: 'pres2', patientId: 'u1', patientName: 'Rahim Uddin (for Selina Begum)', pharmacyName: 'Square Pharma', items: [{ name: 'Cetirizine 10mg', dosage: '0+0+1', quantity: 14, price: 56 }, { name: 'Betaderm Cream', dosage: 'Apply thin layer', quantity: 1, price: 120 }], totalAmount: 176, deliveryAddress: 'House 12, Road 5, Dhanmondi, Dhaka', status: 'out_for_delivery', paymentMethod: 'nagad', paymentStatus: 'paid', orderedAt: '2025-03-12T15:00:00Z' },
+  { id: 'mo3', prescriptionId: 'pres3', patientId: 'u2', patientName: 'Karim Hossain', pharmacyName: 'Popular Diagnostic Pharmacy', items: [{ name: 'Amlodipine 5mg', dosage: '1+0+0', quantity: 30, price: 150 }, { name: 'Nitroglycerin 0.4mg SL', dosage: 'As needed', quantity: 1, price: 200 }, { name: 'Aspirin 75mg', dosage: '0+0+1', quantity: 30, price: 60 }], totalAmount: 410, deliveryAddress: 'Flat 3B, Green Tower, Gulshan, Dhaka', status: 'pharmacy_processing', paymentMethod: 'card', paymentStatus: 'paid', orderedAt: '2025-03-15T12:00:00Z' },
+];
+
+const mockDiagnosticTests: DiagnosticTest[] = [
+  { id: 'dt1', patientId: 'u1', patientName: 'Rahim Uddin', testName: 'Complete Blood Count (CBC)', testCategory: 'Blood Test', labName: 'Popular Diagnostic Center', homeCollection: true, scheduledAt: '2025-03-18T08:00:00Z', status: 'report_ready', reportUrl: '#', fee: 400, paymentMethod: 'bkash', paymentStatus: 'paid', bookedAt: '2025-03-16T10:00:00Z', reportReadyAt: '2025-03-19T10:00:00Z' },
+  { id: 'dt2', patientId: 'u2', patientName: 'Karim Hossain', testName: 'Lipid Profile', testCategory: 'Blood Test', labName: 'Ibn Sina Diagnostic', homeCollection: true, scheduledAt: '2025-03-20T09:00:00Z', status: 'sample_collected', fee: 600, paymentMethod: 'card', paymentStatus: 'paid', bookedAt: '2025-03-18T10:00:00Z' },
+  { id: 'dt3', patientId: 'u2', patientName: 'Karim Hossain', testName: 'ECG', testCategory: 'Health Package', labName: 'National Heart Foundation', homeCollection: false, scheduledAt: '2025-03-22T10:00:00Z', status: 'booked', fee: 800, paymentMethod: 'card', paymentStatus: 'paid', bookedAt: '2025-03-19T10:00:00Z' },
+  { id: 'dt4', patientId: 'u3', patientName: 'Fatima Begum', testName: 'HbA1c - Diabetes Profile', testCategory: 'Diabetes Profile', labName: 'Popular Diagnostic Center', homeCollection: true, scheduledAt: '2025-03-25T08:00:00Z', status: 'processing', fee: 500, paymentMethod: 'nagad', paymentStatus: 'paid', bookedAt: '2025-03-23T10:00:00Z' },
+];
+
 // ============ ZUSTAND STORE ============
 
 interface AppState {
@@ -761,7 +948,20 @@ interface AppState {
   trainingAssignments: TrainingAssignment[];
   returnees: ReturneeMigrant[];
   bmetRegistrations: BMETRegistration[];
+  remittanceTransactions: RemittanceTransaction[];
+  remittanceBeneficiaries: RemittanceBeneficiary[];
+  senderAccounts: SenderAccount[];
+  bankExchangeRates: BankExchangeRate[];
   notifications: Notification[];
+
+  // Healthcare state
+  doctors: Doctor[];
+  healthcareProfiles: HealthcareProfile[];
+  familyMembers: FamilyMember[];
+  consultations: Consultation[];
+  prescriptions: Prescription[];
+  medicineOrders: MedicineOrder[];
+  diagnosticTests: DiagnosticTest[];
 
   searchQuery: string;
   filterCategory: string;
@@ -774,6 +974,7 @@ interface AppState {
   showAuthDialog: boolean;
   authMode: 'login' | 'register';
   sidebarOpen: boolean;
+  sidebarCollapsed: boolean;
 
   setCurrentUser: (user: User | null) => void;
   setCurrentView: (view: ViewType) => void;
@@ -790,6 +991,7 @@ interface AppState {
   setShowAuthDialog: (show: boolean) => void;
   setAuthMode: (mode: 'login' | 'register') => void;
   setSidebarOpen: (open: boolean) => void;
+  setSidebarCollapsed: (collapsed: boolean) => void;
 
   addJob: (job: Job) => void;
   updateJob: (id: string, updates: Partial<Job>) => void;
@@ -803,6 +1005,17 @@ interface AppState {
   updateBMETRegistration: (id: string, updates: Partial<BMETRegistration>) => void;
   getBMETRegistrationsByUser: (userId: string) => BMETRegistration[];
   getBMETRegistrationsByStatus: (status: BMETRegistrationStatus) => BMETRegistration[];
+
+  // Remittance actions
+  addRemittanceTransaction: (t: RemittanceTransaction) => void;
+  updateRemittanceTransaction: (id: string, updates: Partial<RemittanceTransaction>) => void;
+  getRemittancesBySender: (senderId: string) => RemittanceTransaction[];
+  addRemittanceBeneficiary: (b: RemittanceBeneficiary) => void;
+  updateRemittanceBeneficiary: (id: string, updates: Partial<RemittanceBeneficiary>) => void;
+  getBeneficiariesByUser: (userId: string) => RemittanceBeneficiary[];
+  getSenderAccountsByUser: (userId: string) => SenderAccount[];
+  getBankRatesByCurrency: (currency: string) => BankExchangeRate[];
+  getBestBankRate: (currency: string) => BankExchangeRate | undefined;
   addUser: (u: User) => void;
   updateUser: (id: string, updates: Partial<User>) => void;
 
@@ -818,6 +1031,30 @@ interface AppState {
   getAssignmentsByAgency: (agencyId: string) => TrainingAssignment[];
   getAssignmentsByRecruiter: (recruiterId: string) => TrainingAssignment[];
   getAssignmentsByCandidate: (candidateId: string) => TrainingAssignment[];
+
+  // Healthcare actions
+  addDoctor: (d: Doctor) => void;
+  updateDoctor: (id: string, updates: Partial<Doctor>) => void;
+  getDoctorsBySpecialty: (specialty: string) => Doctor[];
+  getDoctorsByStatus: (status: string) => Doctor[];
+  addHealthcareProfile: (p: HealthcareProfile) => void;
+  updateHealthcareProfile: (id: string, updates: Partial<HealthcareProfile>) => void;
+  getHealthcareProfileByUser: (userId: string) => HealthcareProfile | undefined;
+  addFamilyMember: (f: FamilyMember) => void;
+  getFamilyMembersByUser: (userId: string) => FamilyMember[];
+  addConsultation: (c: Consultation) => void;
+  updateConsultation: (id: string, updates: Partial<Consultation>) => void;
+  getConsultationsByPatient: (patientId: string) => Consultation[];
+  getConsultationsByDoctor: (doctorId: string) => Consultation[];
+  addPrescription: (p: Prescription) => void;
+  getPrescriptionsByPatient: (patientId: string) => Prescription[];
+  getPrescriptionsByDoctor: (doctorId: string) => Prescription[];
+  addMedicineOrder: (o: MedicineOrder) => void;
+  updateMedicineOrder: (id: string, updates: Partial<MedicineOrder>) => void;
+  getMedicineOrdersByPatient: (patientId: string) => MedicineOrder[];
+  addDiagnosticTest: (t: DiagnosticTest) => void;
+  updateDiagnosticTest: (id: string, updates: Partial<DiagnosticTest>) => void;
+  getDiagnosticTestsByPatient: (patientId: string) => DiagnosticTest[];
 
   // Derived
   getFilteredJobs: () => Job[];
@@ -855,7 +1092,20 @@ export const useAppStore = create<AppState>((set, get) => ({
   trainingAssignments: mockTrainingAssignments,
   returnees: mockReturnees,
   bmetRegistrations: mockBMETRegistrations,
+  remittanceTransactions: mockRemittanceTransactions,
+  remittanceBeneficiaries: mockRemittanceBeneficiaries,
+  senderAccounts: mockSenderAccounts,
+  bankExchangeRates: mockBankExchangeRates,
   notifications: mockNotifications,
+
+  // Healthcare state
+  doctors: mockDoctors,
+  healthcareProfiles: mockHealthcareProfiles,
+  familyMembers: mockFamilyMembers,
+  consultations: mockConsultations,
+  prescriptions: mockPrescriptions,
+  medicineOrders: mockMedicineOrders,
+  diagnosticTests: mockDiagnosticTests,
 
   searchQuery: '',
   filterCategory: '',
@@ -868,6 +1118,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   showAuthDialog: false,
   authMode: 'login',
   sidebarOpen: false,
+  sidebarCollapsed: false,
 
   setCurrentUser: (user) => set({ currentUser: user }),
   setCurrentView: (view) => set({ currentView: view }),
@@ -884,6 +1135,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setShowAuthDialog: (show) => set({ showAuthDialog: show }),
   setAuthMode: (mode) => set({ authMode: mode }),
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
+  setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
 
   addJob: (job) => set((s) => ({ jobs: [...s.jobs, job] })),
   updateJob: (id, updates) => set((s) => ({
@@ -907,6 +1159,30 @@ export const useAppStore = create<AppState>((set, get) => ({
   })),
   getBMETRegistrationsByUser: (userId) => get().bmetRegistrations.filter(r => r.userId === userId),
   getBMETRegistrationsByStatus: (status) => get().bmetRegistrations.filter(r => r.status === status),
+
+  // Remittance actions
+  addRemittanceTransaction: (t) => set((s) => ({ remittanceTransactions: [...s.remittanceTransactions, t] })),
+  updateRemittanceTransaction: (id, updates) => set((s) => ({
+    remittanceTransactions: s.remittanceTransactions.map((t) => t.id === id ? { ...t, ...updates } : t)
+  })),
+  getRemittancesBySender: (senderId) => get().remittanceTransactions.filter(t => t.senderId === senderId),
+  addRemittanceBeneficiary: (b) => set((s) => ({ remittanceBeneficiaries: [...s.remittanceBeneficiaries, b] })),
+  updateRemittanceBeneficiary: (id, updates) => set((s) => ({
+    remittanceBeneficiaries: s.remittanceBeneficiaries.map((b) => b.id === id ? { ...b, ...updates } : b)
+  })),
+  getBeneficiariesByUser: (userId) => get().remittanceBeneficiaries.filter(b => b.userId === userId),
+  getSenderAccountsByUser: (userId) => get().senderAccounts.filter(a => a.userId === userId),
+  getBankRatesByCurrency: (currency) => get().bankExchangeRates.filter(r => r.currency === currency),
+  getBestBankRate: (currency) => {
+    const rates = get().bankExchangeRates.filter(r => r.currency === currency);
+    if (rates.length === 0) return undefined;
+    // AI optimization: select bank with highest rate (best conversion for sender)
+    return rates.reduce((best, curr) => {
+      const bestEffective = best.rate - (best.fee / 1000); // penalize fees
+      const currEffective = curr.rate - (curr.fee / 1000);
+      return currEffective > bestEffective ? curr : best;
+    });
+  },
   addUser: (u) => set((s) => ({ users: [...s.users, u] })),
   updateUser: (id, updates) => set((s) => ({
     users: s.users.map((u) => u.id === id ? { ...u, ...updates } : u),
@@ -927,6 +1203,40 @@ export const useAppStore = create<AppState>((set, get) => ({
   updateTrainingAssignment: (id, updates) => set((s) => ({
     trainingAssignments: s.trainingAssignments.map((a) => a.id === id ? { ...a, ...updates } : a)
   })),
+
+  // Healthcare actions
+  addDoctor: (d) => set((s) => ({ doctors: [...s.doctors, d] })),
+  updateDoctor: (id, updates) => set((s) => ({
+    doctors: s.doctors.map((d) => d.id === id ? { ...d, ...updates } : d)
+  })),
+  getDoctorsBySpecialty: (specialty) => get().doctors.filter(d => d.specialty === specialty && d.status === 'active'),
+  getDoctorsByStatus: (status) => get().doctors.filter(d => d.status === status),
+  addHealthcareProfile: (p) => set((s) => ({ healthcareProfiles: [...s.healthcareProfiles, p] })),
+  updateHealthcareProfile: (id, updates) => set((s) => ({
+    healthcareProfiles: s.healthcareProfiles.map((p) => p.id === id ? { ...p, ...updates } : p)
+  })),
+  getHealthcareProfileByUser: (userId) => get().healthcareProfiles.find(p => p.userId === userId),
+  addFamilyMember: (f) => set((s) => ({ familyMembers: [...s.familyMembers, f] })),
+  getFamilyMembersByUser: (userId) => get().familyMembers.filter(f => f.userId === userId),
+  addConsultation: (c) => set((s) => ({ consultations: [...s.consultations, c] })),
+  updateConsultation: (id, updates) => set((s) => ({
+    consultations: s.consultations.map((c) => c.id === id ? { ...c, ...updates } : c)
+  })),
+  getConsultationsByPatient: (patientId) => get().consultations.filter(c => c.patientId === patientId),
+  getConsultationsByDoctor: (doctorId) => get().consultations.filter(c => c.doctorId === doctorId),
+  addPrescription: (p) => set((s) => ({ prescriptions: [...s.prescriptions, p] })),
+  getPrescriptionsByPatient: (patientId) => get().prescriptions.filter(p => p.patientId === patientId),
+  getPrescriptionsByDoctor: (doctorId) => get().prescriptions.filter(p => p.doctorId === doctorId),
+  addMedicineOrder: (o) => set((s) => ({ medicineOrders: [...s.medicineOrders, o] })),
+  updateMedicineOrder: (id, updates) => set((s) => ({
+    medicineOrders: s.medicineOrders.map((o) => o.id === id ? { ...o, ...updates } : o)
+  })),
+  getMedicineOrdersByPatient: (patientId) => get().medicineOrders.filter(o => o.patientId === patientId),
+  addDiagnosticTest: (t) => set((s) => ({ diagnosticTests: [...s.diagnosticTests, t] })),
+  updateDiagnosticTest: (id, updates) => set((s) => ({
+    diagnosticTests: s.diagnosticTests.map((t) => t.id === id ? { ...t, ...updates } : t)
+  })),
+  getDiagnosticTestsByPatient: (patientId) => get().diagnosticTests.filter(t => t.patientId === patientId),
 
   getFilteredJobs: () => {
     const { jobs, searchQuery, filterCategory, filterCountry, filterAgeRange, currentUser } = get();
@@ -1145,6 +1455,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   training_agency: 'Training Agency',
   visa_agency: 'Visa Agency',
   ticketing_agency: 'Ticketing Agency',
+  doctor: 'Doctor',
   admin: 'System Admin'
 };
 
