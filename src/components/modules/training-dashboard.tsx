@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useAppStore, STATUS_COLORS, STATUS_LABELS, countryFlagsMap } from '@/lib/store';
 import { TRAINING_CATEGORIES } from '@/lib/types';
-import type { TrainingCourse, TrainingEnrollment, CourseModule, CourseLesson, AssessmentQuestion } from '@/lib/types';
+import type { TrainingCourse, TrainingEnrollment, TrainingAssignment, CourseModule, CourseLesson, AssessmentQuestion } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,17 +17,19 @@ import { GraduationCap, Users, CheckCircle, Clock, Award, BookOpen, Plus, Eye, S
 import { Separator } from '@/components/ui/separator';
 
 export default function TrainingDashboard() {
-  const { currentUser, getCoursesByAgency, getEnrollmentsByAgency, addTrainingCourse, updateTrainingCourse,
-          updateTrainingEnrollment, addNotification, users } = useAppStore();
+  const { currentUser, getCoursesByAgency, getEnrollmentsByAgency, getAssignmentsByAgency, addTrainingCourse, updateTrainingCourse,
+          updateTrainingEnrollment, updateTrainingAssignment, addTrainingEnrollment, addNotification, users } = useAppStore();
   const [showCreateCourse, setShowCreateCourse] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<TrainingCourse | null>(null);
   const [selectedEnrollment, setSelectedEnrollment] = useState<TrainingEnrollment | null>(null);
   const [editingCourse, setEditingCourse] = useState<TrainingCourse | null>(null);
+  const [selectedAssignment, setSelectedAssignment] = useState<TrainingAssignment | null>(null);
 
   if (!currentUser) return null;
 
   const myCourses = getCoursesByAgency(currentUser.id);
   const myEnrollments = getEnrollmentsByAgency(currentUser.id);
+  const myAssignments = getAssignmentsByAgency(currentUser.id);
   const publishedCourses = myCourses.filter(c => c.published).length;
   const totalEnrolled = myEnrollments.length;
   const ongoingEnrollments = myEnrollments.filter(e => ['approved', 'ongoing'].includes(e.status)).length;
@@ -66,13 +68,89 @@ export default function TrainingDashboard() {
         ))}
       </div>
 
-      <Tabs defaultValue="courses" className="space-y-4">
-        <TabsList>
+      <Tabs defaultValue="assigned" className="space-y-4">
+        <TabsList className="flex-wrap">
+          <TabsTrigger value="assigned">Assigned Candidates ({myAssignments.length})</TabsTrigger>
           <TabsTrigger value="courses">Course Management ({myCourses.length})</TabsTrigger>
           <TabsTrigger value="enrollments">Enrollments ({myEnrollments.length})</TabsTrigger>
           <TabsTrigger value="content">Content & Curriculum</TabsTrigger>
           <TabsTrigger value="assessment">Assessment Setup</TabsTrigger>
         </TabsList>
+
+        {/* ===== Assigned Candidates ===== */}
+        <TabsContent value="assigned">
+          {myAssignments.length === 0 ? (
+            <Card className="border-0 shadow-sm">
+              <CardContent className="py-12 text-center">
+                <Users className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                <h3 className="text-lg font-semibold text-gray-600">No assigned candidates</h3>
+                <p className="text-gray-400">Candidates assigned by recruiters will appear here.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {myAssignments.map(assignment => (
+                <Card key={assignment.id} className="border-0 shadow-sm">
+                  <CardContent className="p-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-semibold text-sm shrink-0">
+                          {assignment.candidate?.name?.charAt(0) || '?'}
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-gray-900">{assignment.candidate?.name || 'Unknown'}</h4>
+                          <p className="text-sm text-gray-500">{assignment.candidate?.passportNo && `Passport: ${assignment.candidate.passportNo}`}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge className={
+                          assignment.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                          assignment.status === 'course_assigned' ? 'bg-blue-100 text-blue-800' :
+                          assignment.status === 'in_progress' ? 'bg-purple-100 text-purple-800' :
+                          'bg-emerald-100 text-emerald-800'
+                        }>
+                          {assignment.status === 'course_assigned' ? 'Course Assigned' :
+                           assignment.status === 'in_progress' ? 'In Progress' :
+                           assignment.status.charAt(0).toUpperCase() + assignment.status.slice(1)}
+                        </Badge>
+                        {assignment.status === 'pending' && (
+                          <Button size="sm" className="bg-purple-600 hover:bg-purple-700" onClick={() => setSelectedAssignment(assignment)}>
+                            <BookOpen className="h-3 w-3 mr-1" /> Assign Course
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                      <div>
+                        <span className="text-gray-400 text-xs">Job Category</span>
+                        <p className="font-medium">{assignment.job?.category || assignment.job?.title || '-'}</p>
+                      </div>
+                      <div>
+                        <span className="text-gray-400 text-xs">Applied Position</span>
+                        <p className="font-medium">{assignment.job?.title || '-'}</p>
+                      </div>
+                      <div>
+                        <span className="text-gray-400 text-xs">Recruiter Agency</span>
+                        <p className="font-medium">{assignment.recruiter?.agency || assignment.recruiter?.name || '-'}</p>
+                      </div>
+                      <div>
+                        <span className="text-gray-400 text-xs">Required Skill</span>
+                        <p className="font-medium">{assignment.requiredSkill}</p>
+                      </div>
+                    </div>
+                    {(assignment.deadline || assignment.assignedBatch || assignment.course) && (
+                      <div className="flex gap-4 text-sm text-gray-500 mt-2 pt-2 border-t">
+                        {assignment.deadline && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Deadline: {new Date(assignment.deadline).toLocaleDateString()}</span>}
+                        {assignment.assignedBatch && <span>Batch: {assignment.assignedBatch}</span>}
+                        {assignment.course && <span>Course: {assignment.course.title}</span>}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
 
         {/* ===== Course Management ===== */}
         <TabsContent value="courses">
@@ -281,6 +359,9 @@ export default function TrainingDashboard() {
 
       {/* Create Course Dialog */}
       <CreateCourseDialog open={showCreateCourse} onClose={() => setShowCreateCourse(false)} agencyId={currentUser.id} agencyName={currentUser.agency || currentUser.name} />
+
+      {/* Assign Course Dialog */}
+      {selectedAssignment && <AssignCourseDialog assignment={selectedAssignment} onClose={() => setSelectedAssignment(null)} agencyId={currentUser.id} agencyName={currentUser.agency || currentUser.name} />}
 
       {/* Manage Course Dialog */}
       {selectedCourse && <ManageCourseDialog course={selectedCourse} onClose={() => setSelectedCourse(null)} />}
@@ -492,12 +573,34 @@ function ManageEnrollmentDialog({ enrollment, onClose }: { enrollment: TrainingE
   const completeTraining = () => {
     updateTrainingEnrollment(enrollment.id, { status: 'completed', agencyRemarks: remarks, performanceRating: rating, completedAt: new Date().toISOString(), progress: 100 });
     notify(enrollment.candidateId, 'Training Completed', `Your training for "${enrollment.course?.title}" has been marked as completed.`, 'success');
+    // Notify recruiter about training completion
+    const { applications, users } = useAppStore.getState();
+    const relatedApp = applications.find(a => a.candidateId === enrollment.candidateId && a.trainingAgencyId === enrollment.agencyId);
+    if (relatedApp) {
+      const job = useAppStore.getState().jobs.find(j => j.id === relatedApp.jobId);
+      const recruiter = users.find(u => u.id === job?.postedBy);
+      if (recruiter) {
+        notify(recruiter.id, 'Training Completed', `${enrollment.candidate?.name} has completed training for "${enrollment.course?.title}". You can now proceed with visa processing.`, 'success');
+      }
+      // Update application status to training_completed
+      useAppStore.getState().updateApplication(relatedApp.id, { status: 'training_completed', trainingStatus: 'completed', updatedAt: new Date().toISOString() });
+    }
     onClose();
   };
 
   const certifyCandidate = () => {
     updateTrainingEnrollment(enrollment.id, { status: 'certified', agencyRemarks: remarks, performanceRating: rating, certificateUrl: '#', certificateGeneratedAt: new Date().toISOString() });
     notify(enrollment.candidateId, 'Certification Issued', `Your certification for "${enrollment.course?.title}" has been issued!`, 'success');
+    // Notify recruiter about certification
+    const { applications, users } = useAppStore.getState();
+    const relatedApp = applications.find(a => a.candidateId === enrollment.candidateId && a.trainingAgencyId === enrollment.agencyId);
+    if (relatedApp) {
+      const job = useAppStore.getState().jobs.find(j => j.id === relatedApp.jobId);
+      const recruiter = users.find(u => u.id === job?.postedBy);
+      if (recruiter) {
+        notify(recruiter.id, 'Certificate Issued', `${enrollment.candidate?.name} has been certified for "${enrollment.course?.title}". VISA process can now be activated.`, 'success');
+      }
+    }
     onClose();
   };
 
@@ -790,6 +893,130 @@ function EditCourseDialog({ course, onClose }: { course: TrainingCourse; onClose
         <div className="flex gap-3 mt-4">
           <Button variant="outline" className="flex-1" onClick={onClose}>Cancel</Button>
           <Button className="flex-1 bg-purple-600 hover:bg-purple-700" onClick={handleSave}>Save Changes</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ===== Assign Course Dialog =====
+function AssignCourseDialog({ assignment, onClose, agencyId, agencyName }: { assignment: TrainingAssignment; onClose: () => void; agencyId: string; agencyName: string }) {
+  const { getCoursesByAgency, updateTrainingAssignment, addTrainingEnrollment, addNotification } = useAppStore();
+  const courses = getCoursesByAgency(agencyId);
+  const [selectedCourseId, setSelectedCourseId] = useState('');
+  const [batch, setBatch] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+
+  const notify = (userId: string, title: string, message: string, type: 'info' | 'success' | 'warning' = 'info') => {
+    addNotification({ id: 'n' + Date.now() + Math.random(), userId, title, message, type, read: false, createdAt: new Date().toISOString() });
+  };
+
+  const handleAssign = () => {
+    if (!selectedCourseId || !batch) return;
+    const now = new Date().toISOString();
+    const selectedCourse = courses.find(c => c.id === selectedCourseId);
+
+    // 1. Update the TrainingAssignment
+    updateTrainingAssignment(assignment.id, {
+      status: 'course_assigned',
+      assignedCourseId: selectedCourseId,
+      assignedBatch: batch,
+      startDate: startDate || undefined,
+      endDate: endDate || undefined,
+      updatedAt: now,
+    });
+
+    // 2. Create a TrainingEnrollment
+    addTrainingEnrollment({
+      id: 'te' + Date.now(),
+      courseId: selectedCourseId,
+      candidateId: assignment.candidateId,
+      agencyId,
+      status: 'pending',
+      enrollmentType: 'recruiter_assigned',
+      batch,
+      applicationId: assignment.id,
+      enrolledAt: now,
+      progress: 0,
+      completedLessons: [],
+      completedModules: [],
+    });
+
+    // 3. Notify candidate
+    notify(
+      assignment.candidateId,
+      'Course Assigned',
+      `You have been assigned ${selectedCourse?.title || 'a course'} by ${agencyName}`,
+      'info'
+    );
+
+    // 4. Notify recruiter
+    notify(
+      assignment.recruiterId,
+      'Candidate Assigned Course',
+      `${assignment.candidate?.name || 'Candidate'} has been assigned course ${selectedCourse?.title || ''} at ${agencyName}`,
+      'info'
+    );
+
+    onClose();
+  };
+
+  return (
+    <Dialog open={true} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Assign Training Course</DialogTitle>
+          <DialogDescription>Assign a course to {assignment.candidate?.name || 'this candidate'}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4 mt-2">
+          {/* Candidate Info (read-only) */}
+          <div className="bg-amber-50 rounded-lg p-4">
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <div><span className="text-gray-500">Name:</span> <span className="font-medium">{assignment.candidate?.name}</span></div>
+              <div><span className="text-gray-500">Passport:</span> <span className="font-medium">{assignment.candidate?.passportNo}</span></div>
+              <div><span className="text-gray-500">Required Skill:</span> <span className="font-medium">{assignment.requiredSkill}</span></div>
+              <div><span className="text-gray-500">Recruiter:</span> <span className="font-medium">{assignment.recruiter?.agency || assignment.recruiter?.name}</span></div>
+              {assignment.deadline && <div className="col-span-2"><span className="text-gray-500">Deadline:</span> <span className="font-medium">{new Date(assignment.deadline).toLocaleDateString()}</span></div>}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <Label>Select Training Course *</Label>
+              <Select value={selectedCourseId} onValueChange={setSelectedCourseId}>
+                <SelectTrigger className="mt-1"><SelectValue placeholder="Choose a course..." /></SelectTrigger>
+                <SelectContent>
+                  {courses.map(c => (
+                    <SelectItem key={c.id} value={c.id}>{c.title} ({c.category} • {c.level})</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {courses.length === 0 && <p className="text-xs text-yellow-600 mt-1">No courses available. Create a course first.</p>}
+            </div>
+            <div>
+              <Label>Assign Batch *</Label>
+              <Input value={batch} onChange={e => setBatch(e.target.value)} placeholder="e.g. WEL-2025-B3" className="mt-1" />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Start Date</Label>
+                <Input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="mt-1" />
+              </div>
+              <div>
+                <Label>End Date</Label>
+                <Input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="mt-1" />
+              </div>
+            </div>
+          </div>
+
+          <Button
+            className="w-full bg-purple-600 hover:bg-purple-700"
+            onClick={handleAssign}
+            disabled={!selectedCourseId || !batch}
+          >
+            <BookOpen className="h-4 w-4 mr-2" /> Assign Course
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

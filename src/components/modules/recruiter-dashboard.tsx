@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useAppStore, countryFlagsMap, JOB_CATEGORIES, COUNTRIES, STATUS_COLORS, STATUS_LABELS, ROLE_LABELS } from '@/lib/store';
+import { TRAINING_CATEGORIES } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Briefcase, Users, FileCheck, Plus, Eye, ArrowRight, UserCheck, GraduationCap, Plane, Ticket, BarChart3, TrendingUp } from 'lucide-react';
-import type { Job, Application } from '@/lib/types';
+import type { Job, Application, TrainingAssignment } from '@/lib/types';
 
 export default function RecruiterDashboard() {
   const { currentUser, jobs, getApplicationsByRecruiter, addJob, updateApplication, addNotification, users } = useAppStore();
@@ -245,7 +246,11 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
   app: Application; onClose: () => void;
   trainingAgencies: any[]; visaAgencies: any[]; ticketAgencies: any[];
 }) {
-  const { updateApplication, addNotification } = useAppStore();
+  const { updateApplication, addNotification, addTrainingAssignment, currentUser } = useAppStore();
+  const [trainingAgencyId, setTrainingAgencyId] = useState('');
+  const [trainingRemarks, setTrainingRemarks] = useState('');
+  const [trainingSkill, setTrainingSkill] = useState('');
+  const [trainingDeadline, setTrainingDeadline] = useState('');
 
   const handleStatusUpdate = (newStatus: string, extra?: Partial<Application>) => {
     updateApplication(app.id, { status: newStatus as any, ...extra, updatedAt: new Date().toISOString() });
@@ -261,10 +266,46 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
     onClose();
   };
 
-  const handleAssignTraining = (agencyId: string) => {
-    updateApplication(app.id, { status: 'training_assigned', trainingAgencyId: agencyId, trainingRequired: true, updatedAt: new Date().toISOString() });
-    addNotification({ id: 'n' + Date.now(), userId: agencyId, title: 'New Training Assignment', message: `A candidate has been assigned to your training center.`, type: 'info', read: false, createdAt: new Date().toISOString() });
-    addNotification({ id: 'n' + Date.now() + 'c', userId: app.candidateId, title: 'Training Assigned', message: 'You have been assigned to a training program.', type: 'info', read: false, createdAt: new Date().toISOString() });
+  const handleAssignTraining = () => {
+    if (!trainingAgencyId || !trainingSkill) return;
+    const now = new Date().toISOString();
+    // 1. Create TrainingAssignment record
+    const assignment: TrainingAssignment = {
+      id: 'ta' + Date.now(),
+      candidateId: app.candidateId,
+      jobId: app.jobId,
+      recruiterId: currentUser?.id || '',
+      trainingAgencyId,
+      requiredSkill: trainingSkill,
+      remarks: trainingRemarks || undefined,
+      deadline: trainingDeadline || undefined,
+      status: 'pending',
+      createdAt: now,
+      updatedAt: now,
+    };
+    addTrainingAssignment(assignment);
+    // 2. Send notification to Training Agency
+    addNotification({
+      id: 'n' + Date.now(),
+      userId: trainingAgencyId,
+      title: 'New Training Assignment',
+      message: `A candidate has been assigned to your training center for ${trainingSkill} training.${trainingRemarks ? ' Remarks: ' + trainingRemarks : ''}${trainingDeadline ? ' Deadline: ' + trainingDeadline : ''}`,
+      type: 'info',
+      read: false,
+      createdAt: new Date().toISOString(),
+    });
+    // 3. Send notification to Candidate
+    addNotification({
+      id: 'n' + Date.now() + 'c',
+      userId: app.candidateId,
+      title: 'Training Assigned',
+      message: `You have been assigned to a training program for ${trainingSkill}.${trainingDeadline ? ' Please complete by ' + trainingDeadline + '.' : ''}`,
+      type: 'info',
+      read: false,
+      createdAt: new Date().toISOString(),
+    });
+    // 4. Update application status to training_assigned
+    updateApplication(app.id, { status: 'training_assigned', trainingAgencyId, trainingRequired: true, updatedAt: new Date().toISOString() });
     onClose();
   };
 
@@ -330,13 +371,41 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
             )}
 
             {app.status === 'training_required' && (
-              <div className="space-y-2">
-                <p className="text-sm text-gray-600 font-medium">Assign Training Agency:</p>
-                {trainingAgencies.map(a => (
-                  <Button key={a.id} variant="outline" className="w-full justify-start" onClick={() => handleAssignTraining(a.id)}>
-                    <GraduationCap className="h-4 w-4 mr-2" /> {a.agency || a.name}
-                  </Button>
-                ))}
+              <div className="space-y-3">
+                <p className="text-sm text-gray-600 font-medium">Assign Training:</p>
+                <div>
+                  <Label className="text-sm">Training Agency *</Label>
+                  <Select value={trainingAgencyId} onValueChange={setTrainingAgencyId}>
+                    <SelectTrigger className="mt-1"><SelectValue placeholder="Select training agency" /></SelectTrigger>
+                    <SelectContent>
+                      {trainingAgencies.map(a => (
+                        <SelectItem key={a.id} value={a.id}>{a.agency || a.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-sm">Required Skill Category *</Label>
+                  <Select value={trainingSkill} onValueChange={setTrainingSkill}>
+                    <SelectTrigger className="mt-1"><SelectValue placeholder="Select skill category" /></SelectTrigger>
+                    <SelectContent>
+                      {TRAINING_CATEGORIES.map(cat => (
+                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-sm">Remarks</Label>
+                  <Textarea value={trainingRemarks} onChange={e => setTrainingRemarks(e.target.value)} placeholder="Add any remarks or special instructions..." className="mt-1" rows={3} />
+                </div>
+                <div>
+                  <Label className="text-sm">Training Deadline</Label>
+                  <Input type="date" value={trainingDeadline} onChange={e => setTrainingDeadline(e.target.value)} className="mt-1" />
+                </div>
+                <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={handleAssignTraining} disabled={!trainingAgencyId || !trainingSkill}>
+                  <GraduationCap className="h-4 w-4 mr-2" /> Assign Training
+                </Button>
               </div>
             )}
 

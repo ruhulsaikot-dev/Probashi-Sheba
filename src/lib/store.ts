@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole, ReturneeApprovalStatus } from './types';
+import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole, ReturneeApprovalStatus, TrainingAssignment } from './types';
 
 // ============ MOCK DATA ============
 
@@ -676,6 +676,28 @@ const mockNotifications: Notification[] = [
   { id: 'n12', userId: 'u3', title: 'Training Certification', message: 'Congratulations! You have been certified for Nursing Assistant Certification.', type: 'success', read: false, createdAt: '2025-04-01T10:00:00Z' },
 ];
 
+// ===== Mock Training Assignments =====
+const mockTrainingAssignments: TrainingAssignment[] = [
+  {
+    id: 'ta1', candidateId: 'u1', jobId: 'j1', recruiterId: 'u6', trainingAgencyId: 'u8',
+    requiredSkill: 'Welding', remarks: 'Candidate needs advanced welding certification for oil & gas project', deadline: '2025-05-30',
+    status: 'course_assigned', assignedCourseId: 'tc1', assignedBatch: 'WEL-2025-B3', startDate: '2025-04-01', endDate: '2025-04-30',
+    createdAt: '2025-03-05T10:00:00Z', updatedAt: '2025-03-10T10:00:00Z'
+  },
+  {
+    id: 'ta2', candidateId: 'u2', jobId: 'j2', recruiterId: 'u6', trainingAgencyId: 'u8',
+    requiredSkill: 'Hospitality', remarks: 'Need HACCP certification for hotel chef position', deadline: '2025-06-15',
+    status: 'pending',
+    createdAt: '2025-03-06T10:00:00Z', updatedAt: '2025-03-06T10:00:00Z'
+  },
+  {
+    id: 'ta3', candidateId: 'u1', jobId: 'j7', recruiterId: 'u6', trainingAgencyId: 'u8',
+    requiredSkill: 'Scaffolding', remarks: 'Safety certification required before deployment', deadline: '2025-06-01',
+    status: 'pending',
+    createdAt: '2025-03-16T10:00:00Z', updatedAt: '2025-03-16T10:00:00Z'
+  },
+];
+
 // ============ ZUSTAND STORE ============
 
 interface AppState {
@@ -690,6 +712,7 @@ interface AppState {
   trainingProviders: TrainingProvider[];
   trainingCourses: TrainingCourse[];
   trainingEnrollments: TrainingEnrollment[];
+  trainingAssignments: TrainingAssignment[];
   returnees: ReturneeMigrant[];
   notifications: Notification[];
 
@@ -730,12 +753,20 @@ interface AppState {
   addReturnee: (r: ReturneeMigrant) => void;
   updateReturnee: (id: string, updates: Partial<ReturneeMigrant>) => void;
   addUser: (u: User) => void;
+  updateUser: (id: string, updates: Partial<User>) => void;
 
   // Training actions
   addTrainingCourse: (course: TrainingCourse) => void;
   updateTrainingCourse: (id: string, updates: Partial<TrainingCourse>) => void;
   addTrainingEnrollment: (enrollment: TrainingEnrollment) => void;
   updateTrainingEnrollment: (id: string, updates: Partial<TrainingEnrollment>) => void;
+
+  // Training Assignment actions
+  addTrainingAssignment: (assignment: TrainingAssignment) => void;
+  updateTrainingAssignment: (id: string, updates: Partial<TrainingAssignment>) => void;
+  getAssignmentsByAgency: (agencyId: string) => TrainingAssignment[];
+  getAssignmentsByRecruiter: (recruiterId: string) => TrainingAssignment[];
+  getAssignmentsByCandidate: (candidateId: string) => TrainingAssignment[];
 
   // Derived
   getFilteredJobs: () => Job[];
@@ -770,6 +801,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   trainingProviders: mockTrainingProviders,
   trainingCourses: mockTrainingCourses,
   trainingEnrollments: mockTrainingEnrollments,
+  trainingAssignments: mockTrainingAssignments,
   returnees: mockReturnees,
   notifications: mockNotifications,
 
@@ -818,6 +850,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     returnees: s.returnees.map((r) => r.id === id ? { ...r, ...updates } : r)
   })),
   addUser: (u) => set((s) => ({ users: [...s.users, u] })),
+  updateUser: (id, updates) => set((s) => ({
+    users: s.users.map((u) => u.id === id ? { ...u, ...updates } : u),
+    currentUser: s.currentUser?.id === id ? { ...s.currentUser, ...updates } : s.currentUser,
+  })),
 
   // Training actions
   addTrainingCourse: (course) => set((s) => ({ trainingCourses: [...s.trainingCourses, course] })),
@@ -827,6 +863,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   addTrainingEnrollment: (enrollment) => set((s) => ({ trainingEnrollments: [...s.trainingEnrollments, enrollment] })),
   updateTrainingEnrollment: (id, updates) => set((s) => ({
     trainingEnrollments: s.trainingEnrollments.map((e) => e.id === id ? { ...e, ...updates } : e)
+  })),
+
+  addTrainingAssignment: (assignment) => set((s) => ({ trainingAssignments: [...s.trainingAssignments, assignment] })),
+  updateTrainingAssignment: (id, updates) => set((s) => ({
+    trainingAssignments: s.trainingAssignments.map((a) => a.id === id ? { ...a, ...updates } : a)
   })),
 
   getFilteredJobs: () => {
@@ -983,6 +1024,48 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   getCoursesByAgency: (agencyId) => {
     return get().trainingCourses.filter((c) => c.agencyId === agencyId);
+  },
+
+  getAssignmentsByAgency: (agencyId) => {
+    const { trainingAssignments, users, jobs, trainingCourses } = get();
+    return trainingAssignments
+      .filter((a) => a.trainingAgencyId === agencyId)
+      .map((a) => ({
+        ...a,
+        candidate: users.find((u) => u.id === a.candidateId),
+        job: jobs.find((j) => j.id === a.jobId),
+        recruiter: users.find((u) => u.id === a.recruiterId),
+        trainingAgency: users.find((u) => u.id === a.trainingAgencyId),
+        course: trainingCourses.find((c) => c.id === a.assignedCourseId),
+      }));
+  },
+
+  getAssignmentsByRecruiter: (recruiterId) => {
+    const { trainingAssignments, users, jobs, trainingCourses } = get();
+    return trainingAssignments
+      .filter((a) => a.recruiterId === recruiterId)
+      .map((a) => ({
+        ...a,
+        candidate: users.find((u) => u.id === a.candidateId),
+        job: jobs.find((j) => j.id === a.jobId),
+        recruiter: users.find((u) => u.id === a.recruiterId),
+        trainingAgency: users.find((u) => u.id === a.trainingAgencyId),
+        course: trainingCourses.find((c) => c.id === a.assignedCourseId),
+      }));
+  },
+
+  getAssignmentsByCandidate: (candidateId) => {
+    const { trainingAssignments, users, jobs, trainingCourses } = get();
+    return trainingAssignments
+      .filter((a) => a.candidateId === candidateId)
+      .map((a) => ({
+        ...a,
+        candidate: users.find((u) => u.id === a.candidateId),
+        job: jobs.find((j) => j.id === a.jobId),
+        recruiter: users.find((u) => u.id === a.recruiterId),
+        trainingAgency: users.find((u) => u.id === a.trainingAgencyId),
+        course: trainingCourses.find((c) => c.id === a.assignedCourseId),
+      }));
   },
 }));
 

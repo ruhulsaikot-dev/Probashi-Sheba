@@ -19,6 +19,7 @@ import JobDetail from '@/components/modules/job-detail';
 import ReturneeRegistry from '@/components/modules/returnee-registry';
 import TrainingListing from '@/components/modules/training-listing';
 import TrainingDetail from '@/components/modules/training-detail';
+import CandidateProfile from '@/components/modules/candidate-profile';
 import {
   Menu, LogOut, Home as HomeIcon, Briefcase, User, Globe,
   GraduationCap, Shield, Plane, Ticket, LayoutDashboard, Users
@@ -50,6 +51,7 @@ export default function HomePage() {
         { view: 'landing', label: 'Browse Jobs', icon: Briefcase },
         { view: 'training-listing', label: 'Training', icon: GraduationCap },
         { view: 'returnee-registry', label: 'Returnee Registry', icon: Globe },
+        { view: 'profile', label: 'Profile', icon: User },
       );
     }
     if (currentUser.role === 'recruiter') {
@@ -75,6 +77,7 @@ export default function HomePage() {
       case 'returnee-registry': return <ReturneeRegistry />;
       case 'training-listing': return <TrainingListing />;
       case 'training-detail': return <TrainingDetail />;
+      case 'profile': return <CandidateProfile />;
       default: return <LandingPage />;
     }
   };
@@ -158,7 +161,7 @@ export default function HomePage() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56">
-                      <DropdownMenuItem className="gap-2">
+                      <DropdownMenuItem className="gap-2" onClick={() => setCurrentView('profile')}>
                         <User className="h-4 w-4" /> Profile
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />

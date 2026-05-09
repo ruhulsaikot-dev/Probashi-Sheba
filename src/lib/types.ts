@@ -28,6 +28,8 @@ export interface User {
   name: string;
   role: UserRole;
   passportNo?: string;
+  passportExpiry?: string;
+  nationality?: string;
   phone?: string;
   dateOfBirth?: string;
   skills?: string[];
@@ -35,7 +37,17 @@ export interface User {
   preferredCategory?: string;
   avatar?: string;
   agency?: string;
+  address?: string;
+  documents?: UserDocument[];
   createdAt: string;
+}
+
+export interface UserDocument {
+  id: string;
+  name: string;
+  type: 'cv' | 'passport' | 'certificate' | 'visa' | 'other';
+  fileName: string;
+  uploadedAt: string;
 }
 
 export interface Job {
@@ -222,6 +234,31 @@ export interface Notification {
   read: boolean;
   link?: string;
   createdAt: string;
+}
+
+// ===== Training Assignment (Recruiter → Training Agency) =====
+export interface TrainingAssignment {
+  id: string;
+  candidateId: string;
+  jobId: string;
+  recruiterId: string;
+  trainingAgencyId: string;
+  requiredSkill: string;
+  remarks?: string;
+  deadline?: string;
+  status: 'pending' | 'course_assigned' | 'in_progress' | 'completed';
+  assignedCourseId?: string;
+  assignedBatch?: string;
+  startDate?: string;
+  endDate?: string;
+  createdAt: string;
+  updatedAt: string;
+  // Joined data
+  candidate?: User;
+  job?: Job;
+  recruiter?: User;
+  trainingAgency?: User;
+  course?: TrainingCourse;
 }
 
 export type ViewType =
