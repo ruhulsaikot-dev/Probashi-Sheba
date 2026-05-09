@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star, Calendar, X } from 'lucide-react';
+import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star, Calendar, X, IdCard } from 'lucide-react';
 import type { Job } from '@/lib/types';
 
 export default function LandingPage() {
@@ -242,6 +242,83 @@ export default function LandingPage() {
               <p className="text-gray-400">Try adjusting your search or filters</p>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* BMET Registration Section */}
+      <section className="py-12 md:py-16 bg-gradient-to-b from-emerald-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <div>
+              <Badge className="mb-3 bg-emerald-100 text-emerald-700">Official Government Registration</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">BMET Registration & Smart Card</h2>
+              <p className="text-gray-600 text-lg mb-6">Apply for your official BMET (Bureau of Manpower, Employment & Training) registration. Get a digital Smart Card with QR code verification — mandatory for overseas employment from Bangladesh.</p>
+              <div className="space-y-3 mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center"><IdCard className="h-4 w-4 text-emerald-600" /></div>
+                  <span className="text-gray-700">Digital BMET Smart Card with QR Code</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center"><Shield className="h-4 w-4 text-emerald-600" /></div>
+                  <span className="text-gray-700">Admin Verified & Approved Registration</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center"><Zap className="h-4 w-4 text-emerald-600" /></div>
+                  <span className="text-gray-700">Online Payment via bKash, Nagad, Rocket, Bank</span>
+                </div>
+              </div>
+              <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 font-semibold px-8 h-12" onClick={() => setCurrentView('bmet-registration')}>
+                <IdCard className="h-5 w-5 mr-2" /> Apply for BMET Registration
+              </Button>
+            </div>
+            <div className="flex justify-center">
+              <div className="w-full max-w-sm">
+                <div className="bg-gradient-to-br from-emerald-700 to-teal-800 rounded-2xl p-5 text-white shadow-xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <Shield className="h-6 w-6" />
+                      <div>
+                        <p className="font-bold text-sm">BMET</p>
+                        <p className="text-[10px] text-emerald-200">Smart Card Preview</p>
+                      </div>
+                    </div>
+                    <span className="text-[10px] bg-white/20 px-2 py-1 rounded">SMART CARD</span>
+                  </div>
+                  <div className="bg-white/10 rounded-xl p-4 mb-3">
+                    <div className="flex gap-3">
+                      <div className="w-14 h-16 bg-white/20 rounded-lg flex items-center justify-center">
+                        <Users className="h-6 w-6 text-white/60" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-emerald-200">Full Name</p>
+                        <p className="font-bold">Rahim Uddin</p>
+                        <p className="text-xs text-emerald-200 mt-1">Registration ID</p>
+                        <p className="text-sm font-semibold text-yellow-300">BMET-2025-001234</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-end">
+                    <div>
+                      <p className="text-[10px] text-emerald-200">Passport</p>
+                      <p className="text-xs font-mono">AB1234567</p>
+                      <p className="text-[10px] text-emerald-200 mt-1">Occupation</p>
+                      <p className="text-xs">Welding</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center">
+                        <div className="grid grid-cols-5 gap-px p-1">
+                          {Array.from({length: 25}).map((_, i) => (
+                            <div key={i} className={`w-1.5 h-1.5 rounded-sm ${Math.random() > 0.4 ? 'bg-gray-800' : 'bg-white'}`} />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-[8px] text-emerald-200 mt-1">Scan to Verify</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

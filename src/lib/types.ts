@@ -22,6 +22,66 @@ export type NotificationType = 'info' | 'success' | 'warning' | 'error';
 
 export type ReturneeApprovalStatus = 'pending' | 'approved' | 'rejected';
 
+// ===== BMET Registration Types =====
+export type BMETRegistrationStatus = 'draft' | 'submitted' | 'payment_pending' | 'payment_completed' | 'under_review' | 'approved' | 'rejected';
+export type BMETPaymentMethod = 'bkash' | 'nagad' | 'rocket' | 'bank' | 'card';
+export type BMETPaymentStatus = 'pending' | 'completed' | 'failed';
+
+export interface BMETRegistration {
+  id: string;
+  userId: string;
+  // Personal Information
+  fullNameEnglish: string;
+  fatherName: string;
+  motherName: string;
+  gender: string;
+  dateOfBirth: string;
+  maritalStatus: string;
+  nationality: string;
+  religion: string;
+  nidNumber: string;
+  birthRegNumber: string;
+  // Passport Information
+  passportNumber: string;
+  passportType: string;
+  passportIssueDate: string;
+  passportExpiryDate: string;
+  // Skill Information
+  occupationCategory: string;
+  skillType: string;
+  yearsOfExperience: number;
+  previousOverseasExperience: boolean;
+  preferredCountry: string;
+  // Document Uploads
+  passportCopy?: string;
+  nidCopy?: string;
+  passportPhoto?: string;
+  trainingCertificate?: string;
+  experienceCertificate?: string;
+  // Payment
+  paymentMethod?: BMETPaymentMethod;
+  paymentStatus: BMETPaymentStatus;
+  paymentAmount: number;
+  paymentTransactionId?: string;
+  paymentDate?: string;
+  // Status & Approval
+  status: BMETRegistrationStatus;
+  registrationId?: string; // Generated unique BMET Registration ID
+  submittedAt?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  rejectionReason?: string;
+  // Smart Card
+  smartCardGenerated?: boolean;
+  smartCardGeneratedAt?: string;
+  qrCodeData?: string;
+  registrationValidity?: string;
+  createdAt: string;
+  updatedAt: string;
+  // Joined
+  user?: User;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -276,6 +336,8 @@ export type ViewType =
   | 'training-listing'
   | 'training-detail'
   | 'returnee-register'
+  | 'bmet-registration'
+  | 'bmet-smart-card'
   | 'profile';
 
 export const TRAINING_CATEGORIES = [

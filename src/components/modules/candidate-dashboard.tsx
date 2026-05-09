@@ -6,16 +6,17 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle, Globe, UserCheck, XCircle } from 'lucide-react';
+import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle, Globe, UserCheck, XCircle, IdCard } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { BMETRegistrationStatus } from '@/components/modules/bmet-smart-card';
 
 export default function CandidateDashboard() {
   const { currentUser, getApplicationsByCandidate, setCurrentView, setSelectedJobId, getJobById,
           getEnrollmentsByCandidate, setSelectedTrainingId, updateTrainingEnrollment, addNotification,
-          returnees } = useAppStore();
+          returnees, bmetRegistrations, getBMETRegistrationsByUser } = useAppStore();
   const [showFeedback, setShowFeedback] = useState<string | null>(null);
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackRating, setFeedbackRating] = useState(0);
@@ -26,6 +27,7 @@ export default function CandidateDashboard() {
   const applications = getApplicationsByCandidate(currentUser.id);
   const trainingEnrollments = getEnrollmentsByCandidate(currentUser.id);
   const myReturneeProfile = returnees.find(r => r.userId === currentUser.id);
+  const myBMETRegistrations = getBMETRegistrationsByUser(currentUser.id);
 
   const stats = [
     { label: 'Total Applications', value: applications.length, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50' },
@@ -71,6 +73,7 @@ export default function CandidateDashboard() {
         <TabsList>
           <TabsTrigger value="applications">My Applications ({applications.length})</TabsTrigger>
           <TabsTrigger value="training">My Training ({trainingEnrollments.length})</TabsTrigger>
+          <TabsTrigger value="bmet">BMET Registration {myBMETRegistrations.length > 0 ? (myBMETRegistrations.some(r => r.status === 'approved') ? '✅' : myBMETRegistrations.some(r => r.status === 'under_review') ? '⏳' : '') : ''}</TabsTrigger>
           <TabsTrigger value="returnee">Returnee Profile {myReturneeProfile ? (myReturneeProfile.approvalStatus === 'pending' ? '⏳' : myReturneeProfile.approvalStatus === 'approved' ? '✅' : '❌') : ''}</TabsTrigger>
         </TabsList>
 
@@ -295,6 +298,64 @@ export default function CandidateDashboard() {
                     </Card>
                   );
                 })}
+              </div>
+            )}
+          </div>
+        </TabsContent>
+
+        {/* ===== BMET Registration Tab ===== */}
+        <TabsContent value="bmet">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold">My BMET Registration</h3>
+              {myBMETRegistrations.length === 0 && (
+                <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('bmet-registration')}>
+                  <IdCard className="h-4 w-4 mr-2" /> Apply for BMET Registration
+                </Button>
+              )}
+            </div>
+
+            {myBMETRegistrations.length === 0 ? (
+              <Card className="border-0 shadow-sm">
+                <CardContent className="py-12 text-center">
+                  <IdCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                  <h3 className="text-lg font-semibold text-gray-600">No BMET Registration</h3>
+                  <p className="text-gray-400 mb-4 max-w-md mx-auto">Apply for BMET registration to get your official digital Smart Card with QR code verification. This is required for overseas employment from Bangladesh.</p>
+                  <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('bmet-registration')}>
+                    <IdCard className="h-4 w-4 mr-2" /> Apply for BMET Registration
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {/* Status summary */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {[
+                    { label: 'Total', count: myBMETRegistrations.length, color: 'bg-gray-100 text-gray-700' },
+                    { label: 'Under Review', count: myBMETRegistrations.filter(r => r.status === 'under_review' || r.status === 'payment_completed').length, color: 'bg-purple-100 text-purple-700' },
+                    { label: 'Approved', count: myBMETRegistrations.filter(r => r.status === 'approved').length, color: 'bg-emerald-100 text-emerald-700' },
+                    { label: 'Rejected', count: myBMETRegistrations.filter(r => r.status === 'rejected').length, color: 'bg-red-100 text-red-700' },
+                  ].map(s => (
+                    <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
+                      <div className="text-2xl font-bold">{s.count}</div>
+                      <div className="text-xs font-medium">{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Registration Cards */}
+                {myBMETRegistrations.map(reg => (
+                  <BMETRegistrationStatus key={reg.id} registration={reg} />
+                ))}
+
+                {/* Apply for new registration */}
+                {!myBMETRegistrations.some(r => ['under_review', 'payment_completed', 'submitted', 'draft'].includes(r.status)) && (
+                  <div className="text-center pt-2">
+                    <Button variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50" onClick={() => setCurrentView('bmet-registration')}>
+                      <IdCard className="h-4 w-4 mr-2" /> Apply for New Registration
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </div>

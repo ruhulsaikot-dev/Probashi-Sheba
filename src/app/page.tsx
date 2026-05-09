@@ -20,9 +20,11 @@ import ReturneeRegistry from '@/components/modules/returnee-registry';
 import TrainingListing from '@/components/modules/training-listing';
 import TrainingDetail from '@/components/modules/training-detail';
 import CandidateProfile from '@/components/modules/candidate-profile';
+import BMETRegistration from '@/components/modules/bmet-registration';
+import BMETSmartCard from '@/components/modules/bmet-smart-card';
 import {
   Menu, LogOut, Home as HomeIcon, Briefcase, User, Globe,
-  GraduationCap, Shield, Plane, Ticket, LayoutDashboard, Users
+  GraduationCap, Shield, Plane, Ticket, LayoutDashboard, Users, IdCard
 } from 'lucide-react';
 import type { ViewType, UserRole } from '@/lib/types';
 
@@ -40,6 +42,7 @@ export default function HomePage() {
         { view: 'landing', label: 'Home', icon: HomeIcon },
         { view: 'training-listing', label: 'Training', icon: GraduationCap },
         { view: 'returnee-registry', label: 'Returnee Registry', icon: Globe },
+        { view: 'bmet-registration', label: 'BMET Registration', icon: IdCard },
       ];
     }
     const base = [
@@ -51,6 +54,7 @@ export default function HomePage() {
         { view: 'landing', label: 'Browse Jobs', icon: Briefcase },
         { view: 'training-listing', label: 'Training', icon: GraduationCap },
         { view: 'returnee-registry', label: 'Returnee Registry', icon: Globe },
+        { view: 'bmet-registration', label: 'BMET Registration', icon: IdCard },
         { view: 'profile', label: 'Profile', icon: User },
       );
     }
@@ -77,6 +81,8 @@ export default function HomePage() {
       case 'returnee-registry': return <ReturneeRegistry />;
       case 'training-listing': return <TrainingListing />;
       case 'training-detail': return <TrainingDetail />;
+      case 'bmet-registration': return <BMETRegistration />;
+      case 'bmet-smart-card': return <BMETSmartCard />;
       case 'profile': return <CandidateProfile />;
       default: return <LandingPage />;
     }

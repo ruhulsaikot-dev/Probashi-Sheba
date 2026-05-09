@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole, ReturneeApprovalStatus, TrainingAssignment } from './types';
+import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole, ReturneeApprovalStatus, TrainingAssignment, BMETRegistration, BMETRegistrationStatus } from './types';
 
 // ============ MOCK DATA ============
 
@@ -698,6 +698,52 @@ const mockTrainingAssignments: TrainingAssignment[] = [
   },
 ];
 
+// ===== Mock BMET Registrations =====
+const mockBMETRegistrations: BMETRegistration[] = [
+  {
+    id: 'bmet1', userId: 'u1',
+    fullNameEnglish: 'Rahim Uddin', fatherName: 'Abdul Karim', motherName: 'Ayesha Begum',
+    gender: 'Male', dateOfBirth: '1992-05-15', maritalStatus: 'Married', nationality: 'Bangladeshi',
+    religion: 'Islam', nidNumber: '1992151234', birthRegNumber: 'BR-1992-DHK-12345',
+    passportNumber: 'AB1234567', passportType: 'Ordinary', passportIssueDate: '2023-01-10', passportExpiryDate: '2033-01-09',
+    occupationCategory: 'Welding', skillType: 'Skilled', yearsOfExperience: 5, previousOverseasExperience: true, preferredCountry: 'Saudi Arabia',
+    passportCopy: 'passport_AB1234567.pdf', nidCopy: 'nid_1992151234.pdf', passportPhoto: 'photo_rahim.jpg',
+    paymentMethod: 'bkash', paymentStatus: 'completed', paymentAmount: 500, paymentTransactionId: 'TXN8K5M3N2', paymentDate: '2025-03-05T10:00:00Z',
+    status: 'approved', registrationId: 'BMET-2025-001234', submittedAt: '2025-03-05T09:30:00Z',
+    reviewedBy: 'u14', reviewedAt: '2025-03-07T14:00:00Z',
+    smartCardGenerated: true, smartCardGeneratedAt: '2025-03-07T14:30:00Z',
+    qrCodeData: 'BMET-2025-001234|RAHIM UDDIN|AB1234567|https://verify.bmet.gov.bd/BMET-2025-001234',
+    registrationValidity: '2028-03-07',
+    createdAt: '2025-03-04T10:00:00Z', updatedAt: '2025-03-07T14:30:00Z'
+  },
+  {
+    id: 'bmet2', userId: 'u3',
+    fullNameEnglish: 'Fatima Begum', fatherName: 'Mohammad Ali', motherName: 'Rahima Begum',
+    gender: 'Female', dateOfBirth: '1995-03-08', maritalStatus: 'Single', nationality: 'Bangladeshi',
+    religion: 'Islam', nidNumber: '1995081234', birthRegNumber: 'BR-1995-DHK-67890',
+    passportNumber: 'EF5551234', passportType: 'Ordinary', passportIssueDate: '2022-06-15', passportExpiryDate: '2032-06-14',
+    occupationCategory: 'Nursing', skillType: 'Skilled', yearsOfExperience: 4, previousOverseasExperience: false, preferredCountry: 'Malaysia',
+    passportCopy: 'passport_EF5551234.pdf', nidCopy: 'nid_1995081234.pdf', passportPhoto: 'photo_fatima.jpg',
+    trainingCertificate: 'nursing_cert_fatima.pdf',
+    paymentMethod: 'nagad', paymentStatus: 'completed', paymentAmount: 500, paymentTransactionId: 'TXN2P7Q4R1', paymentDate: '2025-03-10T11:00:00Z',
+    status: 'under_review', registrationId: 'BMET-2025-001235', submittedAt: '2025-03-10T10:30:00Z',
+    createdAt: '2025-03-09T10:00:00Z', updatedAt: '2025-03-10T11:00:00Z'
+  },
+  {
+    id: 'bmet3', userId: 'u4',
+    fullNameEnglish: 'Alam Mia', fatherName: 'Shahid Mia', motherName: 'Kohinoor Begum',
+    gender: 'Male', dateOfBirth: '1990-07-22', maritalStatus: 'Married', nationality: 'Bangladeshi',
+    religion: 'Islam', nidNumber: '1990221234', birthRegNumber: 'BR-1990-CTG-11223',
+    passportNumber: 'GH7778899', passportType: 'Ordinary', passportIssueDate: '2023-09-01', passportExpiryDate: '2033-08-31',
+    occupationCategory: 'Driving', skillType: 'Skilled', yearsOfExperience: 7, previousOverseasExperience: true, preferredCountry: 'Saudi Arabia',
+    passportCopy: 'passport_GH7778899.pdf', nidCopy: 'nid_1990221234.pdf', passportPhoto: 'photo_alam.jpg',
+    experienceCertificate: 'driving_exp_alam.pdf',
+    paymentMethod: 'rocket', paymentStatus: 'completed', paymentAmount: 500, paymentTransactionId: 'TXN9L3M6K2', paymentDate: '2025-03-15T14:00:00Z',
+    status: 'payment_completed', registrationId: 'BMET-2025-001236', submittedAt: '2025-03-15T13:30:00Z',
+    createdAt: '2025-03-14T10:00:00Z', updatedAt: '2025-03-15T14:00:00Z'
+  },
+];
+
 // ============ ZUSTAND STORE ============
 
 interface AppState {
@@ -714,6 +760,7 @@ interface AppState {
   trainingEnrollments: TrainingEnrollment[];
   trainingAssignments: TrainingAssignment[];
   returnees: ReturneeMigrant[];
+  bmetRegistrations: BMETRegistration[];
   notifications: Notification[];
 
   searchQuery: string;
@@ -752,6 +799,10 @@ interface AppState {
   markNotificationRead: (id: string) => void;
   addReturnee: (r: ReturneeMigrant) => void;
   updateReturnee: (id: string, updates: Partial<ReturneeMigrant>) => void;
+  addBMETRegistration: (r: BMETRegistration) => void;
+  updateBMETRegistration: (id: string, updates: Partial<BMETRegistration>) => void;
+  getBMETRegistrationsByUser: (userId: string) => BMETRegistration[];
+  getBMETRegistrationsByStatus: (status: BMETRegistrationStatus) => BMETRegistration[];
   addUser: (u: User) => void;
   updateUser: (id: string, updates: Partial<User>) => void;
 
@@ -803,6 +854,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   trainingEnrollments: mockTrainingEnrollments,
   trainingAssignments: mockTrainingAssignments,
   returnees: mockReturnees,
+  bmetRegistrations: mockBMETRegistrations,
   notifications: mockNotifications,
 
   searchQuery: '',
@@ -849,6 +901,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   updateReturnee: (id, updates) => set((s) => ({
     returnees: s.returnees.map((r) => r.id === id ? { ...r, ...updates } : r)
   })),
+  addBMETRegistration: (r) => set((s) => ({ bmetRegistrations: [...s.bmetRegistrations, r] })),
+  updateBMETRegistration: (id, updates) => set((s) => ({
+    bmetRegistrations: s.bmetRegistrations.map((r) => r.id === id ? { ...r, ...updates } : r)
+  })),
+  getBMETRegistrationsByUser: (userId) => get().bmetRegistrations.filter(r => r.userId === userId),
+  getBMETRegistrationsByStatus: (status) => get().bmetRegistrations.filter(r => r.status === status),
   addUser: (u) => set((s) => ({ users: [...s.users, u] })),
   updateUser: (id, updates) => set((s) => ({
     users: s.users.map((u) => u.id === id ? { ...u, ...updates } : u),

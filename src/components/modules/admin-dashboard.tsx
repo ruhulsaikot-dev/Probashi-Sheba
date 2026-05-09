@@ -10,11 +10,15 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Users, Briefcase, FileCheck, BarChart3, Shield, Globe, TrendingUp, Activity, CheckCircle2, XCircle, Clock, MessageSquare } from 'lucide-react';
+import { Users, Briefcase, FileCheck, BarChart3, Shield, Globe, TrendingUp, Activity, CheckCircle2, XCircle, Clock, MessageSquare, IdCard, CreditCard, QrCode } from 'lucide-react';
+import type { BMETRegistration } from '@/lib/types';
 
 export default function AdminDashboard() {
-  const { users, jobs, applications, returnees, notifications, updateReturnee, addNotification, currentUser } = useAppStore();
+  const { users, jobs, applications, returnees, notifications, updateReturnee, addNotification, currentUser,
+          bmetRegistrations, updateBMETRegistration } = useAppStore();
   const [selectedReturnee, setSelectedReturnee] = useState<string | null>(null);
+  const [selectedBMET, setSelectedBMET] = useState<string | null>(null);
+  const [bmetRejectRemarks, setBmetRejectRemarks] = useState('');
   const [rejectRemarks, setRejectRemarks] = useState('');
 
   const totalCandidates = users.filter(u => u.role === 'candidate').length;
@@ -26,6 +30,60 @@ export default function AdminDashboard() {
   const pendingReturnees = returnees.filter(r => r.approvalStatus === 'pending');
   const approvedReturnees = returnees.filter(r => r.approvalStatus === 'approved');
   const rejectedReturnees = returnees.filter(r => r.approvalStatus === 'rejected');
+
+  // BMET Registration stats
+  const totalBMETRegistrations = bmetRegistrations.length;
+  const pendingBMETRegistrations = bmetRegistrations.filter(r => r.status === 'under_review' || r.status === 'payment_completed');
+  const approvedBMETRegistrations = bmetRegistrations.filter(r => r.status === 'approved');
+  const rejectedBMETRegistrations = bmetRegistrations.filter(r => r.status === 'rejected');
+
+  const handleBMETApprove = (regId: string) => {
+    const reg = bmetRegistrations.find(r => r.id === regId);
+    if (!reg) return;
+    const regIdStr = reg.registrationId || `BMET-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 999999)).padStart(6, '0')}`;
+    updateBMETRegistration(regId, {
+      status: 'approved',
+      reviewedBy: currentUser?.id,
+      reviewedAt: new Date().toISOString(),
+      registrationId: regIdStr,
+      smartCardGenerated: true,
+      smartCardGeneratedAt: new Date().toISOString(),
+      qrCodeData: `${regIdStr}|${reg.fullNameEnglish.toUpperCase()}|${reg.passportNumber}|https://verify.bmet.gov.bd/${regIdStr}`,
+      registrationValidity: new Date(new Date().setFullYear(new Date().getFullYear() + 3)).toISOString().split('T')[0],
+    });
+    addNotification({
+      id: 'n' + Date.now(),
+      userId: reg.userId,
+      title: 'BMET Registration Approved',
+      message: `Your BMET registration (${regIdStr}) has been approved. Your Smart Card is now ready for download.`,
+      type: 'success',
+      read: false,
+      createdAt: new Date().toISOString(),
+    });
+    setSelectedBMET(null);
+  };
+
+  const handleBMETReject = (regId: string) => {
+    const reg = bmetRegistrations.find(r => r.id === regId);
+    if (!reg) return;
+    updateBMETRegistration(regId, {
+      status: 'rejected',
+      reviewedBy: currentUser?.id,
+      reviewedAt: new Date().toISOString(),
+      rejectionReason: bmetRejectRemarks || 'Rejected by admin',
+    });
+    addNotification({
+      id: 'n' + Date.now(),
+      userId: reg.userId,
+      title: 'BMET Registration Rejected',
+      message: `Your BMET registration has been rejected. Reason: ${bmetRejectRemarks || 'Did not meet requirements'}`,
+      type: 'warning',
+      read: false,
+      createdAt: new Date().toISOString(),
+    });
+    setSelectedBMET(null);
+    setBmetRejectRemarks('');
+  };
 
   const handleApprove = (returneeId: string) => {
     const returnee = returnees.find(r => r.id === returneeId);
@@ -126,6 +184,7 @@ export default function AdminDashboard() {
           <TabsTrigger value="jobs">Jobs</TabsTrigger>
           <TabsTrigger value="returnees">Returnees</TabsTrigger>
           <TabsTrigger value="approvals">Approvals {pendingReturnees.length > 0 && <Badge className="ml-1 bg-yellow-100 text-yellow-700 text-xs">{pendingReturnees.length}</Badge>}</TabsTrigger>
+          <TabsTrigger value="bmet">BMET {pendingBMETRegistrations.length > 0 && <Badge className="ml-1 bg-yellow-100 text-yellow-700 text-xs">{pendingBMETRegistrations.length}</Badge>}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="pipeline">
@@ -371,6 +430,226 @@ export default function AdminDashboard() {
             )}
           </div>
         </TabsContent>
+
+        {/* ===== BMET Registration Tab ===== */}
+        <TabsContent value="bmet">
+          <div className="space-y-4">
+            {/* BMET Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <Card className="border-0 shadow-sm border-l-4 border-l-blue-400">
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-blue-600">{totalBMETRegistrations}</div>
+                  <div className="text-sm text-gray-500">Total Registrations</div>
+                </CardContent>
+              </Card>
+              <Card className="border-0 shadow-sm border-l-4 border-l-yellow-400">
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-yellow-600">{pendingBMETRegistrations.length}</div>
+                  <div className="text-sm text-gray-500">Pending Approval</div>
+                </CardContent>
+              </Card>
+              <Card className="border-0 shadow-sm border-l-4 border-l-emerald-400">
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-emerald-600">{approvedBMETRegistrations.length}</div>
+                  <div className="text-sm text-gray-500">Approved</div>
+                </CardContent>
+              </Card>
+              <Card className="border-0 shadow-sm border-l-4 border-l-red-400">
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-red-600">{rejectedBMETRegistrations.length}</div>
+                  <div className="text-sm text-gray-500">Rejected</div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Pending BMET Registrations */}
+            {pendingBMETRegistrations.length > 0 && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2"><Clock className="h-5 w-5 text-yellow-500" /> Pending BMET Registrations ({pendingBMETRegistrations.length})</h3>
+                {pendingBMETRegistrations.map(reg => (
+                  <Card key={reg.id} className="border-l-4 border-l-yellow-400 shadow-sm">
+                    <CardContent className="p-5">
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <div className="flex items-start gap-3 mb-3">
+                            <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shrink-0">
+                              {reg.fullNameEnglish?.charAt(0) || '?'}
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-gray-900">{reg.fullNameEnglish}</h4>
+                              <p className="text-sm text-gray-500">{reg.occupationCategory} - {reg.preferredCountry}</p>
+                              <div className="flex gap-3 text-xs text-gray-400 mt-1 flex-wrap">
+                                <span>Passport: {reg.passportNumber}</span>
+                                <span>Gender: {reg.gender}</span>
+                                <span>Exp: {reg.yearsOfExperience} yrs</span>
+                                <span>Overseas: {reg.previousOverseasExperience ? 'Yes' : 'No'}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Details Grid */}
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3">
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">Father</p>
+                              <p className="text-sm font-medium">{reg.fatherName}</p>
+                            </div>
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">Mother</p>
+                              <p className="text-sm font-medium">{reg.motherName}</p>
+                            </div>
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">NID</p>
+                              <p className="text-sm font-medium">{reg.nidNumber}</p>
+                            </div>
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">DOB</p>
+                              <p className="text-sm font-medium">{reg.dateOfBirth}</p>
+                            </div>
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">Skill Type</p>
+                              <p className="text-sm font-medium">{reg.skillType}</p>
+                            </div>
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">Payment</p>
+                              <p className="text-sm font-medium flex items-center gap-1">
+                                {reg.paymentStatus === 'completed' ? <CheckCircle2 className="h-3 w-3 text-emerald-500" /> : <Clock className="h-3 w-3 text-yellow-500" />}
+                                {reg.paymentStatus === 'completed' ? 'Paid' : 'Pending'} BDT {reg.paymentAmount}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Documents */}
+                          <div className="flex flex-wrap gap-1 mb-2">
+                            {reg.passportCopy && <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700">Passport ✓</Badge>}
+                            {reg.nidCopy && <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700">NID ✓</Badge>}
+                            {reg.passportPhoto && <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700">Photo ✓</Badge>}
+                            {reg.trainingCertificate && <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">Training Cert ✓</Badge>}
+                            {reg.experienceCertificate && <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">Exp Cert ✓</Badge>}
+                          </div>
+
+                          <p className="text-xs text-gray-400">Submitted: {reg.submittedAt ? new Date(reg.submittedAt).toLocaleDateString() : '-'} • Reg ID: {reg.registrationId || 'Pending'}</p>
+                        </div>
+                        <div className="flex flex-col gap-2 shrink-0">
+                          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => handleBMETApprove(reg.id)}>
+                            <CheckCircle2 className="h-4 w-4 mr-2" /> Approve & Generate Card
+                          </Button>
+                          <Button variant="destructive" onClick={() => setSelectedBMET(reg.id)}>
+                            <XCircle className="h-4 w-4 mr-2" /> Reject
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {/* Approved BMET Registrations */}
+            {approvedBMETRegistrations.length > 0 && (
+              <Card className="border-0 shadow-sm">
+                <CardHeader><CardTitle className="text-base flex items-center gap-2"><IdCard className="h-4 w-4 text-emerald-500" /> Approved Registrations ({approvedBMETRegistrations.length})</CardTitle></CardHeader>
+                <CardContent>
+                  <div className="divide-y">
+                    {approvedBMETRegistrations.map(reg => (
+                      <div key={reg.id} className="py-3 flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-sm">{reg.fullNameEnglish}</p>
+                          <p className="text-xs text-gray-500">{reg.occupationCategory} - {reg.preferredCountry} | {reg.registrationId}</p>
+                          {reg.smartCardGenerated && <p className="text-xs text-emerald-600 flex items-center gap-1 mt-0.5"><QrCode className="h-3 w-3" /> Smart Card Generated</p>}
+                        </div>
+                        <Badge className="bg-emerald-100 text-emerald-700"><CheckCircle2 className="h-3 w-3 mr-1" />Approved</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Rejected BMET Registrations */}
+            {rejectedBMETRegistrations.length > 0 && (
+              <Card className="border-0 shadow-sm">
+                <CardHeader><CardTitle className="text-base flex items-center gap-2"><XCircle className="h-4 w-4 text-red-500" /> Rejected Registrations ({rejectedBMETRegistrations.length})</CardTitle></CardHeader>
+                <CardContent>
+                  <div className="divide-y">
+                    {rejectedBMETRegistrations.map(reg => (
+                      <div key={reg.id} className="py-3 flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-sm">{reg.fullNameEnglish}</p>
+                          <p className="text-xs text-gray-500">{reg.occupationCategory} - {reg.preferredCountry}</p>
+                          {reg.rejectionReason && <p className="text-xs text-red-500 mt-0.5">Reason: {reg.rejectionReason}</p>}
+                        </div>
+                        <Badge className="bg-red-100 text-red-700"><XCircle className="h-3 w-3 mr-1" />Rejected</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* BMET Reports */}
+            {totalBMETRegistrations > 0 && (
+              <Card className="border-0 shadow-sm">
+                <CardHeader><CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4 text-blue-500" /> BMET Analytics</CardTitle></CardHeader>
+                <CardContent>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm font-medium mb-2">Occupation-wise Registrations</p>
+                      <div className="space-y-2">
+                        {Object.entries(bmetRegistrations.reduce((acc, r) => { acc[r.occupationCategory] = (acc[r.occupationCategory] || 0) + 1; return acc; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]).map(([cat, count]) => (
+                          <div key={cat} className="flex items-center justify-between text-sm">
+                            <span className="text-gray-600">{cat}</span>
+                            <div className="flex items-center gap-2">
+                              <div className="w-20 bg-gray-100 rounded-full h-2">
+                                <div className="bg-emerald-500 h-2 rounded-full" style={{ width: `${(count / totalBMETRegistrations) * 100}%` }} />
+                              </div>
+                              <span className="font-medium w-6 text-right">{count}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium mb-2">Country Preference</p>
+                      <div className="space-y-2">
+                        {Object.entries(bmetRegistrations.reduce((acc, r) => { acc[r.preferredCountry] = (acc[r.preferredCountry] || 0) + 1; return acc; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]).map(([country, count]) => (
+                          <div key={country} className="flex items-center justify-between text-sm">
+                            <span className="text-gray-600">{countryFlagsMap[country] || ''} {country}</span>
+                            <div className="flex items-center gap-2">
+                              <div className="w-20 bg-gray-100 rounded-full h-2">
+                                <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${(count / totalBMETRegistrations) * 100}%` }} />
+                              </div>
+                              <span className="font-medium w-6 text-right">{count}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-4 pt-4 border-t">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-600">Payment Collected</span>
+                      <span className="font-semibold">BDT {bmetRegistrations.filter(r => r.paymentStatus === 'completed').reduce((s, r) => s + r.paymentAmount, 0).toLocaleString()}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm mt-1">
+                      <span className="text-gray-600">Approval Rate</span>
+                      <span className="font-semibold">{totalBMETRegistrations > 0 ? Math.round((approvedBMETRegistrations.length / totalBMETRegistrations) * 100) : 0}%</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {totalBMETRegistrations === 0 && (
+              <Card className="border-0 shadow-sm">
+                <CardContent className="py-12 text-center">
+                  <IdCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                  <h3 className="text-lg font-semibold text-gray-600">No BMET Registrations</h3>
+                  <p className="text-gray-400">No BMET registration applications have been submitted yet.</p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </TabsContent>
       </Tabs>
 
       {/* Reject Dialog */}
@@ -388,6 +667,28 @@ export default function AdminDashboard() {
             <div className="flex gap-3">
               <Button variant="outline" className="flex-1" onClick={() => { setSelectedReturnee(null); setRejectRemarks(''); }}>Cancel</Button>
               <Button variant="destructive" className="flex-1" onClick={() => selectedReturnee && handleReject(selectedReturnee)} disabled={!rejectRemarks.trim()}>
+                <XCircle className="h-4 w-4 mr-2" /> Reject
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* BMET Reject Dialog */}
+      <Dialog open={!!selectedBMET} onOpenChange={() => { setSelectedBMET(null); setBmetRejectRemarks(''); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Reject BMET Registration</DialogTitle>
+            <DialogDescription>Please provide a reason for rejecting this BMET registration.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Rejection Reason *</Label>
+              <Textarea value={bmetRejectRemarks} onChange={e => setBmetRejectRemarks(e.target.value)} placeholder="Explain why this BMET registration is being rejected..." className="mt-1" rows={3} />
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" className="flex-1" onClick={() => { setSelectedBMET(null); setBmetRejectRemarks(''); }}>Cancel</Button>
+              <Button variant="destructive" className="flex-1" onClick={() => selectedBMET && handleBMETReject(selectedBMET)} disabled={!bmetRejectRemarks.trim()}>
                 <XCircle className="h-4 w-4 mr-2" /> Reject
               </Button>
             </div>
