@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
+import Image from 'next/image';
 import { useAppStore, ROLE_LABELS, countryFlagsMap } from '@/lib/store';
 import { PROBASHI_COUNTRIES, PROBASHI_JOB_CATEGORIES, PROBASHI_BANKS, PROBASHI_REMITTANCE_CHANNELS } from '@/lib/types';
 import type { ProbashiCardApplication, ProbashiCardStatus, ProbashiCardTier } from '@/lib/types';
@@ -61,131 +62,23 @@ function formatDate(dateStr?: string): string {
   return new Date(dateStr).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-// ============ PROBASHI CARD VISUAL (Government ID Style) ============
+// ============ PROBASHI CARD VISUAL (Government ID Style with Official Design) ============
 function ProbashiCardVisual({ app, side }: { app: ProbashiCardApplication; side: 'front' | 'back' }) {
   const tierConf = TIER_CONFIG[app.cardTier];
   const countryFlag = (countryFlagsMap as Record<string, string>)[app.currentCountry] || '';
 
   if (side === 'front') {
     return (
-      <div className="relative w-full max-w-[520px] aspect-[1.586/1] mx-auto rounded-xl overflow-hidden shadow-2xl border-2 border-green-700 bg-white" style={{ minWidth: 340 }}>
-        {/* Green top bar */}
-        <div className="absolute top-0 left-0 right-0 h-[6px] bg-green-700" />
-
-        {/* Header section */}
-        <div className="relative px-5 pt-5 pb-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {/* Government Emblem */}
-              <div className="relative w-11 h-11 rounded-full border-2 border-green-700 bg-gradient-to-br from-red-500 via-yellow-400 to-green-600 flex items-center justify-center shadow-md">
-                <div className="absolute inset-[3px] rounded-full bg-white flex items-center justify-center">
-                  <div className="text-[8px] font-bold text-green-800 text-center leading-tight">BD<br/>GOVT</div>
-                </div>
-              </div>
-              <div>
-                <p className="text-green-800 font-bold text-[13px] leading-tight tracking-wide">প্রবাসী কার্ড / PROBASHI CARD</p>
-                <p className="text-[9px] text-green-700 leading-tight">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</p>
-                <p className="text-[8px] text-green-600 leading-tight">Government of the People&apos;s Republic of Bangladesh</p>
-              </div>
-            </div>
-            {/* Tier Badge */}
-            <div className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${tierConf.bgColor} ${tierConf.color} border ${tierConf.borderColor}`}>
-              {app.cardTier}
-            </div>
-          </div>
-        </div>
-
-        {/* Main content */}
-        <div className="relative px-5 flex gap-4">
-          {/* Photo Section */}
-          <div className="shrink-0">
-            <div className="w-[90px] h-[108px] bg-gray-50 border-2 border-gray-200 rounded-lg flex flex-col items-center justify-center shadow-inner">
-              <User className="h-10 w-10 text-gray-300" />
-              <span className="text-[7px] text-gray-400 mt-1">PASSPORT PHOTO</span>
-            </div>
-          </div>
-
-          {/* Info Section */}
-          <div className="flex-1 min-w-0 space-y-1.5">
-            <div>
-              <p className="text-[8px] text-gray-400 uppercase tracking-wider">Name / নাম</p>
-              <p className="text-[13px] font-bold text-gray-900 leading-tight truncate">{app.fullName}</p>
-            </div>
-            <div>
-              <p className="text-[8px] text-gray-400 uppercase tracking-wider">Father&apos;s Name / পিতার নাম</p>
-              <p className="text-[10px] font-medium text-gray-700 leading-tight truncate">{app.fatherName}</p>
-            </div>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-              <div>
-                <p className="text-[8px] text-gray-400 uppercase tracking-wider">Passport No</p>
-                <p className="text-[10px] font-semibold text-gray-800 font-mono">{app.passportNumber}</p>
-              </div>
-              <div>
-                <p className="text-[8px] text-gray-400 uppercase tracking-wider">Country / দেশ</p>
-                <p className="text-[10px] font-medium text-gray-800">{countryFlag} {app.currentCountry}</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-              <div>
-                <p className="text-[8px] text-gray-400 uppercase tracking-wider">Card No / কার্ড নং</p>
-                <p className="text-[10px] font-bold text-green-800 font-mono tracking-wider">{app.probashiCardId}</p>
-              </div>
-              <div>
-                <p className="text-[8px] text-gray-400 uppercase tracking-wider">Occupation</p>
-                <p className="text-[10px] font-medium text-gray-800">{app.jobCategory}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Section */}
-        <div className="absolute bottom-0 left-0 right-0">
-          {/* Decorative Skyline */}
-          <div className="h-8 relative overflow-hidden opacity-10">
-            <svg viewBox="0 0 520 40" className="w-full h-full" preserveAspectRatio="none">
-              <rect x="30" y="10" width="12" height="30" fill="#006633" />
-              <rect x="48" y="5" width="8" height="35" fill="#006633" />
-              <rect x="60" y="15" width="15" height="25" fill="#006633" />
-              <rect x="85" y="2" width="6" height="38" fill="#006633" />
-              <rect x="95" y="12" width="20" height="28" fill="#006633" />
-              <rect x="120" y="8" width="10" height="32" fill="#006633" />
-              <rect x="140" y="18" width="18" height="22" fill="#006633" />
-              <rect x="165" y="6" width="8" height="34" fill="#006633" />
-              <rect x="180" y="14" width="14" height="26" fill="#006633" />
-              <rect x="200" y="3" width="6" height="37" fill="#006633" />
-              <rect x="220" y="10" width="16" height="30" fill="#006633" />
-              <rect x="250" y="8" width="10" height="32" fill="#006633" />
-              <rect x="270" y="16" width="20" height="24" fill="#006633" />
-              <rect x="300" y="5" width="8" height="35" fill="#006633" />
-              <rect x="315" y="12" width="12" height="28" fill="#006633" />
-              <rect x="340" y="4" width="6" height="36" fill="#006633" />
-              <rect x="355" y="14" width="18" height="26" fill="#006633" />
-              <rect x="385" y="9" width="10" height="31" fill="#006633" />
-              <rect x="405" y="6" width="14" height="34" fill="#006633" />
-              <rect x="430" y="15" width="8" height="25" fill="#006633" />
-              <rect x="445" y="11" width="20" height="29" fill="#006633" />
-              <rect x="475" y="7" width="10" height="33" fill="#006633" />
-            </svg>
-          </div>
-
-          {/* Gold strip with text */}
-          <div className="bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-600 px-5 py-1.5 flex items-center justify-between">
-            <div>
-              <p className="text-[10px] font-bold text-white tracking-wider">প্রবাসী / PROBASHI</p>
-            </div>
-            {/* EMV Chip Icon */}
-            <div className="w-9 h-7 rounded-sm bg-gradient-to-br from-yellow-300 via-amber-400 to-yellow-500 border border-amber-600 shadow-sm flex items-center justify-center">
-              <div className="grid grid-cols-3 gap-px">
-                {Array.from({ length: 9 }).map((_, i) => (
-                  <div key={i} className="w-1.5 h-1 bg-amber-700/30 rounded-[0.5px]" />
-                ))}
-              </div>
-            </div>
-            <p className="text-[7px] text-amber-100 font-semibold tracking-widest italic">PROUD TO BE A PROBASHI</p>
-          </div>
-
-          {/* Green bottom bar */}
-          <div className="h-[6px] bg-green-700" />
+      <div className="relative w-full max-w-[520px] mx-auto rounded-xl overflow-hidden shadow-2xl border-2 border-green-700 bg-white" style={{ minWidth: 340 }}>
+        {/* Official Probashi Card Design Image */}
+        <div className="relative w-full aspect-[1.586/1]">
+          <Image
+            src="/probashi-card-design.png"
+            alt="Probashi Card - Official Design"
+            fill
+            className="object-contain"
+            priority
+          />
         </div>
       </div>
     );
@@ -698,6 +591,92 @@ function ApplicationForm({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
+// ============ DOWNLOAD HELPER ============
+async function handleDownloadCard(app: ProbashiCardApplication) {
+  // Create a canvas-based PDF-like download with the card image
+  const img = new window.Image();
+  img.crossOrigin = 'anonymous';
+  img.src = '/probashi-card-design.png';
+  await new Promise<void>((resolve) => { img.onload = () => resolve(); img.onerror = () => resolve(); });
+
+  // Create an offscreen canvas
+  const canvas = document.createElement('canvas');
+  const width = 1050;
+  const height = Math.round(width / 1.586);
+  canvas.width = width;
+  canvas.height = height * 2 + 60; // front + back + gap
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  // White background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Draw front card image
+  if (img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, 0, 0, width, height);
+  }
+
+  // Draw back side info below
+  const backY = height + 60;
+  // Green top bar
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(0, backY, width, 12);
+
+  // Header
+  ctx.fillStyle = '#166534';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText('সুবিধাদি / BENEFITS', 30, backY + 50);
+  ctx.fillStyle = '#16a34a';
+  ctx.font = '16px sans-serif';
+  ctx.fillText('Probashi Card Holder Benefits', 30, backY + 72);
+
+  // Benefits grid
+  const benefits = [
+    { bn: 'বিদেশ যাত্রা সহজ', en: 'Easy Travel' },
+    { bn: 'প্রতিরক্ষা ও নিরাপত্তা', en: 'Security & Protection' },
+    { bn: 'সহযোগিতা ও সহায়তা', en: 'Cooperation & Support' },
+    { bn: 'সরকারি ও বেসরকারি', en: 'Govt & Private Services' },
+    { bn: 'শিক্ষা ও প্রশিক্ষণ', en: 'Education & Training' },
+    { bn: 'আর্থিক সহায়তা', en: 'Financial Support' },
+    { bn: 'স্বাস্থ্য সেবা', en: 'Health Services' },
+    { bn: '২৪/৭ সেবা', en: '24/7 Service' },
+  ];
+  ctx.font = '14px sans-serif';
+  benefits.forEach((b, i) => {
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const x = 30 + col * 255;
+    const y = backY + 95 + row * 60;
+    ctx.fillStyle = '#f0fdf4';
+    ctx.fillRect(x, y, 240, 50);
+    ctx.fillStyle = '#166534';
+    ctx.fillText(b.bn, x + 8, y + 22);
+    ctx.fillStyle = '#16a34a';
+    ctx.fillText(b.en, x + 8, y + 40);
+  });
+
+  // Emergency & validity
+  ctx.fillStyle = '#166534';
+  ctx.font = '13px sans-serif';
+  ctx.fillText('Helpline: +880 2 5500 0000  |  www.probashi.gov.bd  |  HELPLINE: 9999', 30, backY + height - 60);
+  ctx.fillText(`Issue: ${formatDate(app.cardGeneratedAt)}  |  Valid Thru: ${formatDate(app.cardValidity)}`, 30, backY + height - 35);
+
+  // Green bottom bar
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(0, backY + height - 15, width, 15);
+
+  // Download as PNG (can be opened as PDF-like)
+  const link = document.createElement('a');
+  link.download = `Probashi-Card-${app.probashiCardId || 'preview'}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+function handlePrintCard() {
+  window.print();
+}
+
 // ============ MY PROBASHI CARD VIEW (Candidate) ============
 function MyProbashiCard() {
   const { currentUser, probashiCards, setCurrentView } = useAppStore();
@@ -776,10 +755,10 @@ function MyProbashiCard() {
             {/* Download & Print */}
             <Card className="border-0 shadow-sm">
               <CardContent className="p-4 flex gap-3">
-                <Button className="flex-1 bg-green-600 hover:bg-green-700">
+                <Button className="flex-1 bg-green-600 hover:bg-green-700" onClick={() => handleDownloadCard(selectedCard)}>
                   <Download className="h-4 w-4 mr-2" /> Download PDF
                 </Button>
-                <Button variant="outline" className="flex-1 border-green-200 text-green-700 hover:bg-green-50">
+                <Button variant="outline" className="flex-1 border-green-200 text-green-700 hover:bg-green-50" onClick={() => handlePrintCard()}>
                   <Printer className="h-4 w-4 mr-2" /> Print Card
                 </Button>
               </CardContent>
