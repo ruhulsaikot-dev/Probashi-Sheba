@@ -23,6 +23,7 @@ import BMETRegistration from '@/components/modules/bmet-registration';
 import BMETSmartCard from '@/components/modules/bmet-smart-card';
 import RemittanceDashboard from '@/components/modules/remittance-dashboard';
 import HealthcareDashboard from '@/components/modules/healthcare-dashboard';
+import ProbashiCardModule from '@/components/modules/probashi-card';
 import {
   Menu, LogOut, Home as HomeIcon, Briefcase, User, Globe,
   GraduationCap, Shield, Plane, Ticket, LayoutDashboard, Users, IdCard,
@@ -56,6 +57,7 @@ export default function HomePage() {
       case 'profile': return <CandidateProfile />;
       case 'remittance-dashboard': return <RemittanceDashboard />;
       case 'healthcare-dashboard': return <HealthcareDashboard />;
+      case 'probashi-card': return <ProbashiCardModule />;
       default: return <LandingPage />;
     }
   };
@@ -171,6 +173,7 @@ export default function HomePage() {
                    currentView === 'admin-dashboard' ? 'Admin Dashboard' :
                    currentView === 'remittance-dashboard' ? 'Remittance Center' :
                    currentView === 'healthcare-dashboard' ? 'Healthcare & Telemedicine' :
+                   currentView === 'probashi-card' ? 'Probashi Card' :
                    currentView === 'training-listing' ? 'Training Programs' :
                    currentView === 'training-detail' ? 'Course Details' :
                    currentView === 'job-detail' ? 'Job Details' :
