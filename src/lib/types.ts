@@ -340,7 +340,8 @@ export type ViewType =
   | 'bmet-smart-card'
   | 'profile'
   | 'remittance-dashboard'
-  | 'healthcare-dashboard';
+  | 'healthcare-dashboard'
+  | 'probashi-card';
 
 // ===== Remittance Types =====
 export type RemittanceStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'refunded';
@@ -578,6 +579,88 @@ export interface DiagnosticTest {
   bookedAt: string;
   reportReadyAt?: string;
 }
+
+// ===== Probashi Card Types =====
+export type ProbashiCardStatus = 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'card_generated';
+export type ProbashiRemittanceChannel = 'bank_transfer' | 'exchange_house' | 'mobile_banking' | 'diplomatic_channel';
+export type ProbashiCardTier = 'Standard' | 'Silver' | 'Gold' | 'Platinum';
+
+export interface ProbashiCardApplication {
+  id: string;
+  userId: string;
+  // Step 1: Personal Information
+  fullName: string;
+  fatherName: string;
+  motherName: string;
+  gender: string;
+  dateOfBirth: string;
+  nationality: string;
+  nidNumber: string;
+  mobileNumber: string;
+  overseasAddress: string;
+  // Step 2: Passport & Employment Information
+  passportNumber: string;
+  visaWorkPermitNumber: string;
+  bmetRegistrationNumber: string;
+  overseasEmploymentCertificate: string;
+  currentCountry: string;
+  employerName: string;
+  jobCategory: string;
+  // Step 3: Remittance Information
+  bankName: string;
+  remittanceChannel: ProbashiRemittanceChannel;
+  monthlyRemittanceAmount: number;
+  remittanceProof: string;
+  // Step 4: Document Uploads
+  passportCopy?: string;
+  visaWorkPermitCopy?: string;
+  bmetCertificateCopy?: string;
+  nidCopy?: string;
+  passportSizePhoto?: string;
+  employmentContract?: string;
+  remittanceProofCopy?: string;
+  // Status & Approval
+  status: ProbashiCardStatus;
+  submittedAt?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  rejectionReason?: string;
+  adminRemarks?: string;
+  // Smart Card Generation
+  probashiCardId?: string;
+  cardTier: ProbashiCardTier;
+  qrCodeData?: string;
+  cardGeneratedAt?: string;
+  cardValidity?: string;
+  cardBenefits?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const PROBASHI_COUNTRIES = [
+  'Saudi Arabia', 'UAE', 'Qatar', 'Oman', 'Kuwait', 'Bahrain',
+  'Malaysia', 'Singapore', 'Japan', 'South Korea', 'Jordan',
+  'Maldives', 'Australia', 'Italy', 'UK', 'USA', 'Canada', 'Others'
+];
+
+export const PROBASHI_JOB_CATEGORIES = [
+  'Welding', 'Driving', 'Nursing', 'Hospitality', 'Electrician',
+  'Construction', 'AC Technician', 'Plumbing', 'Caregiving', 'Domestic Work',
+  'Scaffolding', 'Chef', 'Security', 'Office Work', 'Engineering', 'IT', 'Others'
+];
+
+export const PROBASHI_BANKS = [
+  'Sonali Bank', 'Janata Bank', 'Agrani Bank', 'Rupali Bank',
+  'Pubali Bank', 'Dutch-Bangla Bank', 'BRAC Bank', 'Islami Bank Bangladesh',
+  'City Bank', 'Eastern Bank', 'Prime Bank', 'Mercantile Bank', 'Others'
+];
+
+export const PROBASHI_REMITTANCE_CHANNELS = [
+  { value: 'bank_transfer', label: 'Bank Transfer' },
+  { value: 'exchange_house', label: 'Exchange House' },
+  { value: 'mobile_banking', label: 'Mobile Banking (bKash/Nagad)' },
+  { value: 'diplomatic_channel', label: 'Diplomatic Channel' },
+];
 
 export const HEALTHCARE_SPECIALTIES = [
   'General Medicine', 'Gynecology', 'Pediatrics', 'Dermatology',

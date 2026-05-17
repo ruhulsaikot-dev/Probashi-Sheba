@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole, ReturneeApprovalStatus, TrainingAssignment, BMETRegistration, BMETRegistrationStatus, RemittanceTransaction, RemittanceBeneficiary, SenderAccount, BankExchangeRate, Doctor, Consultation, Prescription, MedicineOrder, DiagnosticTest, HealthcareProfile, FamilyMember } from './types';
+import type { User, Job, Application, TrainingProvider, TrainingCourse, TrainingEnrollment, ReturneeMigrant, Notification, ViewType, UserRole, ReturneeApprovalStatus, TrainingAssignment, BMETRegistration, BMETRegistrationStatus, RemittanceTransaction, RemittanceBeneficiary, SenderAccount, BankExchangeRate, Doctor, Consultation, Prescription, MedicineOrder, DiagnosticTest, HealthcareProfile, FamilyMember, ProbashiCardApplication, ProbashiCardStatus } from './types';
 
 // ============ MOCK DATA ============
 
@@ -931,6 +931,69 @@ const mockDiagnosticTests: DiagnosticTest[] = [
   { id: 'dt4', patientId: 'u3', patientName: 'Fatima Begum', testName: 'HbA1c - Diabetes Profile', testCategory: 'Diabetes Profile', labName: 'Popular Diagnostic Center', homeCollection: true, scheduledAt: '2025-03-25T08:00:00Z', status: 'processing', fee: 500, paymentMethod: 'nagad', paymentStatus: 'paid', bookedAt: '2025-03-23T10:00:00Z' },
 ];
 
+// ===== Probashi Card Mock Data =====
+const mockProbashiCards: ProbashiCardApplication[] = [
+  {
+    id: 'pc1', userId: 'u1', fullName: 'Rahim Uddin', fatherName: 'Abdul Karim', motherName: 'Ayesha Begum',
+    gender: 'Male', dateOfBirth: '1992-05-15', nationality: 'Bangladeshi', nidNumber: '1992567890',
+    mobileNumber: '+966501234567', overseasAddress: 'Al Khobar, Eastern Province, Saudi Arabia',
+    passportNumber: 'AB1234567', visaWorkPermitNumber: 'SA-WP-2024-78901',
+    bmetRegistrationNumber: 'BMET-2024-12345', overseasEmploymentCertificate: 'OEC-2024-54321',
+    currentCountry: 'Saudi Arabia', employerName: 'Saudi Aramco Contractor', jobCategory: 'Welding',
+    bankName: 'Sonali Bank', remittanceChannel: 'bank_transfer', monthlyRemittanceAmount: 1500, remittanceProof: 'RP-001',
+    passportCopy: 'uploaded', visaWorkPermitCopy: 'uploaded', bmetCertificateCopy: 'uploaded',
+    nidCopy: 'uploaded', passportSizePhoto: 'uploaded',
+    status: 'card_generated', submittedAt: '2025-02-10T10:00:00Z', reviewedBy: 'u14', reviewedAt: '2025-02-15T10:00:00Z',
+    probashiCardId: 'PC-2025-000001', cardTier: 'Gold',
+    qrCodeData: 'PC-2025-000001|RAHIM UDDIN|AB1234567|SAUDI ARABIA|WELDING|2028-02-15',
+    cardGeneratedAt: '2025-02-16T10:00:00Z', cardValidity: '2028-02-15',
+    cardBenefits: 'Fast-track immigration, Airport assistance, Priority government services, Investment facilities, Welfare benefits',
+    createdAt: '2025-02-08T10:00:00Z', updatedAt: '2025-02-16T10:00:00Z'
+  },
+  {
+    id: 'pc2', userId: 'u2', fullName: 'Karim Hossain', fatherName: 'Mohammad Hossain', motherName: 'Rahela Khatun',
+    gender: 'Male', dateOfBirth: '1988-11-20', nationality: 'Bangladeshi', nidNumber: '1988345678',
+    mobileNumber: '+971509876543', overseasAddress: 'Deira, Dubai, UAE',
+    passportNumber: 'CD9876543', visaWorkPermitNumber: 'AE-WP-2024-45678',
+    bmetRegistrationNumber: 'BMET-2024-23456', overseasEmploymentCertificate: 'OEC-2024-65432',
+    currentCountry: 'UAE', employerName: 'Al Habtoor Group', jobCategory: 'Chef',
+    bankName: 'Islami Bank Bangladesh', remittanceChannel: 'exchange_house', monthlyRemittanceAmount: 2000, remittanceProof: 'RP-002',
+    passportCopy: 'uploaded', visaWorkPermitCopy: 'uploaded', bmetCertificateCopy: 'uploaded',
+    nidCopy: 'uploaded', passportSizePhoto: 'uploaded',
+    status: 'approved', submittedAt: '2025-03-01T10:00:00Z', reviewedBy: 'u14', reviewedAt: '2025-03-05T10:00:00Z',
+    cardTier: 'Platinum',
+    createdAt: '2025-02-28T10:00:00Z', updatedAt: '2025-03-05T10:00:00Z'
+  },
+  {
+    id: 'pc3', userId: 'u3', fullName: 'Fatima Begum', fatherName: 'Abdur Rahman', motherName: 'Salma Begum',
+    gender: 'Female', dateOfBirth: '1995-03-08', nationality: 'Bangladeshi', nidNumber: '1995456789',
+    mobileNumber: '+60123456789', overseasAddress: 'Kuala Lumpur, Malaysia',
+    passportNumber: 'EF5551234', visaWorkPermitNumber: 'MY-WP-2024-11223',
+    bmetRegistrationNumber: 'BMET-2024-34567', overseasEmploymentCertificate: 'OEC-2024-76543',
+    currentCountry: 'Malaysia', employerName: 'Kuala Lumpur General Hospital', jobCategory: 'Nursing',
+    bankName: 'BRAC Bank', remittanceChannel: 'bank_transfer', monthlyRemittanceAmount: 800, remittanceProof: 'RP-003',
+    passportCopy: 'uploaded', visaWorkPermitCopy: 'uploaded', bmetCertificateCopy: 'uploaded',
+    nidCopy: 'uploaded', passportSizePhoto: 'uploaded',
+    status: 'under_review', submittedAt: '2025-03-10T10:00:00Z',
+    cardTier: 'Silver',
+    createdAt: '2025-03-08T10:00:00Z', updatedAt: '2025-03-10T10:00:00Z'
+  },
+  {
+    id: 'pc4', userId: 'u5', fullName: 'Nasreen Akter', fatherName: 'Shamsul Haque', motherName: 'Nurjahan Begum',
+    gender: 'Female', dateOfBirth: '1993-09-30', nationality: 'Bangladeshi', nidNumber: '1993567890',
+    mobileNumber: '+96898765432', overseasAddress: 'Muscat, Oman',
+    passportNumber: 'IJ3334455', visaWorkPermitNumber: 'OM-WP-2024-44556',
+    bmetRegistrationNumber: 'BMET-2024-45678', overseasEmploymentCertificate: 'OEC-2024-87654',
+    currentCountry: 'Oman', employerName: 'Al Bahja Family', jobCategory: 'Domestic Work',
+    bankName: 'Agrani Bank', remittanceChannel: 'mobile_banking', monthlyRemittanceAmount: 300, remittanceProof: 'RP-004',
+    passportCopy: 'uploaded', visaWorkPermitCopy: 'uploaded', bmetCertificateCopy: 'uploaded',
+    nidCopy: 'uploaded', passportSizePhoto: 'uploaded',
+    status: 'submitted', submittedAt: '2025-03-15T10:00:00Z',
+    cardTier: 'Standard',
+    createdAt: '2025-03-14T10:00:00Z', updatedAt: '2025-03-15T10:00:00Z'
+  },
+];
+
 // ============ ZUSTAND STORE ============
 
 interface AppState {
@@ -962,6 +1025,9 @@ interface AppState {
   prescriptions: Prescription[];
   medicineOrders: MedicineOrder[];
   diagnosticTests: DiagnosticTest[];
+
+  // Probashi Card state
+  probashiCards: ProbashiCardApplication[];
 
   searchQuery: string;
   filterCategory: string;
@@ -1056,6 +1122,12 @@ interface AppState {
   updateDiagnosticTest: (id: string, updates: Partial<DiagnosticTest>) => void;
   getDiagnosticTestsByPatient: (patientId: string) => DiagnosticTest[];
 
+  // Probashi Card actions
+  addProbashiCard: (app: ProbashiCardApplication) => void;
+  updateProbashiCard: (id: string, updates: Partial<ProbashiCardApplication>) => void;
+  getProbashiCardsByUser: (userId: string) => ProbashiCardApplication[];
+  getProbashiCardsByStatus: (status: ProbashiCardStatus) => ProbashiCardApplication[];
+
   // Derived
   getFilteredJobs: () => Job[];
   getJobById: (id: string) => Job | undefined;
@@ -1106,6 +1178,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   prescriptions: mockPrescriptions,
   medicineOrders: mockMedicineOrders,
   diagnosticTests: mockDiagnosticTests,
+
+  probashiCards: mockProbashiCards,
 
   searchQuery: '',
   filterCategory: '',
@@ -1237,6 +1311,14 @@ export const useAppStore = create<AppState>((set, get) => ({
     diagnosticTests: s.diagnosticTests.map((t) => t.id === id ? { ...t, ...updates } : t)
   })),
   getDiagnosticTestsByPatient: (patientId) => get().diagnosticTests.filter(t => t.patientId === patientId),
+
+  // Probashi Card actions
+  addProbashiCard: (app) => set((s) => ({ probashiCards: [...s.probashiCards, app] })),
+  updateProbashiCard: (id, updates) => set((s) => ({
+    probashiCards: s.probashiCards.map((c) => c.id === id ? { ...c, ...updates } : c)
+  })),
+  getProbashiCardsByUser: (userId) => get().probashiCards.filter(c => c.userId === userId),
+  getProbashiCardsByStatus: (status) => get().probashiCards.filter(c => c.status === status),
 
   getFilteredJobs: () => {
     const { jobs, searchQuery, filterCategory, filterCountry, filterAgeRange, currentUser } = get();
