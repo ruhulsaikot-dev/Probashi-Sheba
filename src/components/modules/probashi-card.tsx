@@ -1411,10 +1411,305 @@ function AdminPanel() {
 }
 
 // ============ MAIN COMPONENT ============
+// ============ PUBLIC PROBASHI CARD LANDING PAGE ============
+function ProbashiPublicLanding() {
+  const { currentUser, setShowAuthDialog, setAuthMode, setCurrentView } = useAppStore();
+  const [previewSide, setPreviewSide] = useState<'front' | 'back'>('front');
+
+  const demoCard: ProbashiCardApplication = {
+    id: 'demo', userId: 'demo',
+    fullName: 'Mohammad Rahman', fatherName: 'Abdul Rahman', motherName: 'Amina Khatun',
+    gender: 'Male', dateOfBirth: '1988-05-15', nationality: 'Bangladeshi',
+    nidNumber: '1990123456', mobileNumber: '+880171234567',
+    overseasAddress: '123 Al Otaiba St, Riyadh, KSA',
+    passportNumber: 'AB1234567', visaWorkPermitNumber: 'WP-2025-78901',
+    bmetRegistrationNumber: 'BMET-2024-001234', overseasEmploymentCertificate: 'EC-2025-456',
+    currentCountry: 'Saudi Arabia', employerName: 'Al Rajhi Construction Co.',
+    jobCategory: 'Welding', bankName: 'Islami Bank Bangladesh',
+    remittanceChannel: 'bank_transfer', monthlyRemittanceAmount: 1200, remittanceProof: 'RP-2025-001',
+    status: 'card_generated', cardTier: 'Gold',
+    probashiCardId: 'PC-A3F7-B2C9-D1E5-F4G6',
+    qrCodeData: 'PC-A3F7-B2C9-D1E5-F4G6|MOHAMMAD RAHMAN|AB1234567|SAUDI ARABIA|WELDING|2029-05-15',
+    cardGeneratedAt: '2025-06-01T10:00:00Z', cardValidity: '2028-06-01',
+    cardBenefits: 'Fast-track immigration, Airport assistance, Priority government services, Investment facilities',
+    submittedAt: '2025-05-20T10:00:00Z', createdAt: '2025-05-20T10:00:00Z', updatedAt: '2025-06-01T10:00:00Z',
+  };
+
+  const handleApply = () => {
+    if (currentUser) {
+      setCurrentView('probashi-card');
+    } else {
+      setShowAuthDialog(true);
+      setAuthMode('register');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-green-700 via-green-800 to-emerald-900 text-white">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl" />
+          <div className="absolute bottom-10 right-20 w-96 h-96 bg-yellow-300 rounded-full blur-3xl" />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-6 border border-white/20">
+              <CreditCard className="h-4 w-4 text-yellow-300" />
+              <span className="text-sm text-green-100">Government of Bangladesh Initiative</span>
+            </div>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 leading-tight">
+              প্রবাসী কার্ড<br />
+              <span className="text-yellow-300">Probashi Card</span>
+            </h1>
+            <p className="text-lg md:text-xl text-green-100 max-w-3xl mx-auto mb-8">
+              Your official government-recognized smart identity card for Bangladeshi expatriates. Get fast-track immigration, priority services, and remittance-linked benefits.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button size="lg" className="bg-yellow-400 text-green-900 hover:bg-yellow-300 font-semibold text-lg px-8 h-12 shadow-lg" onClick={handleApply}>
+                <CreditCard className="h-5 w-5 mr-2" /> Apply for Probashi Card
+              </Button>
+              <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/30 hover:bg-white/20 font-semibold text-lg px-8 h-12"
+                onClick={() => document.getElementById('benefits-section')?.scrollIntoView({ behavior: 'smooth' })}>
+                Learn More <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </div>
+          </div>
+
+          {/* Card Preview */}
+          <div className="mt-8 max-w-xl mx-auto">
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <Button size="sm" variant={previewSide === 'front' ? 'default' : 'outline'}
+                className={previewSide === 'front' ? 'bg-white text-green-800' : 'text-white border-white/40 hover:bg-white/10'}
+                onClick={() => setPreviewSide('front')}>
+                Front Side
+              </Button>
+              <Button size="sm" variant={previewSide === 'back' ? 'default' : 'outline'}
+                className={previewSide === 'back' ? 'bg-white text-green-800' : 'text-white border-white/40 hover:bg-white/10'}
+                onClick={() => setPreviewSide('back')}>
+                Back Side
+              </Button>
+            </div>
+            <ProbashiCardVisual app={demoCard} side={previewSide} />
+          </div>
+        </div>
+      </section>
+
+      {/* Benefits Section */}
+      <section id="benefits-section" className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <Badge className="mb-3 bg-green-100 text-green-700">8 Key Benefits</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">Card Holder Benefits / সুবিধাদি</h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">The Probashi Card provides a comprehensive ecosystem of benefits designed for Bangladeshi expatriates and their families.</p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { icon: Plane, title: 'Fast Immigration', titleBn: 'দ্রুত অভিবাসন', desc: 'Separate fast-track immigration line at all international airports in Bangladesh with reduced processing time and arrival assistance.', color: 'bg-blue-50 text-blue-600' },
+              { icon: Shield, title: 'Security & Protection', titleBn: 'নিরাপত্তা ও সুরক্ষা', desc: 'Personal security support, land and property protection, prevention of harassment, and special support desks at police stations.', color: 'bg-red-50 text-red-600' },
+              { icon: DollarSign, title: 'Remittance Benefits', titleBn: 'রেমিট্যান্স সুবিধা', desc: 'Tier-based benefits linked to remittance volume: VIP services, investment facilities, and priority government services for higher tiers.', color: 'bg-amber-50 text-amber-600' },
+              { icon: QrCode, title: 'Digital Identity', titleBn: 'ডিজিটাল পরিচয়', desc: 'QR code verification, smart chip integration, digital profile, online verification portal, and mobile app integration.', color: 'bg-purple-50 text-purple-600' },
+              { icon: Heart, title: 'Welfare & Insurance', titleBn: 'কল্যাণ ও বীমা', desc: 'Financial assistance in case of death, insurance coverage, medical assistance, compensation for family members, and emergency support abroad.', color: 'bg-pink-50 text-pink-600' },
+              { icon: Building2, title: 'Banking & Loans', titleBn: 'ব্যাংকিং ও ঋণ', desc: 'Easier bank account opening, loans from Probashi Kallyan Bank, low-interest rates, and faster KYC verification.', color: 'bg-emerald-50 text-emerald-600' },
+              { icon: GraduationCap, title: 'Education Benefits', titleBn: 'শিক্ষা সুবিধা', desc: 'Scholarships for expatriate children, educational assistance, admission support, and family welfare services.', color: 'bg-indigo-50 text-indigo-600' },
+              { icon: Headphones, title: '24/7 Support', titleBn: '২৪/৭ সেবা', desc: 'Round-the-clock helpline, embassy emergency response, one-stop expatriate services, and dedicated support channels.', color: 'bg-teal-50 text-teal-600' },
+            ].map((b, i) => (
+              <Card key={i} className="border-0 shadow-md hover:shadow-lg transition-shadow group">
+                <CardContent className="p-6">
+                  <div className={`w-12 h-12 rounded-xl ${b.color.split(' ')[0]} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                    <b.icon className={`h-6 w-6 ${b.color.split(' ')[1]}`} />
+                  </div>
+                  <h3 className="font-semibold text-gray-900 mb-1">{b.title}</h3>
+                  <p className="text-xs text-green-600 mb-2">{b.titleBn}</p>
+                  <p className="text-sm text-gray-600">{b.desc}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Tier System */}
+      <section className="py-16 bg-gradient-to-b from-amber-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <Badge className="mb-3 bg-amber-100 text-amber-700">Remittance-Based Tiers</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">Card Tiers / কার্ড স্তর</h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Your card tier is determined by your monthly remittance amount. Higher remittance unlocks premium benefits.</p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Object.entries(TIER_CONFIG).map(([tier, conf]) => (
+              <Card key={tier} className={`border-2 ${conf.borderColor} hover:shadow-lg transition-shadow`}>
+                <CardContent className="p-6 text-center">
+                  <div className={`w-14 h-14 rounded-full ${conf.bgColor} flex items-center justify-center mx-auto mb-4`}>
+                    <conf.icon className={`h-7 w-7 ${conf.color}`} />
+                  </div>
+                  <h3 className={`text-xl font-bold ${conf.color} mb-1`}>{tier}</h3>
+                  <p className="text-sm text-gray-500 mb-3">
+                    {tier === 'Standard' ? 'Under $500/mo' : tier === 'Silver' ? '$500 - $999/mo' : tier === 'Gold' ? '$1,000 - $1,999/mo' : '$2,000+/mo'}
+                  </p>
+                  <div className="space-y-1 text-xs text-gray-600 text-left">
+                    {tier === 'Standard' && (
+                      <>
+                        <p>✓ Basic immigration lane</p>
+                        <p>✓ Government services access</p>
+                        <p>✓ QR code verification</p>
+                        <p>✓ Helpline support</p>
+                      </>
+                    )}
+                    {tier === 'Silver' && (
+                      <>
+                        <p>✓ All Standard benefits</p>
+                        <p>✓ Priority immigration</p>
+                        <p>✓ Banking facilitation</p>
+                        <p>✓ Security support desk</p>
+                      </>
+                    )}
+                    {tier === 'Gold' && (
+                      <>
+                        <p>✓ All Silver benefits</p>
+                        <p>✓ Fast-track immigration</p>
+                        <p>✓ Investment facilities</p>
+                        <p>✓ Insurance coverage</p>
+                        <p>✓ Education scholarships</p>
+                      </>
+                    )}
+                    {tier === 'Platinum' && (
+                      <>
+                        <p>✓ All Gold benefits</p>
+                        <p>✓ VIP immigration service</p>
+                        <p>✓ Low-interest loans</p>
+                        <p>✓ Pension scheme</p>
+                        <p>✓ Embassy emergency response</p>
+                        <p>✓ NFC smart chip</p>
+                      </>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Eligibility & Required Documents */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* Eligibility */}
+            <div>
+              <Badge className="mb-3 bg-green-100 text-green-700">Eligibility</Badge>
+              <h2 className="text-2xl font-bold mb-4">Who Can Apply? / যোগ্যতা</h2>
+              <div className="space-y-3">
+                {[
+                  { icon: User, text: 'Bangladeshi citizens legally employed abroad' },
+                  { icon: DollarSign, text: 'Individuals who send remittances through legal channels' },
+                  { icon: IdCard, text: 'BMET-registered workers' },
+                  { icon: Globe, text: 'Long-term Bangladeshi expatriates' },
+                ].map((item, i) => (
+                  <div key={i} className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
+                    <item.icon className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
+                    <p className="text-sm text-gray-700">{item.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {/* Required Documents */}
+            <div>
+              <Badge className="mb-3 bg-blue-100 text-blue-700">Required Documents</Badge>
+              <h2 className="text-2xl font-bold mb-4">Documents / প্রয়োজনীয় নথি</h2>
+              <div className="space-y-2">
+                {[
+                  { doc: 'Valid Passport', required: true },
+                  { doc: 'Visa / Work Permit', required: true },
+                  { doc: 'BMET Registration', required: false },
+                  { doc: 'Overseas Employment Certificate', required: false },
+                  { doc: 'National ID (NID)', required: true },
+                  { doc: 'Passport-size Photograph', required: true },
+                  { doc: 'Mobile Number', required: true },
+                  { doc: 'Bank or Remittance Proof', required: true },
+                  { doc: 'Employment Contract', required: false },
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <FileText className="h-4 w-4 text-gray-400" />
+                      <span className="text-sm text-gray-700">{item.doc}</span>
+                    </div>
+                    {item.required ? (
+                      <Badge className="bg-red-100 text-red-700 text-[10px]">Required</Badge>
+                    ) : (
+                      <Badge className="bg-gray-100 text-gray-500 text-[10px]">Optional</Badge>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Application Process */}
+      <section className="py-16 bg-gradient-to-b from-green-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <Badge className="mb-3 bg-green-100 text-green-700">Simple Process</Badge>
+            <h2 className="text-3xl font-bold mb-3">How to Apply / আবেদন প্রক্রিয়া</h2>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {[
+              { step: 1, icon: User, title: 'Personal Info', desc: 'Fill in your personal details' },
+              { step: 2, icon: Globe, title: 'Employment', desc: 'Passport & job information' },
+              { step: 3, icon: DollarSign, title: 'Remittance', desc: 'Bank & remittance details' },
+              { step: 4, icon: Upload, title: 'Documents', desc: 'Upload required documents' },
+              { step: 5, icon: CheckCircle2, title: 'Submit', desc: 'Review & submit application' },
+            ].map((s, i) => (
+              <div key={i} className="text-center">
+                <div className="w-16 h-16 rounded-full bg-green-600 text-white flex items-center justify-center mx-auto mb-3 shadow-lg">
+                  <s.icon className="h-7 w-7" />
+                </div>
+                <div className="text-xs text-green-600 font-bold mb-1">Step {s.step}</div>
+                <h4 className="font-semibold text-gray-900 mb-1">{s.title}</h4>
+                <p className="text-xs text-gray-500">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-16 bg-gradient-to-r from-green-700 to-emerald-800 text-white">
+        <div className="max-w-4xl mx-auto text-center px-4">
+          <h2 className="text-3xl font-bold mb-4">Ready to Get Your Probashi Card?</h2>
+          <p className="text-green-100 text-lg mb-8">Apply now and join thousands of Bangladeshi expatriates enjoying government-recognized identity and premium benefits.</p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button size="lg" className="bg-yellow-400 text-green-900 hover:bg-yellow-300 font-bold px-8 h-12 shadow-lg" onClick={handleApply}>
+              <CreditCard className="h-5 w-5 mr-2" /> Apply Now
+            </Button>
+            <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/30 hover:bg-white/20 font-bold px-8 h-12"
+              onClick={() => { if (currentUser) setCurrentView('landing'); }}>
+              Back to Home
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-gray-400 py-6">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          <p className="text-sm">Probashi Card — Government of the People&apos;s Republic of Bangladesh</p>
+          <p className="text-xs mt-1 text-gray-500">প্রবাসী কার্ড — গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
 export default function ProbashiCardModule() {
   const { currentUser } = useAppStore();
 
-  if (!currentUser) return null;
+  if (!currentUser) {
+    return <ProbashiPublicLanding />;
+  }
 
   if (currentUser.role === 'admin') {
     return <AdminPanel />;

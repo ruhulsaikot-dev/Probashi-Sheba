@@ -992,6 +992,35 @@ const mockProbashiCards: ProbashiCardApplication[] = [
     cardTier: 'Standard',
     createdAt: '2025-03-14T10:00:00Z', updatedAt: '2025-03-15T10:00:00Z'
   },
+  {
+    id: 'pc5', userId: 'u4', fullName: 'Alam Mia', fatherName: 'Siraj Mia', motherName: 'Husna Ara',
+    gender: 'Male', dateOfBirth: '1990-07-22', nationality: 'Bangladeshi', nidNumber: '1990678901',
+    mobileNumber: '+966531112233', overseasAddress: 'Riyadh, Saudi Arabia',
+    passportNumber: 'GH7778899', visaWorkPermitNumber: 'SA-WP-2025-11223',
+    bmetRegistrationNumber: 'BMET-2025-56789', overseasEmploymentCertificate: 'OEC-2025-98765',
+    currentCountry: 'Saudi Arabia', employerName: 'Al Rajhi Construction Co.', jobCategory: 'Driving',
+    bankName: 'Sonali Bank', remittanceChannel: 'bank_transfer', monthlyRemittanceAmount: 2500, remittanceProof: 'RP-005',
+    passportCopy: 'uploaded', visaWorkPermitCopy: 'uploaded',
+    nidCopy: 'uploaded', passportSizePhoto: 'uploaded',
+    status: 'rejected', submittedAt: '2025-03-18T10:00:00Z', reviewedBy: 'u14', reviewedAt: '2025-03-20T10:00:00Z',
+    rejectionReason: 'BMET registration number could not be verified. Please re-apply with valid BMET registration.',
+    cardTier: 'Platinum',
+    createdAt: '2025-03-17T10:00:00Z', updatedAt: '2025-03-20T10:00:00Z'
+  },
+  {
+    id: 'pc6', userId: 'u1', fullName: 'Rahim Uddin', fatherName: 'Abdul Karim', motherName: 'Ayesha Begum',
+    gender: 'Male', dateOfBirth: '1992-05-15', nationality: 'Bangladeshi', nidNumber: '1992567890',
+    mobileNumber: '+966501234567', overseasAddress: 'Jeddah, Saudi Arabia',
+    passportNumber: 'AB1234567', visaWorkPermitNumber: 'SA-WP-2025-44556',
+    bmetRegistrationNumber: 'BMET-2025-67890', overseasEmploymentCertificate: 'OEC-2025-11111',
+    currentCountry: 'Saudi Arabia', employerName: 'Jeddah Gate Hotel', jobCategory: 'Construction',
+    bankName: 'Islami Bank Bangladesh', remittanceChannel: 'bank_transfer', monthlyRemittanceAmount: 600, remittanceProof: 'RP-006',
+    passportCopy: 'uploaded', visaWorkPermitCopy: 'uploaded',
+    nidCopy: 'uploaded', passportSizePhoto: 'uploaded',
+    status: 'submitted', submittedAt: '2025-03-25T10:00:00Z',
+    cardTier: 'Silver',
+    createdAt: '2025-03-24T10:00:00Z', updatedAt: '2025-03-25T10:00:00Z'
+  },
 ];
 
 // ============ ZUSTAND STORE ============
