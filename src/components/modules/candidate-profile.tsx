@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useAppStore, STATUS_COLORS, STATUS_LABELS, countryFlagsMap } from '@/lib/store';
+import { SKILL_OPTIONS, TRAINING_CATEGORIES } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,14 +12,41 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
-import { User, Mail, Phone, MapPin, Calendar, Shield, Briefcase, GraduationCap, Award, FileText, Upload, Download, Edit, Save, X } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Calendar, Shield, Briefcase, GraduationCap, Award, FileText, Upload, Download, Edit, Save, X, Plus, Check, Clock, ChevronRight } from 'lucide-react';
+
+const XIcon = X;
+
+// Workflow timeline steps
+const WORKFLOW_STEPS = [
+  { key: 'applied', label: 'Applied', icon: Briefcase },
+  { key: 'screening', label: 'Screening', icon: User },
+  { key: 'training_assigned', label: 'Training Assigned', icon: GraduationCap },
+  { key: 'training_completed', label: 'Training Completed', icon: Award },
+  { key: 'visa_assigned', label: 'Visa Processing', icon: Shield },
+  { key: 'ticket_assigned', label: 'Ticket Processing', icon: FileText },
+  { key: 'completed', label: 'Completed', icon: Check },
+] as const;
+
+function getWorkflowStepIndex(status: string): number {
+  const idx = WORKFLOW_STEPS.findIndex(s => s.key === status);
+  if (idx >= 0) return idx;
+  // Map related statuses to their step
+  if (status === 'training_required') return 1; // still in screening phase
+  if (status === 'visa_completed') return 4; // visa step done
+  if (status === 'ticket_completed') return 5; // ticket step done
+  if (status === 'rejected') return -1;
+  return 0;
+}
 
 export default function CandidateProfile() {
-  const { currentUser, updateUser, getApplicationsByCandidate, getEnrollmentsByCandidate, returnees, addNotification } = useAppStore();
+  const { currentUser, updateUser, getApplicationsByCandidate, getEnrollmentsByCandidate, getAssignmentsByCandidate, returnees, addNotification } = useAppStore();
 
   const [activeTab, setActiveTab] = useState('overview');
   const [editingPersonal, setEditingPersonal] = useState(false);
   const [editingPassport, setEditingPassport] = useState(false);
+  const [editingSkills, setEditingSkills] = useState(false);
+  const [editingExperience, setEditingExperience] = useState(false);
+  const [editingCategory, setEditingCategory] = useState(false);
 
   const [personalForm, setPersonalForm] = useState({
     name: '',
@@ -34,17 +62,85 @@ export default function CandidateProfile() {
     nationality: '',
   });
 
-  if (!currentUser) return null;
+  // Skills edit state
+  const [skillInput, setSkillInput] = useState('');
+  const [editedSkills, setEditedSkills] = useState<string[]>([]);
 
-  const applications = getApplicationsByCandidate(currentUser.id);
-  const enrollments = getEnrollmentsByCandidate(currentUser.id);
-  const returneeProfile = returnees.find(r => r.userId === currentUser.id);
+  // Experience edit state
+  const [editedExperience, setEditedExperience] = useState('');
+
+  // Category edit state
+  const [editedCategory, setEditedCategory] = useState('');
+
+  // Derived data - computed before early return to satisfy rules of hooks
+  const userId = currentUser?.id || '';
+  const applications = userId ? getApplicationsByCandidate(userId) : [];
+  const enrollments = userId ? getEnrollmentsByCandidate(userId) : [];
+  const assignments = userId ? getAssignmentsByCandidate(userId) : [];
+  const returneeProfile = currentUser ? returnees.find(r => r.userId === currentUser.id) : undefined;
+
+  // Profile completeness calculation
+  const completenessFields = useMemo(() => {
+    if (!currentUser) return [];
+    const fields = [
+      { name: 'Full Name', filled: !!currentUser.name },
+      { name: 'Email', filled: !!currentUser.email },
+      { name: 'Phone', filled: !!currentUser.phone },
+      { name: 'Date of Birth', filled: !!currentUser.dateOfBirth },
+      { name: 'Address', filled: !!currentUser.address },
+      { name: 'Passport Number', filled: !!currentUser.passportNo },
+      { name: 'Passport Expiry', filled: !!currentUser.passportExpiry },
+      { name: 'Nationality', filled: !!currentUser.nationality },
+      { name: 'Skills', filled: !!(currentUser.skills && currentUser.skills.length > 0) },
+      { name: 'Experience', filled: !!currentUser.experience },
+      { name: 'Preferred Category', filled: !!currentUser.preferredCategory },
+      { name: 'Documents', filled: !!(currentUser.documents && currentUser.documents.length > 0) },
+    ];
+    return fields;
+  }, [currentUser]);
+
+  const completenessPercentage = useMemo(() => {
+    if (completenessFields.length === 0) return 0;
+    const filledCount = completenessFields.filter(f => f.filled).length;
+    return Math.round((filledCount / completenessFields.length) * 100);
+  }, [completenessFields]);
+
+  const missingFields = useMemo(() => {
+    return completenessFields.filter(f => !f.filled).map(f => f.name);
+  }, [completenessFields]);
+
+  // Autocomplete suggestions for skills
+  const skillSuggestions = useMemo(() => {
+    if (!skillInput.trim()) return [];
+    const input = skillInput.trim().toLowerCase();
+    return SKILL_OPTIONS.filter(
+      s => s.toLowerCase().includes(input) && !editedSkills.includes(s)
+    ).slice(0, 8);
+  }, [skillInput, editedSkills]);
+
+  // Determine the most advanced workflow step across all applications
+  const mostAdvancedStepIndex = useMemo(() => {
+    if (applications.length === 0) return -1;
+    let maxIdx = -1;
+    for (const app of applications) {
+      const idx = getWorkflowStepIndex(app.status);
+      if (app.status !== 'rejected' && idx > maxIdx) {
+        maxIdx = idx;
+      }
+    }
+    return maxIdx;
+  }, [applications]);
+
+  if (!currentUser) return null;
 
   // Quick stats
   const totalApplications = applications.length;
   const inProgress = applications.filter(a => !['completed', 'rejected'].includes(a.status)).length;
   const trainingPrograms = enrollments.length;
   const completed = applications.filter(a => a.status === 'completed').length;
+
+  // Pending training assignments
+  const pendingAssignments = assignments.filter(a => a.status === 'pending' || a.status === 'course_assigned');
 
   // Initialize personal form when entering edit mode
   const startEditPersonal = () => {
@@ -103,6 +199,79 @@ export default function CandidateProfile() {
       createdAt: new Date().toISOString(),
     });
     setEditingPassport(false);
+  };
+
+  // Skills edit handlers
+  const startEditSkills = () => {
+    setEditedSkills([...(currentUser.skills || [])]);
+    setSkillInput('');
+    setEditingSkills(true);
+  };
+
+  const addSkill = (skill: string) => {
+    if (skill.trim() && !editedSkills.includes(skill.trim())) {
+      setEditedSkills([...editedSkills, skill.trim()]);
+    }
+    setSkillInput('');
+  };
+
+  const removeSkill = (skill: string) => {
+    setEditedSkills(editedSkills.filter(s => s !== skill));
+  };
+
+  const saveSkills = () => {
+    updateUser(currentUser.id, { skills: [...editedSkills] });
+    addNotification({
+      id: `notif-${Date.now()}`,
+      userId: currentUser.id,
+      title: 'Skills Updated',
+      message: 'Your skills have been updated successfully.',
+      type: 'success',
+      read: false,
+      createdAt: new Date().toISOString(),
+    });
+    setEditingSkills(false);
+    setSkillInput('');
+  };
+
+  // Experience edit handlers
+  const startEditExperience = () => {
+    setEditedExperience(currentUser.experience || '');
+    setEditingExperience(true);
+  };
+
+  const saveExperience = () => {
+    updateUser(currentUser.id, { experience: editedExperience });
+    addNotification({
+      id: `notif-${Date.now()}`,
+      userId: currentUser.id,
+      title: 'Experience Updated',
+      message: 'Your experience has been updated successfully.',
+      type: 'success',
+      read: false,
+      createdAt: new Date().toISOString(),
+    });
+    setEditingExperience(false);
+  };
+
+  // Category edit handlers
+  const startEditCategory = () => {
+    setEditedCategory(currentUser.preferredCategory || '');
+    setEditingCategory(true);
+  };
+
+  const saveCategory = () => {
+    updateUser(currentUser.id, { preferredCategory: editedCategory });
+    addNotification({
+      id: `notif-${Date.now()}`,
+      userId: currentUser.id,
+      title: 'Preferred Category Updated',
+      message: 'Your preferred category has been updated successfully.',
+      type: 'success',
+      read: false,
+      createdAt: new Date().toISOString(),
+    });
+    setEditingCategory(false);
   };
 
   // Get current workflow stage from applications
@@ -211,6 +380,39 @@ export default function CandidateProfile() {
 
         {/* ========== Tab 1: Overview ========== */}
         <TabsContent value="overview" className="space-y-4">
+          {/* Profile Completeness */}
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                  <Award className="h-4 w-4 text-emerald-600" />
+                  Profile Completeness
+                </h3>
+                <span className="text-sm font-bold text-emerald-600">{completenessPercentage}%</span>
+              </div>
+              <Progress value={completenessPercentage} className="h-2.5 mb-3" />
+              {missingFields.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs text-gray-500">Complete these to improve your profile:</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {missingFields.map(field => (
+                      <Badge key={field} variant="outline" className="text-xs border-amber-300 text-amber-700 bg-amber-50">
+                        <Plus className="h-3 w-3 mr-1" />
+                        {field}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {completenessPercentage === 100 && (
+                <p className="text-xs text-emerald-600 flex items-center gap-1">
+                  <Check className="h-3.5 w-3.5" />
+                  Your profile is complete! Great job.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Profile Overview Card */}
           <Card className="border-0 shadow-sm">
             <CardHeader>
@@ -294,6 +496,77 @@ export default function CandidateProfile() {
               </CardContent>
             </Card>
           </div>
+
+          {/* My Journey - Workflow Timeline */}
+          <Card className="border-0 shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                <ChevronRight className="h-5 w-5 text-emerald-600" />
+                My Journey
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {mostAdvancedStepIndex >= 0 ? (
+                <div className="flex flex-col">
+                  {WORKFLOW_STEPS.map((step, idx) => {
+                    const isCompleted = idx < mostAdvancedStepIndex;
+                    const isCurrent = idx === mostAdvancedStepIndex;
+                    const isFuture = idx > mostAdvancedStepIndex;
+                    const StepIcon = step.icon;
+
+                    return (
+                      <div key={step.key} className="flex items-start gap-3">
+                        {/* Circle + Line */}
+                        <div className="flex flex-col items-center">
+                          <div
+                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 border-2 transition-colors ${
+                              isCompleted
+                                ? 'bg-emerald-500 border-emerald-500'
+                                : isCurrent
+                                ? 'bg-white border-emerald-500 ring-2 ring-emerald-200'
+                                : 'bg-white border-gray-200'
+                            }`}
+                          >
+                            {isCompleted ? (
+                              <Check className="h-4 w-4 text-white" />
+                            ) : isCurrent ? (
+                              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                            ) : (
+                              <StepIcon className="h-3.5 w-3.5 text-gray-300" />
+                            )}
+                          </div>
+                          {idx < WORKFLOW_STEPS.length - 1 && (
+                            <div
+                              className={`w-0.5 h-8 ${
+                                isCompleted ? 'bg-emerald-400' : 'bg-gray-200'
+                              }`}
+                            />
+                          )}
+                        </div>
+                        {/* Label */}
+                        <div className={`pt-1 text-sm font-medium ${
+                          isCompleted ? 'text-emerald-700' : isCurrent ? 'text-emerald-600' : 'text-gray-400'
+                        }`}>
+                          {step.label}
+                          {isCurrent && (
+                            <span className="ml-2 text-xs font-normal text-emerald-500 bg-emerald-50 px-2 py-0.5 rounded-full">
+                              Current
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-6">
+                  <ChevronRight className="h-10 w-10 text-gray-300 mx-auto mb-2" />
+                  <p className="text-sm text-gray-400">No application journey yet.</p>
+                  <p className="text-xs text-gray-300 mt-1">Apply for a job to start your journey.</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* ========== Tab 2: Personal Info ========== */}
@@ -449,7 +722,7 @@ export default function CandidateProfile() {
         {/* ========== Tab 4: Skills & Experience ========== */}
         <TabsContent value="skills" className="space-y-4">
           <Card className="border-0 shadow-sm">
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg font-semibold flex items-center gap-2">
                 <Briefcase className="h-5 w-5 text-emerald-600" />
                 Skills & Experience
@@ -458,17 +731,89 @@ export default function CandidateProfile() {
             <CardContent className="space-y-6">
               {/* Skills */}
               <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-3">Skills</h3>
-                {currentUser.skills && currentUser.skills.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {currentUser.skills.map((skill, i) => (
-                      <Badge key={i} className="bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">
-                        {skill}
-                      </Badge>
-                    ))}
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-medium text-gray-500">Skills</h3>
+                  {!editingSkills && (
+                    <Button variant="outline" size="sm" onClick={startEditSkills}>
+                      <Edit className="h-4 w-4 mr-1" />
+                      Edit
+                    </Button>
+                  )}
+                </div>
+                {editingSkills ? (
+                  <div className="space-y-3">
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Input
+                          placeholder="Type a skill..."
+                          value={skillInput}
+                          onChange={e => setSkillInput(e.target.value)}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' && skillInput.trim()) {
+                              e.preventDefault();
+                              addSkill(skillInput.trim());
+                            }
+                          }}
+                        />
+                        {skillSuggestions.length > 0 && (
+                          <div className="absolute z-10 top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-40 overflow-y-auto">
+                            {skillSuggestions.map(suggestion => (
+                              <button
+                                key={suggestion}
+                                className="w-full text-left px-3 py-2 text-sm hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+                                onClick={() => addSkill(suggestion)}
+                              >
+                                {suggestion}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={() => { if (skillInput.trim()) addSkill(skillInput.trim()); }}
+                        className="bg-emerald-600 hover:bg-emerald-700"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    {editedSkills.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {editedSkills.map((skill, i) => (
+                          <Badge key={i} className="bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 pr-1.5">
+                            <span>{skill}</span>
+                            <button onClick={() => removeSkill(skill)} className="ml-1 hover:text-red-500">
+                              <XIcon className="h-3 w-3" />
+                            </button>
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={saveSkills} className="bg-emerald-600 hover:bg-emerald-700">
+                        <Save className="h-4 w-4 mr-1" />
+                        Save
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => { setEditingSkills(false); setSkillInput(''); }}>
+                        <X className="h-4 w-4 mr-1" />
+                        Cancel
+                      </Button>
+                    </div>
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-400">No skills listed yet.</p>
+                  <>
+                    {currentUser.skills && currentUser.skills.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {currentUser.skills.map((skill, i) => (
+                          <Badge key={i} className="bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">
+                            {skill}
+                          </Badge>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-400">No skills listed yet.</p>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -476,21 +821,85 @@ export default function CandidateProfile() {
 
               {/* Experience */}
               <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-2">Experience</h3>
-                <p className="text-sm text-gray-700">{currentUser.experience || 'No experience description provided.'}</p>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-medium text-gray-500">Experience</h3>
+                  {!editingExperience && (
+                    <Button variant="outline" size="sm" onClick={startEditExperience}>
+                      <Edit className="h-4 w-4 mr-1" />
+                      Edit
+                    </Button>
+                  )}
+                </div>
+                {editingExperience ? (
+                  <div className="space-y-3">
+                    <textarea
+                      className="w-full min-h-[100px] rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-y"
+                      placeholder="Describe your experience..."
+                      value={editedExperience}
+                      onChange={e => setEditedExperience(e.target.value)}
+                    />
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={saveExperience} className="bg-emerald-600 hover:bg-emerald-700">
+                        <Save className="h-4 w-4 mr-1" />
+                        Save
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => setEditingExperience(false)}>
+                        <X className="h-4 w-4 mr-1" />
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-gray-700">{currentUser.experience || 'No experience description provided.'}</p>
+                )}
               </div>
 
               <Separator />
 
               {/* Preferred Category */}
               <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-2">Preferred Category</h3>
-                {currentUser.preferredCategory ? (
-                  <Badge className="bg-emerald-100 text-emerald-800 border-0 text-sm py-1 px-3">
-                    {currentUser.preferredCategory}
-                  </Badge>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-medium text-gray-500">Preferred Category</h3>
+                  {!editingCategory && (
+                    <Button variant="outline" size="sm" onClick={startEditCategory}>
+                      <Edit className="h-4 w-4 mr-1" />
+                      Edit
+                    </Button>
+                  )}
+                </div>
+                {editingCategory ? (
+                  <div className="space-y-3">
+                    <select
+                      className="w-full h-9 rounded-md border border-gray-200 bg-white px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                      value={editedCategory}
+                      onChange={e => setEditedCategory(e.target.value)}
+                    >
+                      <option value="">Select a category</option>
+                      {TRAINING_CATEGORIES.map(cat => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </select>
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={saveCategory} className="bg-emerald-600 hover:bg-emerald-700">
+                        <Save className="h-4 w-4 mr-1" />
+                        Save
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => setEditingCategory(false)}>
+                        <X className="h-4 w-4 mr-1" />
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
                 ) : (
-                  <p className="text-sm text-gray-400">No preferred category set.</p>
+                  <>
+                    {currentUser.preferredCategory ? (
+                      <Badge className="bg-emerald-100 text-emerald-800 border-0 text-sm py-1 px-3">
+                        {currentUser.preferredCategory}
+                      </Badge>
+                    ) : (
+                      <p className="text-sm text-gray-400">No preferred category set.</p>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -554,6 +963,72 @@ export default function CandidateProfile() {
 
         {/* ========== Tab 5: Training ========== */}
         <TabsContent value="training" className="space-y-4">
+          {/* Pending Training Assignments */}
+          {pendingAssignments.length > 0 && (
+            <Card className="border-0 shadow-sm border-l-4 border-l-amber-400">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <Clock className="h-5 w-5 text-amber-500" />
+                  Pending Training Assignments
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4 max-h-96 overflow-y-auto pr-1" style={{ scrollbarWidth: 'thin', scrollbarColor: '#d1d5db transparent' }}>
+                  {pendingAssignments.map(assignment => (
+                    <div key={assignment.id} className="border border-amber-200 rounded-lg p-4 bg-amber-50/50 hover:border-amber-300 transition-colors">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
+                        <div>
+                          <h4 className="font-medium text-sm text-amber-900">{assignment.requiredSkill}</h4>
+                          <p className="text-xs text-amber-600 mt-0.5">
+                            Job: {assignment.job?.title || 'Unknown Job'}
+                          </p>
+                        </div>
+                        <Badge className={`border-0 text-xs shrink-0 ${
+                          assignment.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
+                        }`}>
+                          {assignment.status === 'pending' ? '⏳ Pending' : '📋 Course Assigned'}
+                        </Badge>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div className="flex items-center gap-1.5 text-gray-600">
+                          <Briefcase className="h-3.5 w-3.5 text-amber-500" />
+                          <span className="text-gray-500">Recruiter:</span>
+                          <span className="font-medium">{assignment.recruiter?.name || assignment.recruiterId}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-gray-600">
+                          <GraduationCap className="h-3.5 w-3.5 text-amber-500" />
+                          <span className="text-gray-500">Training Agency:</span>
+                          <span className="font-medium">{assignment.trainingAgency?.name || assignment.trainingAgencyId}</span>
+                        </div>
+                        {assignment.deadline && (
+                          <div className="flex items-center gap-1.5 text-gray-600">
+                            <Calendar className="h-3.5 w-3.5 text-amber-500" />
+                            <span className="text-gray-500">Deadline:</span>
+                            <span className="font-medium">{new Date(assignment.deadline).toLocaleDateString()}</span>
+                          </div>
+                        )}
+                        {assignment.remarks && (
+                          <div className="flex items-center gap-1.5 text-gray-600">
+                            <FileText className="h-3.5 w-3.5 text-amber-500" />
+                            <span className="text-gray-500">Remarks:</span>
+                            <span className="font-medium">{assignment.remarks}</span>
+                          </div>
+                        )}
+                      </div>
+                      {assignment.course && (
+                        <div className="mt-2 pt-2 border-t border-amber-200 text-xs text-amber-700">
+                          <span className="text-gray-500">Assigned Course:</span>{' '}
+                          <span className="font-medium">{assignment.course.title}</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Training Enrollments */}
           <Card className="border-0 shadow-sm">
             <CardHeader>
               <CardTitle className="text-lg font-semibold flex items-center gap-2">

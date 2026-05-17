@@ -11,19 +11,26 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { GraduationCap, Users, CheckCircle, Clock, Award, BookOpen, Plus, Eye, Star, MessageSquare, Download, Upload, ToggleLeft, ToggleRight, Building2, Play, FileText, ClipboardList, Trash2, PlusCircle } from 'lucide-react';
+import { GraduationCap, Users, CheckCircle, Clock, Award, BookOpen, Plus, Eye, Star, MessageSquare, Download, Upload, ToggleLeft, ToggleRight, Building2, Play, FileText, ClipboardList, Trash2, PlusCircle, LayoutGrid, List, Search, ArrowUpDown, AlertTriangle } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 export default function TrainingDashboard() {
   const { currentUser, getCoursesByAgency, getEnrollmentsByAgency, getAssignmentsByAgency, addTrainingCourse, updateTrainingCourse,
-          updateTrainingEnrollment, updateTrainingAssignment, addTrainingEnrollment, addNotification, users } = useAppStore();
+          updateTrainingEnrollment, updateTrainingAssignment, addTrainingEnrollment, addNotification, users,
+          trainingEnrollments, updateApplication, applications, jobs } = useAppStore();
   const [showCreateCourse, setShowCreateCourse] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<TrainingCourse | null>(null);
   const [selectedEnrollment, setSelectedEnrollment] = useState<TrainingEnrollment | null>(null);
   const [editingCourse, setEditingCourse] = useState<TrainingCourse | null>(null);
   const [selectedAssignment, setSelectedAssignment] = useState<TrainingAssignment | null>(null);
+  const [activeTab, setActiveTab] = useState('assigned');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('date');
+  const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
+  const [confirmAction, setConfirmAction] = useState<{ type: 'start' | 'complete'; assignmentId: string; assignmentName: string } | null>(null);
 
   if (!currentUser) return null;
 
@@ -41,6 +48,109 @@ export default function TrainingDashboard() {
     { label: 'Total Enrolled', value: totalEnrolled, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
     { label: 'Completed', value: completedEnrollments, icon: Award, color: 'text-amber-600', bg: 'bg-amber-50' },
   ];
+
+  // --- Assignment Lifecycle Handlers ---
+  const notify = (userId: string, title: string, message: string, type: 'info' | 'success' | 'warning' = 'info') => {
+    addNotification({ id: 'n' + Date.now() + Math.random(), userId, title, message, type, read: false, createdAt: new Date().toISOString() });
+  };
+
+  const handleStartTraining = (assignmentId: string) => {
+    const now = new Date().toISOString();
+    updateTrainingAssignment(assignmentId, {
+      status: 'in_progress',
+      startDate: now,
+      updatedAt: now,
+    });
+    const assignment = myAssignments.find(a => a.id === assignmentId);
+    if (assignment) {
+      notify(assignment.candidateId, 'Training Started', `Your training for "${assignment.course?.title || assignment.requiredSkill}" has started.`, 'info');
+      notify(assignment.recruiterId, 'Candidate Training Started', `${assignment.candidate?.name || 'Candidate'} has started training for "${assignment.course?.title || assignment.requiredSkill}".`, 'info');
+    }
+    setConfirmAction(null);
+  };
+
+  const handleMarkCompleted = (assignmentId: string) => {
+    const now = new Date().toISOString();
+    updateTrainingAssignment(assignmentId, {
+      status: 'completed',
+      endDate: now,
+      updatedAt: now,
+    });
+    const assignment = myAssignments.find(a => a.id === assignmentId);
+    if (assignment) {
+      notify(assignment.candidateId, 'Training Completed', `Your training for "${assignment.course?.title || assignment.requiredSkill}" has been marked as completed.`, 'success');
+      notify(assignment.recruiterId, 'Candidate Training Completed', `${assignment.candidate?.name || 'Candidate'} has completed training for "${assignment.course?.title || assignment.requiredSkill}". You can now proceed with visa processing.`, 'success');
+      // Update related application status to training_completed
+      const relatedApp = applications.find(a => a.candidateId === assignment.candidateId && a.trainingAgencyId === currentUser.id);
+      if (relatedApp) {
+        updateApplication(relatedApp.id, { status: 'training_completed', trainingStatus: 'completed', updatedAt: now });
+      }
+    }
+    setConfirmAction(null);
+  };
+
+  const handleViewEnrollment = (assignment: TrainingAssignment) => {
+    const enrollment = myEnrollments.find(e => e.candidateId === assignment.candidateId && e.courseId === assignment.assignedCourseId);
+    if (enrollment) {
+      setSelectedEnrollment(enrollment);
+      setActiveTab('enrollments');
+    }
+  };
+
+  const getRelatedEnrollment = (assignment: TrainingAssignment) => {
+    if (!assignment.assignedCourseId) return null;
+    return myEnrollments.find(e => e.candidateId === assignment.candidateId && e.courseId === assignment.assignedCourseId) || null;
+  };
+
+  // --- Filtered & Sorted Assignments ---
+  const filteredAssignments = (() => {
+    let result = [...myAssignments];
+    // Status filter
+    if (statusFilter !== 'all') {
+      result = result.filter(a => a.status === statusFilter);
+    }
+    // Search by candidate name
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(a => a.candidate?.name?.toLowerCase().includes(q));
+    }
+    // Sort
+    result.sort((a, b) => {
+      if (sortBy === 'date') {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      } else if (sortBy === 'deadline') {
+        const da = a.deadline ? new Date(a.deadline).getTime() : Infinity;
+        const db = b.deadline ? new Date(b.deadline).getTime() : Infinity;
+        return da - db;
+      } else if (sortBy === 'status') {
+        const order = ['pending', 'course_assigned', 'in_progress', 'completed'];
+        return order.indexOf(a.status) - order.indexOf(b.status);
+      }
+      return 0;
+    });
+    return result;
+  })();
+
+  // --- Assignment Status Helpers ---
+  const statusLabel = (status: string) => {
+    if (status === 'course_assigned') return 'Course Assigned';
+    if (status === 'in_progress') return 'In Progress';
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  };
+
+  const statusBadgeClass = (status: string) => {
+    if (status === 'pending') return 'bg-yellow-100 text-yellow-800';
+    if (status === 'course_assigned') return 'bg-blue-100 text-blue-800';
+    if (status === 'in_progress') return 'bg-purple-100 text-purple-800';
+    return 'bg-emerald-100 text-emerald-800';
+  };
+
+  const statusColumnBg = (status: string) => {
+    if (status === 'pending') return 'bg-yellow-50 text-yellow-800';
+    if (status === 'course_assigned') return 'bg-blue-50 text-blue-800';
+    if (status === 'in_progress') return 'bg-purple-50 text-purple-800';
+    return 'bg-emerald-50 text-emerald-800';
+  };
 
   return (
     <div className="space-y-6">
@@ -68,7 +178,7 @@ export default function TrainingDashboard() {
         ))}
       </div>
 
-      <Tabs defaultValue="assigned" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="flex-wrap">
           <TabsTrigger value="assigned">Assigned Candidates ({myAssignments.length})</TabsTrigger>
           <TabsTrigger value="courses">Course Management ({myCourses.length})</TabsTrigger>

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle, Globe, UserCheck, XCircle, IdCard, CreditCard, Eye, Printer } from 'lucide-react';
+import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle, Globe, UserCheck, XCircle, IdCard, CreditCard, Eye, Printer, Bell, Calendar, Users, AlertTriangle, ClipboardList } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -16,7 +16,8 @@ import { BMETRegistrationStatus } from '@/components/modules/bmet-smart-card';
 export default function CandidateDashboard() {
   const { currentUser, getApplicationsByCandidate, setCurrentView, setSelectedJobId, getJobById,
           getEnrollmentsByCandidate, setSelectedTrainingId, updateTrainingEnrollment, addNotification,
-          returnees, bmetRegistrations, getBMETRegistrationsByUser, probashiCards, getProbashiCardsByUser } = useAppStore();
+          returnees, bmetRegistrations, getBMETRegistrationsByUser, probashiCards, getProbashiCardsByUser,
+          getAssignmentsByCandidate, trainingAssignments } = useAppStore();
   const [showFeedback, setShowFeedback] = useState<string | null>(null);
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackRating, setFeedbackRating] = useState(0);
@@ -26,6 +27,7 @@ export default function CandidateDashboard() {
 
   const applications = getApplicationsByCandidate(currentUser.id);
   const trainingEnrollments = getEnrollmentsByCandidate(currentUser.id);
+  const myTrainingAssignments = getAssignmentsByCandidate(currentUser.id);
   const myReturneeProfile = returnees.find(r => r.userId === currentUser.id);
   const myBMETRegistrations = getBMETRegistrationsByUser(currentUser.id);
   const myProbashiCards = getProbashiCardsByUser(currentUser.id);
@@ -75,7 +77,7 @@ export default function CandidateDashboard() {
       <Tabs defaultValue="applications" className="space-y-4">
         <TabsList>
           <TabsTrigger value="applications">My Applications ({applications.length})</TabsTrigger>
-          <TabsTrigger value="training">My Training ({trainingEnrollments.length})</TabsTrigger>
+          <TabsTrigger value="training">My Training ({trainingEnrollments.length + myTrainingAssignments.length})</TabsTrigger>
           <TabsTrigger value="bmet">BMET Registration {myBMETRegistrations.length > 0 ? (myBMETRegistrations.some(r => r.status === 'approved') ? '✅' : myBMETRegistrations.some(r => r.status === 'under_review') ? '⏳' : '') : ''}</TabsTrigger>
           <TabsTrigger value="probashi">Probashi Card {myProbashiCards.length > 0 ? (myProbashiCards.some(c => c.status === 'card_generated') ? '✅' : myProbashiCards.some(c => c.status === 'under_review' || c.status === 'submitted') ? '⏳' : '') : ''}</TabsTrigger>
           <TabsTrigger value="returnee">Returnee Profile {myReturneeProfile ? (myReturneeProfile.approvalStatus === 'pending' ? '⏳' : myReturneeProfile.approvalStatus === 'approved' ? '✅' : '❌') : ''}</TabsTrigger>
@@ -276,11 +278,30 @@ export default function CandidateDashboard() {
                           <WorkflowStep label="Applied" done={true} active={app.status === 'applied'} />
                           <WorkflowStep label="Screening" done={currentStepIdx >= 1} active={app.status === 'screening'} />
                           {app.trainingRequired && (
-                            <WorkflowStep label="Training" done={['training_completed', 'visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)} active={['training_required', 'training_assigned'].includes(app.status)} />
+                            <WorkflowStep
+                              label="Training Assigned"
+                              done={['training_completed', 'visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)}
+                              active={['training_required', 'training_assigned'].includes(app.status)}
+                              subText={(() => {
+                                const relatedAssignment = myTrainingAssignments.find((a: any) => a.jobId === app.jobId);
+                                if (relatedAssignment) {
+                                  const agencyName = relatedAssignment.trainingAgency?.name || relatedAssignment.trainingAgency?.agency || relatedAssignment.trainingAgencyId;
+                                  return `Agency: ${agencyName}`;
+                                }
+                                return undefined;
+                              })()}
+                            />
                           )}
-                          <WorkflowStep label="Visa" done={['visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)} active={app.status === 'visa_assigned'} />
+                          {app.trainingRequired && (
+                            <WorkflowStep
+                              label="Training Completed"
+                              done={['visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)}
+                              active={app.status === 'training_completed'}
+                            />
+                          )}
+                          <WorkflowStep label="Visa" done={['visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)} active={['visa_assigned', 'visa_processing'].includes(app.status)} />
                           <WorkflowStep label="Ticket" done={['ticket_completed', 'completed'].includes(app.status)} active={app.status === 'ticket_assigned'} />
-                          <WorkflowStep label="Complete" done={app.status === 'completed'} active={false} />
+                          <WorkflowStep label="Completed" done={app.status === 'completed'} active={false} />
                         </div>
                       </div>
                     );
@@ -302,7 +323,7 @@ export default function CandidateDashboard() {
               </Button>
             </div>
 
-            {trainingEnrollments.length === 0 ? (
+            {trainingEnrollments.length === 0 && myTrainingAssignments.length === 0 ? (
               <Card className="border-0 shadow-sm">
                 <CardContent className="py-12 text-center">
                   <GraduationCap className="h-12 w-12 text-gray-300 mx-auto mb-3" />
@@ -315,6 +336,110 @@ export default function CandidateDashboard() {
               </Card>
             ) : (
               <div className="space-y-4">
+                {/* ===== Training Assignments Section ===== */}
+                {myTrainingAssignments.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <ClipboardList className="h-5 w-5 text-amber-600" />
+                      <h4 className="font-semibold text-gray-900">📋 Training Assignments</h4>
+                      <Badge className="bg-amber-100 text-amber-700">{myTrainingAssignments.length}</Badge>
+                    </div>
+                    {myTrainingAssignments.map((assignment: any) => {
+                      const isDeadlinePassed = assignment.deadline && new Date(assignment.deadline) < new Date();
+                      const isDeadlineApproaching = assignment.deadline && !isDeadlinePassed &&
+                        (new Date(assignment.deadline).getTime() - new Date().getTime()) < 7 * 24 * 60 * 60 * 1000;
+                      const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
+                        pending: { label: 'Awaiting Course Assignment', color: 'text-yellow-700', bg: 'bg-yellow-100' },
+                        course_assigned: { label: 'Course Assigned', color: 'text-blue-700', bg: 'bg-blue-100' },
+                        in_progress: { label: 'Training In Progress', color: 'text-purple-700', bg: 'bg-purple-100' },
+                        completed: { label: 'Training Completed', color: 'text-emerald-700', bg: 'bg-emerald-100' },
+                      };
+                      const statusConf = statusConfig[assignment.status] || statusConfig.pending;
+                      const recruiterName = assignment.recruiter?.name || assignment.recruiter?.agency || 'Unknown Agency';
+                      const trainingAgencyName = assignment.trainingAgency?.name || assignment.trainingAgency?.agency || 'Pending Assignment';
+                      const courseName = assignment.course?.title || assignment.assignedCourseId;
+
+                      return (
+                        <Card key={assignment.id} className="border-0 shadow-sm border-l-4 border-l-amber-400 bg-amber-50/30">
+                          <CardContent className="p-5">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                              <div className="flex items-start gap-3">
+                                <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
+                                  <ClipboardList className="h-5 w-5 text-amber-600" />
+                                </div>
+                                <div>
+                                  <h4 className="font-semibold text-gray-900">{assignment.requiredSkill}</h4>
+                                  <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
+                                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> Recruiter: {recruiterName}</span>
+                                    <span>•</span>
+                                    <span className="flex items-center gap-1"><GraduationCap className="h-3 w-3" /> Training: {trainingAgencyName}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <Badge className={`${statusConf.bg} ${statusConf.color}`}>
+                                {statusConf.label}
+                              </Badge>
+                            </div>
+
+                            {/* Deadline & Warnings */}
+                            {assignment.deadline && (
+                              <div className={`flex items-center gap-2 text-sm mb-3 ${isDeadlinePassed ? 'text-red-700' : isDeadlineApproaching ? 'text-amber-700' : 'text-gray-600'}`}>
+                                <Calendar className="h-4 w-4" />
+                                <span>Deadline: {new Date(assignment.deadline).toLocaleDateString()}</span>
+                                {isDeadlinePassed && (
+                                  <span className="flex items-center gap-1 text-xs font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
+                                    🔴 Deadline passed
+                                  </span>
+                                )}
+                                {isDeadlineApproaching && !isDeadlinePassed && (
+                                  <span className="flex items-center gap-1 text-xs font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
+                                    ⚠️ Deadline approaching
+                                  </span>
+                                )}
+                              </div>
+                            )}
+
+                            {/* Remarks */}
+                            {assignment.remarks && (
+                              <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 mb-3">
+                                <p className="text-xs text-amber-800"><strong>Remarks:</strong> {assignment.remarks}</p>
+                              </div>
+                            )}
+
+                            {/* Assigned Course Details */}
+                            {(assignment.status === 'course_assigned' || assignment.status === 'in_progress' || assignment.status === 'completed') && courseName && (
+                              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                                <div className="bg-white/70 rounded-lg p-2">
+                                  <p className="text-xs text-gray-500">Course</p>
+                                  <p className="font-semibold text-sm truncate">{courseName}</p>
+                                </div>
+                                {assignment.assignedBatch && (
+                                  <div className="bg-white/70 rounded-lg p-2">
+                                    <p className="text-xs text-gray-500">Batch</p>
+                                    <p className="font-semibold text-sm">{assignment.assignedBatch}</p>
+                                  </div>
+                                )}
+                                {assignment.startDate && (
+                                  <div className="bg-white/70 rounded-lg p-2">
+                                    <p className="text-xs text-gray-500">Start Date</p>
+                                    <p className="font-semibold text-sm">{new Date(assignment.startDate).toLocaleDateString()}</p>
+                                  </div>
+                                )}
+                                {assignment.endDate && (
+                                  <div className="bg-white/70 rounded-lg p-2">
+                                    <p className="text-xs text-gray-500">End Date</p>
+                                    <p className="font-semibold text-sm">{new Date(assignment.endDate).toLocaleDateString()}</p>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                )}
+
                 {/* Status summary */}
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                   {[
@@ -334,8 +459,12 @@ export default function CandidateDashboard() {
                 {/* Enrollment Cards */}
                 {trainingEnrollments.map(enrollment => {
                   const course = enrollment.course;
-                  const totalLessons = course?.curriculum?.reduce((a, m) => a + m.lessons.length, 0) || 0;
+                  const totalLessons = course?.curriculum?.reduce((a: number, m: any) => a + m.lessons.length, 0) || 0;
                   const completedLessonsCount = enrollment.completedLessons?.length || 0;
+                  const relatedAssignment = enrollment.enrollmentType === 'recruiter_assigned'
+                    ? trainingAssignments.find((a: any) => a.candidateId === currentUser.id && a.assignedCourseId === enrollment.courseId)
+                    : null;
+                  const recruiterAgencyName = relatedAssignment?.recruiter?.name || relatedAssignment?.recruiter?.agency;
 
                   return (
                     <Card key={enrollment.id} className="border-0 shadow-sm border-l-4 border-l-purple-400">
@@ -356,6 +485,11 @@ export default function CandidateDashboard() {
                                 </>
                               )}
                             </div>
+                            {recruiterAgencyName && (
+                              <p className="text-xs text-amber-700 mt-1 flex items-center gap-1">
+                                <Users className="h-3 w-3" /> Assigned by: {recruiterAgencyName}
+                              </p>
+                            )}
                             {enrollment.batch && <p className="text-xs text-gray-400 mt-1">Batch: {enrollment.batch}</p>}
                           </div>
                           <Badge className={`${STATUS_COLORS[enrollment.status] || 'bg-gray-100 text-gray-800'}`}>
@@ -435,7 +569,23 @@ export default function CandidateDashboard() {
                               <MessageSquare className="h-3 w-3" /> Feedback submitted
                             </div>
                           )}
-                          {enrollment.status !== 'ongoing' && enrollment.status !== 'approved' && (
+                          {(enrollment.status === 'completed' || enrollment.status === 'certified') && relatedAssignment && (
+                            <Button size="sm" variant="outline" className="text-amber-600 border-amber-200 hover:bg-amber-50"
+                              onClick={() => {
+                                addNotification({
+                                  id: `notif-${Date.now()}`,
+                                  userId: relatedAssignment.recruiterId,
+                                  title: 'Training Completed',
+                                  message: `${currentUser.name} has completed the training for ${course?.title || relatedAssignment?.requiredSkill || 'the assigned course'}.`,
+                                  type: 'training_completed',
+                                  read: false,
+                                  createdAt: new Date().toISOString(),
+                                });
+                              }}>
+                              <Bell className="h-3 w-3 mr-1" /> Notify Recruiter
+                            </Button>
+                          )}
+                          {enrollment.status !== 'ongoing' && enrollment.status !== 'approved' && enrollment.status !== 'completed' && enrollment.status !== 'certified' && (
                             <Button size="sm" variant="ghost" className="text-purple-600"
                               onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
                               View Course
@@ -703,15 +853,20 @@ export default function CandidateDashboard() {
   );
 }
 
-function WorkflowStep({ label, done, active }: { label: string; done: boolean; active: boolean }) {
+function WorkflowStep({ label, done, active, subText }: { label: string; done: boolean; active: boolean; subText?: string }) {
   return (
-    <div className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${
+    <div className={`flex flex-col px-2 py-1 rounded text-xs font-medium transition-all ${
       done ? 'bg-emerald-100 text-emerald-700' :
-      active ? 'bg-yellow-100 text-yellow-700 ring-2 ring-yellow-300' :
+      active ? 'bg-yellow-100 text-yellow-700 ring-2 ring-yellow-300 animate-pulse' :
       'bg-gray-100 text-gray-400'
-    }`}>
-      {done ? <CheckCircle2 className="h-3 w-3" /> : <div className="h-3 w-3 rounded-full border border-current" />}
-      <span>{label}</span>
+    }`} title={subText}>
+      <div className="flex items-center gap-1">
+        {done ? <CheckCircle2 className="h-3 w-3" /> : <div className="h-3 w-3 rounded-full border border-current" />}
+        <span>{label}</span>
+      </div>
+      {subText && (
+        <span className="text-[10px] opacity-70 leading-tight mt-0.5">{subText}</span>
+      )}
     </div>
   );
 }
