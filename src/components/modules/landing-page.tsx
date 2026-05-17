@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star, Calendar, X, IdCard, Send, Sparkles, ArrowRightLeft, Wallet, Heart, Stethoscope, Video, Pill, FlaskConical, Phone } from 'lucide-react';
+import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star, Calendar, X, IdCard, Send, Sparkles, ArrowRightLeft, Wallet, Heart, Stethoscope, Video, Pill, FlaskConical, Phone, CreditCard, Plane, DollarSign } from 'lucide-react';
 import type { Job } from '@/lib/types';
 
 export default function LandingPage() {

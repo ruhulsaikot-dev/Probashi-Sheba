@@ -198,67 +198,240 @@ export default function TrainingDashboard() {
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-3">
-              {myAssignments.map(assignment => (
-                <Card key={assignment.id} className="border-0 shadow-sm">
-                  <CardContent className="p-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                      <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-semibold text-sm shrink-0">
-                          {assignment.candidate?.name?.charAt(0) || '?'}
+            <>
+              {/* Filter & View Controls */}
+              <div className="flex flex-col sm:flex-row gap-3 mb-4">
+                <div className="flex-1 flex flex-wrap gap-2 items-center">
+                  <div className="relative flex-1 min-w-[180px] max-w-xs">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Input
+                      placeholder="Search candidates..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-9 h-9"
+                    />
+                  </div>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-[170px] h-9">
+                      <SelectValue placeholder="Filter by status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Statuses</SelectItem>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="course_assigned">Course Assigned</SelectItem>
+                      <SelectItem value="in_progress">In Progress</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger className="w-[160px] h-9">
+                      <ArrowUpDown className="h-3 w-3 mr-1" />
+                      <SelectValue placeholder="Sort by" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="date">Date (Newest)</SelectItem>
+                      <SelectItem value="deadline">Deadline (Soonest)</SelectItem>
+                      <SelectItem value="status">Status</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
+                  <Button
+                    size="sm"
+                    variant={viewMode === 'list' ? 'default' : 'ghost'}
+                    className={`h-8 px-3 ${viewMode === 'list' ? 'bg-white shadow-sm' : ''}`}
+                    onClick={() => setViewMode('list')}
+                  >
+                    <List className="h-4 w-4 mr-1" /> List
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={viewMode === 'kanban' ? 'default' : 'ghost'}
+                    className={`h-8 px-3 ${viewMode === 'kanban' ? 'bg-white shadow-sm' : ''}`}
+                    onClick={() => setViewMode('kanban')}
+                  >
+                    <LayoutGrid className="h-4 w-4 mr-1" /> Kanban
+                  </Button>
+                </div>
+              </div>
+
+              {/* List View */}
+              {viewMode === 'list' && (
+                <div className="space-y-3">
+                  {filteredAssignments.map(assignment => {
+                    const enrollment = getRelatedEnrollment(assignment);
+                    return (
+                      <Card key={assignment.id} className="border-0 shadow-sm">
+                        <CardContent className="p-4">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                            <div className="flex items-start gap-3">
+                              <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-semibold text-sm shrink-0">
+                                {assignment.candidate?.name?.charAt(0) || '?'}
+                              </div>
+                              <div>
+                                <h4 className="font-semibold text-gray-900">{assignment.candidate?.name || 'Unknown'}</h4>
+                                <p className="text-sm text-gray-500">{assignment.candidate?.passportNo && `Passport: ${assignment.candidate.passportNo}`}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <Badge className={statusBadgeClass(assignment.status)}>
+                                {statusLabel(assignment.status)}
+                              </Badge>
+                              {assignment.status === 'pending' && (
+                                <Button size="sm" className="bg-purple-600 hover:bg-purple-700" onClick={() => setSelectedAssignment(assignment)}>
+                                  <BookOpen className="h-3 w-3 mr-1" /> Assign Course
+                                </Button>
+                              )}
+                              {assignment.status === 'course_assigned' && (
+                                <Button size="sm" className="bg-purple-600 hover:bg-purple-700" onClick={() => setConfirmAction({ type: 'start', assignmentId: assignment.id, assignmentName: assignment.candidate?.name || 'Unknown' })}>
+                                  <Play className="h-3 w-3 mr-1" /> Start Training
+                                </Button>
+                              )}
+                              {assignment.status === 'in_progress' && (
+                                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setConfirmAction({ type: 'complete', assignmentId: assignment.id, assignmentName: assignment.candidate?.name || 'Unknown' })}>
+                                  <CheckCircle className="h-3 w-3 mr-1" /> Mark Completed
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                            <div>
+                              <span className="text-gray-400 text-xs">Job Category</span>
+                              <p className="font-medium">{assignment.job?.category || assignment.job?.title || '-'}</p>
+                            </div>
+                            <div>
+                              <span className="text-gray-400 text-xs">Applied Position</span>
+                              <p className="font-medium">{assignment.job?.title || '-'}</p>
+                            </div>
+                            <div>
+                              <span className="text-gray-400 text-xs">Recruiter Agency</span>
+                              <p className="font-medium">{assignment.recruiter?.agency || assignment.recruiter?.name || '-'}</p>
+                            </div>
+                            <div>
+                              <span className="text-gray-400 text-xs">Required Skill</span>
+                              <p className="font-medium">{assignment.requiredSkill}</p>
+                            </div>
+                          </div>
+                          {(assignment.deadline || assignment.assignedBatch || assignment.course) && (
+                            <div className="flex gap-4 text-sm text-gray-500 mt-2 pt-2 border-t">
+                              {assignment.deadline && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Deadline: {new Date(assignment.deadline).toLocaleDateString()}</span>}
+                              {assignment.assignedBatch && <span>Batch: {assignment.assignedBatch}</span>}
+                              {assignment.course && <span>Course: {assignment.course.title}</span>}
+                            </div>
+                          )}
+                          {/* Enrollment Progress Cross-Reference */}
+                          {enrollment && (
+                            <div className="flex items-center gap-3 mt-3 pt-3 border-t">
+                              <span className="text-xs text-gray-500 shrink-0">Enrollment:</span>
+                              <div className="flex-1 flex items-center gap-2">
+                                <div className="flex-1 bg-gray-100 rounded-full h-2 max-w-[120px]">
+                                  <div className={`h-2 rounded-full ${enrollment.progress === 100 ? 'bg-emerald-500' : 'bg-purple-500'}`} style={{ width: `${enrollment.progress}%` }}></div>
+                                </div>
+                                <span className="text-xs font-medium text-gray-600">{enrollment.progress}%</span>
+                                <Badge className={`${STATUS_COLORS[enrollment.status] || 'bg-gray-100 text-gray-800'} text-[10px] px-1.5 py-0`}>
+                                  {STATUS_LABELS[enrollment.status] || enrollment.status}
+                                </Badge>
+                              </div>
+                              <Button size="sm" variant="ghost" className="h-7 text-xs text-purple-600 hover:text-purple-800" onClick={() => handleViewEnrollment(assignment)}>
+                                <Eye className="h-3 w-3 mr-1" /> View Enrollment
+                              </Button>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                  {filteredAssignments.length === 0 && (
+                    <Card className="border-0 shadow-sm">
+                      <CardContent className="py-8 text-center">
+                        <Search className="h-8 w-8 text-gray-300 mx-auto mb-2" />
+                        <p className="text-gray-400">No assignments match your filters.</p>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              )}
+
+              {/* Kanban View */}
+              {viewMode === 'kanban' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {(['pending', 'course_assigned', 'in_progress', 'completed'] as const).map(status => {
+                    const statusAssignments = filteredAssignments.filter(a => a.status === status);
+                    return (
+                      <div key={status} className="flex flex-col">
+                        <div className={`rounded-t-xl px-4 py-3 font-semibold text-sm flex items-center justify-between ${statusColumnBg(status)}`}>
+                          <span>{statusLabel(status)}</span>
+                          <Badge variant="secondary" className="text-xs bg-white/60">{statusAssignments.length}</Badge>
                         </div>
-                        <div>
-                          <h4 className="font-semibold text-gray-900">{assignment.candidate?.name || 'Unknown'}</h4>
-                          <p className="text-sm text-gray-500">{assignment.candidate?.passportNo && `Passport: ${assignment.candidate.passportNo}`}</p>
+                        <div className="border border-t-0 rounded-b-xl p-3 space-y-3 min-h-[200px] bg-gray-50/50 max-h-[70vh] overflow-y-auto">
+                          {statusAssignments.length === 0 ? (
+                            <p className="text-xs text-gray-400 text-center py-4">No assignments</p>
+                          ) : (
+                            statusAssignments.map(assignment => {
+                              const enrollment = getRelatedEnrollment(assignment);
+                              return (
+                                <Card key={assignment.id} className="shadow-sm border">
+                                  <CardContent className="p-3">
+                                    <div className="flex items-center gap-2 mb-2">
+                                      <div className="w-7 h-7 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-semibold text-xs shrink-0">
+                                        {assignment.candidate?.name?.charAt(0) || '?'}
+                                      </div>
+                                      <div className="min-w-0 flex-1">
+                                        <p className="font-medium text-sm truncate">{assignment.candidate?.name || 'Unknown'}</p>
+                                      </div>
+                                    </div>
+                                    <div className="space-y-1 text-xs text-gray-600 mb-2">
+                                      <p><span className="text-gray-400">Skill:</span> {assignment.requiredSkill}</p>
+                                      {assignment.deadline && <p className="flex items-center gap-1"><Clock className="h-3 w-3" /> {new Date(assignment.deadline).toLocaleDateString()}</p>}
+                                      <p><span className="text-gray-400">Recruiter:</span> {assignment.recruiter?.agency || assignment.recruiter?.name || '-'}</p>
+                                    </div>
+                                    {/* Enrollment progress in Kanban card */}
+                                    {enrollment && (
+                                      <div className="flex items-center gap-2 mb-2">
+                                        <div className="flex-1 bg-gray-100 rounded-full h-1.5">
+                                          <div className={`h-1.5 rounded-full ${enrollment.progress === 100 ? 'bg-emerald-500' : 'bg-purple-500'}`} style={{ width: `${enrollment.progress}%` }}></div>
+                                        </div>
+                                        <span className="text-[10px] font-medium text-gray-500">{enrollment.progress}%</span>
+                                      </div>
+                                    )}
+                                    {/* Status transition buttons */}
+                                    <div className="flex flex-wrap gap-1 pt-2 border-t">
+                                      {assignment.status === 'pending' && (
+                                        <Button size="sm" className="h-7 text-xs bg-purple-600 hover:bg-purple-700 flex-1" onClick={() => setSelectedAssignment(assignment)}>
+                                          <BookOpen className="h-3 w-3 mr-1" /> Assign
+                                        </Button>
+                                      )}
+                                      {assignment.status === 'course_assigned' && (
+                                        <Button size="sm" className="h-7 text-xs bg-purple-600 hover:bg-purple-700 flex-1" onClick={() => setConfirmAction({ type: 'start', assignmentId: assignment.id, assignmentName: assignment.candidate?.name || 'Unknown' })}>
+                                          <Play className="h-3 w-3 mr-1" /> Start
+                                        </Button>
+                                      )}
+                                      {assignment.status === 'in_progress' && (
+                                        <Button size="sm" className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 flex-1" onClick={() => setConfirmAction({ type: 'complete', assignmentId: assignment.id, assignmentName: assignment.candidate?.name || 'Unknown' })}>
+                                          <CheckCircle className="h-3 w-3 mr-1" /> Complete
+                                        </Button>
+                                      )}
+                                      {assignment.status === 'completed' && (
+                                        <span className="text-xs text-emerald-600 flex items-center gap-1 py-1"><Award className="h-3 w-3" /> Done</span>
+                                      )}
+                                      {enrollment && (
+                                        <Button size="sm" variant="ghost" className="h-7 text-xs text-purple-600" onClick={() => handleViewEnrollment(assignment)}>
+                                          <Eye className="h-3 w-3" />
+                                        </Button>
+                                      )}
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              );
+                            })
+                          )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge className={
-                          assignment.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                          assignment.status === 'course_assigned' ? 'bg-blue-100 text-blue-800' :
-                          assignment.status === 'in_progress' ? 'bg-purple-100 text-purple-800' :
-                          'bg-emerald-100 text-emerald-800'
-                        }>
-                          {assignment.status === 'course_assigned' ? 'Course Assigned' :
-                           assignment.status === 'in_progress' ? 'In Progress' :
-                           assignment.status.charAt(0).toUpperCase() + assignment.status.slice(1)}
-                        </Badge>
-                        {assignment.status === 'pending' && (
-                          <Button size="sm" className="bg-purple-600 hover:bg-purple-700" onClick={() => setSelectedAssignment(assignment)}>
-                            <BookOpen className="h-3 w-3 mr-1" /> Assign Course
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-                      <div>
-                        <span className="text-gray-400 text-xs">Job Category</span>
-                        <p className="font-medium">{assignment.job?.category || assignment.job?.title || '-'}</p>
-                      </div>
-                      <div>
-                        <span className="text-gray-400 text-xs">Applied Position</span>
-                        <p className="font-medium">{assignment.job?.title || '-'}</p>
-                      </div>
-                      <div>
-                        <span className="text-gray-400 text-xs">Recruiter Agency</span>
-                        <p className="font-medium">{assignment.recruiter?.agency || assignment.recruiter?.name || '-'}</p>
-                      </div>
-                      <div>
-                        <span className="text-gray-400 text-xs">Required Skill</span>
-                        <p className="font-medium">{assignment.requiredSkill}</p>
-                      </div>
-                    </div>
-                    {(assignment.deadline || assignment.assignedBatch || assignment.course) && (
-                      <div className="flex gap-4 text-sm text-gray-500 mt-2 pt-2 border-t">
-                        {assignment.deadline && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Deadline: {new Date(assignment.deadline).toLocaleDateString()}</span>}
-                        {assignment.assignedBatch && <span>Batch: {assignment.assignedBatch}</span>}
-                        {assignment.course && <span>Course: {assignment.course.title}</span>}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
         </TabsContent>
 
@@ -481,6 +654,42 @@ export default function TrainingDashboard() {
 
       {/* Edit Course Content/Assessment Dialog */}
       {editingCourse && <EditCourseDialog course={editingCourse} onClose={() => setEditingCourse(null)} />}
+
+      {/* Confirmation Dialog for Status Transitions */}
+      <Dialog open={!!confirmAction} onOpenChange={(open) => { if (!open) setConfirmAction(null); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              {confirmAction?.type === 'start' ? 'Start Training' : 'Mark Training Completed'}
+            </DialogTitle>
+            <DialogDescription>
+              {confirmAction?.type === 'start'
+                ? `Are you sure you want to start training for ${confirmAction?.assignmentName}? This will change the status to "In Progress" and notify the candidate and recruiter.`
+                : `Are you sure you want to mark training as completed for ${confirmAction?.assignmentName}? This will change the status to "Completed", notify the candidate and recruiter, and update the application status.`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <DialogClose asChild>
+              <Button variant="outline">Cancel</Button>
+            </DialogClose>
+            <Button
+              className={confirmAction?.type === 'start' ? 'bg-purple-600 hover:bg-purple-700' : 'bg-emerald-600 hover:bg-emerald-700'}
+              onClick={() => {
+                if (confirmAction) {
+                  if (confirmAction.type === 'start') {
+                    handleStartTraining(confirmAction.assignmentId);
+                  } else {
+                    handleMarkCompleted(confirmAction.assignmentId);
+                  }
+                }
+              }}
+            >
+              {confirmAction?.type === 'start' ? <><Play className="h-4 w-4 mr-2" /> Start Training</> : <><CheckCircle className="h-4 w-4 mr-2" /> Mark Completed</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
