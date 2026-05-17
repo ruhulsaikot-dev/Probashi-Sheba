@@ -376,6 +376,95 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Probashi Card Section */}
+      <section className="py-12 md:py-16 bg-gradient-to-b from-green-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <div>
+              <Badge className="mb-3 bg-green-100 text-green-700">Government Expatriate Identity</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">Probashi Card / প্রবাসী কার্ড</h2>
+              <p className="text-gray-600 text-lg mb-6">Apply for the official Probashi Card — a government-recognized smart identity card for Bangladeshi expatriates. Enjoy fast-track immigration, priority government services, remittance-based benefits, and digital QR code verification.</p>
+              <div className="space-y-3 mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><CreditCard className="h-4 w-4 text-green-600" /></div>
+                  <span className="text-gray-700">Smart Digital Card with QR Verification</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><Plane className="h-4 w-4 text-green-600" /></div>
+                  <span className="text-gray-700">Fast-track Immigration at Airports</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><DollarSign className="h-4 w-4 text-green-600" /></div>
+                  <span className="text-gray-700">Remittance-based Tier Benefits (Standard/Silver/Gold/Platinum)</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><Shield className="h-4 w-4 text-green-600" /></div>
+                  <span className="text-gray-700">Security, Welfare & Investment Facilities</span>
+                </div>
+              </div>
+              <div className="flex gap-3 flex-wrap">
+                <Button size="lg" className="bg-green-600 hover:bg-green-700 font-semibold px-8 h-12" onClick={() => setCurrentView('probashi-card')}>
+                  <CreditCard className="h-5 w-5 mr-2" /> Apply for Probashi Card
+                </Button>
+              </div>
+            </div>
+            <div className="flex justify-center">
+              <div className="w-full max-w-sm">
+                <div className="bg-gradient-to-br from-green-700 to-green-900 rounded-2xl p-5 text-white shadow-xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full border-2 border-white/60 bg-gradient-to-br from-red-400 to-yellow-300 flex items-center justify-center">
+                        <span className="text-[6px] font-bold text-green-900">BD</span>
+                      </div>
+                      <div>
+                        <p className="font-bold text-[11px] tracking-wide">প্রবাসী কার্ড</p>
+                        <p className="text-[8px] text-green-200">PROBASHI CARD</p>
+                      </div>
+                    </div>
+                    <span className="text-[9px] bg-yellow-400/90 text-green-900 px-2 py-0.5 rounded font-bold">GOLD</span>
+                  </div>
+                  <div className="bg-white/10 rounded-xl p-3 mb-3">
+                    <div className="flex gap-3">
+                      <div className="w-12 h-14 bg-white/20 rounded flex items-center justify-center">
+                        <Users className="h-5 w-5 text-white/60" />
+                      </div>
+                      <div>
+                        <p className="text-[8px] text-green-200">Name</p>
+                        <p className="font-bold text-sm">Rahim Uddin</p>
+                        <p className="text-[8px] text-green-200 mt-1">Card No</p>
+                        <p className="text-xs font-mono text-yellow-300">PC-A3F7-B2C9-D1E5-F4G6</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-end">
+                    <div>
+                      <p className="text-[8px] text-green-200">Country</p>
+                      <p className="text-xs">Saudi Arabia</p>
+                      <p className="text-[8px] text-green-200 mt-1">Occupation</p>
+                      <p className="text-xs">Welding</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="w-14 h-14 bg-white rounded-lg flex items-center justify-center">
+                        <div className="grid grid-cols-5 gap-px p-1">
+                          {[1,0,1,0,1,0,1,1,0,1,0,1,0,0,1,1,0,1,0,1,1,0,0,1,0].map((v, i) => (
+                            <div key={i} className={`w-1 h-1 rounded-sm ${v ? 'bg-green-900' : 'bg-white'}`} />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-[7px] text-green-200 mt-0.5">SCAN TO VERIFY</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 h-1.5 rounded-full flex items-center justify-between px-2">
+                    <span className="text-[7px] text-amber-900 font-bold">PROBASHI</span>
+                    <span className="text-[7px] text-amber-900 font-bold italic">PROUD TO BE A PROBASHI</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Healthcare & Telemedicine Section */}
       <section className="py-12 md:py-16 bg-gradient-to-b from-teal-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

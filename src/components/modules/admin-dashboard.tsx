@@ -709,6 +709,236 @@ export default function AdminDashboard() {
             )}
           </div>
         </TabsContent>
+
+        {/* ===== Probashi Card Tab ===== */}
+        <TabsContent value="probashi">
+          <div className="space-y-4">
+            {/* Probashi Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <Card className="border-0 shadow-sm border-l-4 border-l-green-400">
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-green-600">{totalProbashi}</div>
+                  <div className="text-sm text-gray-500">Total Applications</div>
+                </CardContent>
+              </Card>
+              <Card className="border-0 shadow-sm border-l-4 border-l-yellow-400">
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-yellow-600">{pendingProbashi.length}</div>
+                  <div className="text-sm text-gray-500">Pending Approval</div>
+                </CardContent>
+              </Card>
+              <Card className="border-0 shadow-sm border-l-4 border-l-emerald-400">
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-emerald-600">{approvedProbashi.length}</div>
+                  <div className="text-sm text-gray-500">Cards Generated</div>
+                </CardContent>
+              </Card>
+              <Card className="border-0 shadow-sm border-l-4 border-l-red-400">
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-red-600">{rejectedProbashi.length}</div>
+                  <div className="text-sm text-gray-500">Rejected</div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Pending Probashi Card Applications */}
+            {pendingProbashi.length > 0 && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2"><Clock className="h-5 w-5 text-yellow-500" /> Pending Probashi Card Applications ({pendingProbashi.length})</h3>
+                {pendingProbashi.map(card => (
+                  <Card key={card.id} className="border-l-4 border-l-green-400 shadow-sm">
+                    <CardContent className="p-5">
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <div className="flex items-start gap-3 mb-3">
+                            <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-bold shrink-0">
+                              {card.fullName?.charAt(0) || '?'}
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-gray-900">{card.fullName}</h4>
+                              <p className="text-sm text-gray-500">{card.jobCategory} - {card.currentCountry}</p>
+                              <div className="flex gap-3 text-xs text-gray-400 mt-1 flex-wrap">
+                                <span>Passport: {card.passportNumber}</span>
+                                <span>Gender: {card.gender}</span>
+                                <span>NID: {card.nidNumber}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Details Grid */}
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3">
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">Father</p>
+                              <p className="text-sm font-medium">{card.fatherName}</p>
+                            </div>
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">Current Country</p>
+                              <p className="text-sm font-medium">{card.currentCountry}</p>
+                            </div>
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">Employer</p>
+                              <p className="text-sm font-medium">{card.employerName}</p>
+                            </div>
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">Remittance</p>
+                              <p className="text-sm font-medium">${card.monthlyRemittanceAmount}/mo</p>
+                            </div>
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">Channel</p>
+                              <p className="text-sm font-medium">{card.remittanceChannel.replace(/_/g, ' ')}</p>
+                            </div>
+                            <div className="bg-gray-50 rounded p-2">
+                              <p className="text-xs text-gray-500">Card Tier</p>
+                              <p className="text-sm font-bold text-green-700">{card.cardTier}</p>
+                            </div>
+                          </div>
+
+                          {/* Documents */}
+                          <div className="flex flex-wrap gap-1 mb-2">
+                            {card.passportCopy && <Badge variant="outline" className="text-xs bg-green-50 text-green-700">Passport ✓</Badge>}
+                            {card.visaWorkPermitCopy && <Badge variant="outline" className="text-xs bg-green-50 text-green-700">Visa/WP ✓</Badge>}
+                            {card.nidCopy && <Badge variant="outline" className="text-xs bg-green-50 text-green-700">NID ✓</Badge>}
+                            {card.passportSizePhoto && <Badge variant="outline" className="text-xs bg-green-50 text-green-700">Photo ✓</Badge>}
+                            {card.bmetCertificateCopy && <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">BMET Cert ✓</Badge>}
+                          </div>
+
+                          <p className="text-xs text-gray-400">Submitted: {card.submittedAt ? new Date(card.submittedAt).toLocaleDateString() : '-'} • Status: <span className="font-medium text-yellow-600">{card.status.replace(/_/g, ' ')}</span></p>
+                        </div>
+                        <div className="flex flex-col gap-2 shrink-0">
+                          <Button className="bg-green-600 hover:bg-green-700" onClick={() => handleProbashiApprove(card.id)}>
+                            <CheckCircle2 className="h-4 w-4 mr-2" /> Approve & Generate Card
+                          </Button>
+                          <Button variant="destructive" onClick={() => setSelectedProbashi(card.id)}>
+                            <XCircle className="h-4 w-4 mr-2" /> Reject
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {/* Approved Probashi Cards */}
+            {approvedProbashi.length > 0 && (
+              <Card className="border-0 shadow-sm">
+                <CardHeader><CardTitle className="text-base flex items-center gap-2"><CreditCard className="h-4 w-4 text-green-500" /> Approved & Generated Cards ({approvedProbashi.length})</CardTitle></CardHeader>
+                <CardContent>
+                  <div className="divide-y">
+                    {approvedProbashi.map(card => (
+                      <div key={card.id} className="py-3 flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-sm">{card.fullName}</p>
+                          <p className="text-xs text-gray-500">{card.jobCategory} - {card.currentCountry} | {card.probashiCardId || 'Pending'}</p>
+                          {card.probashiCardId && <p className="text-xs text-green-600 flex items-center gap-1 mt-0.5"><QrCode className="h-3 w-3" /> Card Generated • Tier: {card.cardTier}</p>}
+                        </div>
+                        <Badge className={card.status === 'card_generated' ? 'bg-green-100 text-green-700' : 'bg-emerald-100 text-emerald-700'}>
+                          <CreditCard className="h-3 w-3 mr-1" />{card.status === 'card_generated' ? 'Card Generated' : 'Approved'}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Rejected Probashi Cards */}
+            {rejectedProbashi.length > 0 && (
+              <Card className="border-0 shadow-sm">
+                <CardHeader><CardTitle className="text-base flex items-center gap-2"><XCircle className="h-4 w-4 text-red-500" /> Rejected Applications ({rejectedProbashi.length})</CardTitle></CardHeader>
+                <CardContent>
+                  <div className="divide-y">
+                    {rejectedProbashi.map(card => (
+                      <div key={card.id} className="py-3 flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-sm">{card.fullName}</p>
+                          <p className="text-xs text-gray-500">{card.jobCategory} - {card.currentCountry}</p>
+                          {card.rejectionReason && <p className="text-xs text-red-500 mt-0.5">Reason: {card.rejectionReason}</p>}
+                        </div>
+                        <Badge className="bg-red-100 text-red-700"><XCircle className="h-3 w-3 mr-1" />Rejected</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Probashi Analytics */}
+            {totalProbashi > 0 && (
+              <Card className="border-0 shadow-sm">
+                <CardHeader><CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4 text-green-500" /> Probashi Card Analytics</CardTitle></CardHeader>
+                <CardContent>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm font-medium mb-2">Country-wise Expatriates</p>
+                      <div className="space-y-2">
+                        {Object.entries(probashiCards.reduce((acc, c) => { acc[c.currentCountry] = (acc[c.currentCountry] || 0) + 1; return acc; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]).map(([country, count]) => (
+                          <div key={country} className="flex items-center justify-between text-sm">
+                            <span className="text-gray-600">{countryFlagsMap[country] || ''} {country}</span>
+                            <div className="flex items-center gap-2">
+                              <div className="w-20 bg-gray-100 rounded-full h-2">
+                                <div className="bg-green-500 h-2 rounded-full" style={{ width: `${(count / totalProbashi) * 100}%` }} />
+                              </div>
+                              <span className="font-medium w-6 text-right">{count}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium mb-2">Occupation Distribution</p>
+                      <div className="space-y-2">
+                        {Object.entries(probashiCards.reduce((acc, c) => { acc[c.jobCategory] = (acc[c.jobCategory] || 0) + 1; return acc; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]).map(([cat, count]) => (
+                          <div key={cat} className="flex items-center justify-between text-sm">
+                            <span className="text-gray-600">{cat}</span>
+                            <div className="flex items-center gap-2">
+                              <div className="w-20 bg-gray-100 rounded-full h-2">
+                                <div className="bg-teal-500 h-2 rounded-full" style={{ width: `${(count / totalProbashi) * 100}%` }} />
+                              </div>
+                              <span className="font-medium w-6 text-right">{count}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-4 pt-4 border-t grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="text-center">
+                      <p className="text-xs text-gray-500">Approval Rate</p>
+                      <p className="font-semibold text-green-700">{totalProbashi > 0 ? Math.round((approvedProbashi.length / totalProbashi) * 100) : 0}%</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-xs text-gray-500">Avg Remittance</p>
+                      <p className="font-semibold">${probashiCards.length > 0 ? Math.round(probashiCards.reduce((s, c) => s + c.monthlyRemittanceAmount, 0) / probashiCards.length) : 0}/mo</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-xs text-gray-500">Tier Breakdown</p>
+                      <div className="text-xs space-y-0.5 mt-1">
+                        {Object.entries(probashiCards.reduce((acc, c) => { acc[c.cardTier] = (acc[c.cardTier] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([tier, count]) => (
+                          <p key={tier}><span className="font-medium">{tier}:</span> {count}</p>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-xs text-gray-500">Active Cards</p>
+                      <p className="font-semibold text-green-700">{probashiCards.filter(c => c.status === 'card_generated').length}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {totalProbashi === 0 && (
+              <Card className="border-0 shadow-sm">
+                <CardContent className="py-12 text-center">
+                  <CreditCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                  <h3 className="text-lg font-semibold text-gray-600">No Probashi Card Applications</h3>
+                  <p className="text-gray-400">No Probashi Card applications have been submitted yet.</p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </TabsContent>
       </Tabs>
 
       {/* Reject Dialog */}
@@ -748,6 +978,28 @@ export default function AdminDashboard() {
             <div className="flex gap-3">
               <Button variant="outline" className="flex-1" onClick={() => { setSelectedBMET(null); setBmetRejectRemarks(''); }}>Cancel</Button>
               <Button variant="destructive" className="flex-1" onClick={() => selectedBMET && handleBMETReject(selectedBMET)} disabled={!bmetRejectRemarks.trim()}>
+                <XCircle className="h-4 w-4 mr-2" /> Reject
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Probashi Card Reject Dialog */}
+      <Dialog open={!!selectedProbashi} onOpenChange={() => { setSelectedProbashi(null); setProbashiRejectRemarks(''); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Reject Probashi Card Application</DialogTitle>
+            <DialogDescription>Please provide a reason for rejecting this Probashi Card application.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Rejection Reason *</Label>
+              <Textarea value={probashiRejectRemarks} onChange={e => setProbashiRejectRemarks(e.target.value)} placeholder="Explain why this application is being rejected..." className="mt-1" rows={3} />
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" className="flex-1" onClick={() => { setSelectedProbashi(null); setProbashiRejectRemarks(''); }}>Cancel</Button>
+              <Button variant="destructive" className="flex-1" onClick={() => selectedProbashi && handleProbashiReject(selectedProbashi)} disabled={!probashiRejectRemarks.trim()}>
                 <XCircle className="h-4 w-4 mr-2" /> Reject
               </Button>
             </div>
