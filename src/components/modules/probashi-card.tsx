@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { useAppStore, ROLE_LABELS, countryFlagsMap } from '@/lib/store';
 import { PROBASHI_COUNTRIES, PROBASHI_JOB_CATEGORIES, PROBASHI_BANKS, PROBASHI_REMITTANCE_CHANNELS } from '@/lib/types';
@@ -1345,9 +1345,14 @@ function AdminPanel() {
                   </div>
                 )}
                 {selectedApp.status === 'card_generated' && (
-                  <div className="bg-green-50 rounded-lg p-3 flex-1">
-                    <p className="text-xs text-green-700"><span className="font-medium">Card ID:</span> <span className="font-mono">{selectedApp.probashiCardId}</span></p>
-                    <p className="text-xs text-green-600">Valid until: {formatDate(selectedApp.cardValidity)}</p>
+                  <div className="bg-green-50 rounded-lg p-3 flex-1 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-green-700"><span className="font-medium">Card ID:</span> <span className="font-mono">{selectedApp.probashiCardId}</span></p>
+                      <p className="text-xs text-green-600">Valid until: {formatDate(selectedApp.cardValidity)}</p>
+                    </div>
+                    <Button size="sm" className="bg-green-600 hover:bg-green-700 gap-1" onClick={() => handleDownloadCard(selectedApp)}>
+                      <Download className="h-3.5 w-3.5" /> Download
+                    </Button>
                   </div>
                 )}
               </DialogFooter>
