@@ -27,7 +27,7 @@ import ProbashiCardModule from '@/components/modules/probashi-card';
 import {
   Menu, LogOut, Home as HomeIcon, Briefcase, User, Globe,
   GraduationCap, Shield, Plane, Ticket, LayoutDashboard, Users, IdCard,
-  Send, Bell, Heart
+  Send, Bell, Heart, CreditCard
 } from 'lucide-react';
 import type { ViewType, UserRole } from '@/lib/types';
 
@@ -91,6 +91,9 @@ export default function HomePage() {
                 </Button>
                 <Button variant="ghost" size="sm" className="gap-2" onClick={() => setCurrentView('bmet-registration')}>
                   <IdCard className="h-4 w-4" /> BMET
+                </Button>
+                <Button variant="ghost" size="sm" className="gap-2" onClick={() => setCurrentView('probashi-card')}>
+                  <CreditCard className="h-4 w-4" /> Probashi Card
                 </Button>
                 <Button variant="ghost" size="sm" className="gap-2" onClick={() => setCurrentView('healthcare-dashboard')}>
                   <Heart className="h-4 w-4" /> Healthcare

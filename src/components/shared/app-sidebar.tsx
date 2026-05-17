@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import {
   LayoutDashboard, Briefcase, GraduationCap, Globe, User, IdCard,
   LogOut, ChevronLeft, ChevronRight, ChevronDown, Home,
-  Send, Users, Shield, Plane, Ticket, FileCheck, Heart
+  Send, Users, Shield, Plane, Ticket, FileCheck, Heart, CreditCard
 } from 'lucide-react';
 import type { ViewType, UserRole } from '@/lib/types';
 import { useState } from 'react';
@@ -29,6 +29,7 @@ const roleNavConfig: Record<UserRole, NavItem[]> = {
     { view: 'remittance-dashboard', label: 'Remittance', icon: Send },
     { view: 'healthcare-dashboard', label: 'Healthcare', icon: Heart },
     { view: 'bmet-registration', label: 'BMET Registration', icon: IdCard },
+    { view: 'probashi-card', label: 'Probashi Card', icon: CreditCard },
     { view: 'returnee-registry', label: 'Returnee Registry', icon: Globe },
     { view: 'profile', label: 'Profile', icon: User },
   ],
@@ -60,6 +61,7 @@ const roleNavConfig: Record<UserRole, NavItem[]> = {
     { view: 'training-listing', label: 'Training', icon: GraduationCap },
     { view: 'remittance-dashboard', label: 'Remittance', icon: Send },
     { view: 'healthcare-dashboard', label: 'Healthcare', icon: Heart },
+    { view: 'probashi-card', label: 'Probashi Card', icon: CreditCard },
     { view: 'profile', label: 'Profile', icon: User },
   ],
 };

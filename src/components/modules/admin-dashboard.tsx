@@ -11,15 +11,17 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Users, Briefcase, FileCheck, BarChart3, Shield, Globe, TrendingUp, Activity, CheckCircle2, XCircle, Clock, MessageSquare, IdCard, CreditCard, QrCode } from 'lucide-react';
-import type { BMETRegistration } from '@/lib/types';
+import type { BMETRegistration, ProbashiCardApplication } from '@/lib/types';
 
 export default function AdminDashboard() {
   const { users, jobs, applications, returnees, notifications, updateReturnee, addNotification, currentUser,
-          bmetRegistrations, updateBMETRegistration } = useAppStore();
+          bmetRegistrations, updateBMETRegistration, probashiCards, updateProbashiCard, getProbashiCardsByStatus } = useAppStore();
   const [selectedReturnee, setSelectedReturnee] = useState<string | null>(null);
   const [selectedBMET, setSelectedBMET] = useState<string | null>(null);
+  const [selectedProbashi, setSelectedProbashi] = useState<string | null>(null);
   const [bmetRejectRemarks, setBmetRejectRemarks] = useState('');
   const [rejectRemarks, setRejectRemarks] = useState('');
+  const [probashiRejectRemarks, setProbashiRejectRemarks] = useState('');
 
   const totalCandidates = users.filter(u => u.role === 'candidate').length;
   const activeJobs = jobs.filter(j => j.status === 'active').length;
@@ -36,6 +38,12 @@ export default function AdminDashboard() {
   const pendingBMETRegistrations = bmetRegistrations.filter(r => r.status === 'under_review' || r.status === 'payment_completed');
   const approvedBMETRegistrations = bmetRegistrations.filter(r => r.status === 'approved');
   const rejectedBMETRegistrations = bmetRegistrations.filter(r => r.status === 'rejected');
+
+  // Probashi Card stats
+  const pendingProbashi = probashiCards.filter(c => c.status === 'submitted' || c.status === 'under_review');
+  const approvedProbashi = probashiCards.filter(c => c.status === 'approved' || c.status === 'card_generated');
+  const rejectedProbashi = probashiCards.filter(c => c.status === 'rejected');
+  const totalProbashi = probashiCards.length;
 
   const handleBMETApprove = (regId: string) => {
     const reg = bmetRegistrations.find(r => r.id === regId);
@@ -61,6 +69,56 @@ export default function AdminDashboard() {
       createdAt: new Date().toISOString(),
     });
     setSelectedBMET(null);
+  };
+
+  const handleProbashiApprove = (cardId: string) => {
+    const card = probashiCards.find(c => c.id === cardId);
+    if (!card) return;
+    const seg = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+    const probashiCardId = `PC-${seg()}-${seg()}-${seg()}-${seg()}`;
+    const validityDate = new Date(new Date().setFullYear(new Date().getFullYear() + 3)).toISOString().split('T')[0];
+    updateProbashiCard(cardId, {
+      status: 'card_generated',
+      reviewedBy: currentUser?.id,
+      reviewedAt: new Date().toISOString(),
+      probashiCardId,
+      qrCodeData: `${probashiCardId}|${card.fullName.toUpperCase()}|${card.passportNumber}|${card.currentCountry}|${card.jobCategory}|${validityDate}`,
+      cardGeneratedAt: new Date().toISOString(),
+      cardValidity: validityDate,
+      cardBenefits: 'Fast-track immigration, Airport assistance, Priority government services, Investment facilities, Welfare benefits',
+    });
+    addNotification({
+      id: 'n' + Date.now(),
+      userId: card.userId,
+      title: 'Probashi Card Generated!',
+      message: `Your Probashi Card (${probashiCardId}) has been generated. You can now download and print your card.`,
+      type: 'success',
+      read: false,
+      createdAt: new Date().toISOString(),
+    });
+    setSelectedProbashi(null);
+  };
+
+  const handleProbashiReject = (cardId: string) => {
+    const card = probashiCards.find(c => c.id === cardId);
+    if (!card) return;
+    updateProbashiCard(cardId, {
+      status: 'rejected',
+      reviewedBy: currentUser?.id,
+      reviewedAt: new Date().toISOString(),
+      rejectionReason: probashiRejectRemarks || 'Rejected by admin',
+    });
+    addNotification({
+      id: 'n' + Date.now(),
+      userId: card.userId,
+      title: 'Probashi Card Application Rejected',
+      message: `Your Probashi Card application has been rejected. Reason: ${probashiRejectRemarks || 'Did not meet requirements'}`,
+      type: 'warning',
+      read: false,
+      createdAt: new Date().toISOString(),
+    });
+    setSelectedProbashi(null);
+    setProbashiRejectRemarks('');
   };
 
   const handleBMETReject = (regId: string) => {
@@ -185,6 +243,7 @@ export default function AdminDashboard() {
           <TabsTrigger value="returnees">Returnees</TabsTrigger>
           <TabsTrigger value="approvals">Approvals {pendingReturnees.length > 0 && <Badge className="ml-1 bg-yellow-100 text-yellow-700 text-xs">{pendingReturnees.length}</Badge>}</TabsTrigger>
           <TabsTrigger value="bmet">BMET {pendingBMETRegistrations.length > 0 && <Badge className="ml-1 bg-yellow-100 text-yellow-700 text-xs">{pendingBMETRegistrations.length}</Badge>}</TabsTrigger>
+          <TabsTrigger value="probashi">Probashi Card {pendingProbashi.length > 0 && <Badge className="ml-1 bg-green-100 text-green-700 text-xs">{pendingProbashi.length}</Badge>}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="pipeline">

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle, Globe, UserCheck, XCircle, IdCard } from 'lucide-react';
+import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle, Globe, UserCheck, XCircle, IdCard, CreditCard, Eye, Printer } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -16,7 +16,7 @@ import { BMETRegistrationStatus } from '@/components/modules/bmet-smart-card';
 export default function CandidateDashboard() {
   const { currentUser, getApplicationsByCandidate, setCurrentView, setSelectedJobId, getJobById,
           getEnrollmentsByCandidate, setSelectedTrainingId, updateTrainingEnrollment, addNotification,
-          returnees, bmetRegistrations, getBMETRegistrationsByUser } = useAppStore();
+          returnees, bmetRegistrations, getBMETRegistrationsByUser, probashiCards, getProbashiCardsByUser } = useAppStore();
   const [showFeedback, setShowFeedback] = useState<string | null>(null);
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackRating, setFeedbackRating] = useState(0);
@@ -28,6 +28,7 @@ export default function CandidateDashboard() {
   const trainingEnrollments = getEnrollmentsByCandidate(currentUser.id);
   const myReturneeProfile = returnees.find(r => r.userId === currentUser.id);
   const myBMETRegistrations = getBMETRegistrationsByUser(currentUser.id);
+  const myProbashiCards = getProbashiCardsByUser(currentUser.id);
 
   const stats = [
     { label: 'Total Applications', value: applications.length, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50' },
@@ -76,8 +77,153 @@ export default function CandidateDashboard() {
           <TabsTrigger value="applications">My Applications ({applications.length})</TabsTrigger>
           <TabsTrigger value="training">My Training ({trainingEnrollments.length})</TabsTrigger>
           <TabsTrigger value="bmet">BMET Registration {myBMETRegistrations.length > 0 ? (myBMETRegistrations.some(r => r.status === 'approved') ? '✅' : myBMETRegistrations.some(r => r.status === 'under_review') ? '⏳' : '') : ''}</TabsTrigger>
+          <TabsTrigger value="probashi">Probashi Card {myProbashiCards.length > 0 ? (myProbashiCards.some(c => c.status === 'card_generated') ? '✅' : myProbashiCards.some(c => c.status === 'under_review' || c.status === 'submitted') ? '⏳' : '') : ''}</TabsTrigger>
           <TabsTrigger value="returnee">Returnee Profile {myReturneeProfile ? (myReturneeProfile.approvalStatus === 'pending' ? '⏳' : myReturneeProfile.approvalStatus === 'approved' ? '✅' : '❌') : ''}</TabsTrigger>
         </TabsList>
+
+        {/* ===== Probashi Card Tab ===== */}
+        <TabsContent value="probashi">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold">My Probashi Card</h3>
+              {myProbashiCards.length === 0 && (
+                <Button className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
+                  <CreditCard className="h-4 w-4 mr-2" /> Apply for Probashi Card
+                </Button>
+              )}
+            </div>
+
+            {myProbashiCards.length === 0 ? (
+              <Card className="border-0 shadow-sm">
+                <CardContent className="py-12 text-center">
+                  <CreditCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                  <h3 className="text-lg font-semibold text-gray-600">No Probashi Card Application</h3>
+                  <p className="text-gray-400 mb-4 max-w-md mx-auto">Apply for a Probashi Card to get your government-recognized expatriate identity with remittance-based benefits, fast-track immigration, and digital verification.</p>
+                  <Button className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
+                    <CreditCard className="h-4 w-4 mr-2" /> Apply for Probashi Card
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {/* Status summary */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {[
+                    { label: 'Total', count: myProbashiCards.length, color: 'bg-gray-100 text-gray-700' },
+                    { label: 'Under Review', count: myProbashiCards.filter(c => c.status === 'submitted' || c.status === 'under_review').length, color: 'bg-purple-100 text-purple-700' },
+                    { label: 'Approved', count: myProbashiCards.filter(c => c.status === 'approved' || c.status === 'card_generated').length, color: 'bg-emerald-100 text-emerald-700' },
+                    { label: 'Rejected', count: myProbashiCards.filter(c => c.status === 'rejected').length, color: 'bg-red-100 text-red-700' },
+                  ].map(s => (
+                    <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
+                      <div className="text-2xl font-bold">{s.count}</div>
+                      <div className="text-xs font-medium">{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Card Applications */}
+                {myProbashiCards.map(card => {
+                  const statusConfig: Record<string, { color: string; bg: string; icon: any }> = {
+                    draft: { color: 'text-gray-700', bg: 'bg-gray-100', icon: FileCheck },
+                    submitted: { color: 'text-blue-700', bg: 'bg-blue-100', icon: Clock },
+                    under_review: { color: 'text-purple-700', bg: 'bg-purple-100', icon: Eye },
+                    approved: { color: 'text-emerald-700', bg: 'bg-emerald-100', icon: CheckCircle2 },
+                    rejected: { color: 'text-red-700', bg: 'bg-red-100', icon: XCircle },
+                    card_generated: { color: 'text-green-700', bg: 'bg-green-100', icon: CreditCard },
+                  };
+                  const conf = statusConfig[card.status] || statusConfig.draft;
+                  return (
+                    <Card key={card.id} className="border-0 shadow-sm border-l-4 border-l-green-500">
+                      <CardContent className="p-5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                          <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center shrink-0">
+                              <CreditCard className="h-5 w-5 text-green-600" />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-gray-900">{card.fullName}</h4>
+                              <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
+                                <span>{card.currentCountry}</span>
+                                <span>•</span>
+                                <span>{card.jobCategory}</span>
+                                <span>•</span>
+                                <span className="font-medium">{card.cardTier} Tier</span>
+                              </div>
+                              {card.probashiCardId && (
+                                <p className="text-xs text-green-700 font-mono mt-1">{card.probashiCardId}</p>
+                              )}
+                            </div>
+                          </div>
+                          <Badge className={`${conf.bg} ${conf.color}`}>
+                            {card.status === 'card_generated' ? 'Card Generated' :
+                             card.status === 'under_review' ? 'Under Review' :
+                             card.status.charAt(0).toUpperCase() + card.status.slice(1).replace(/_/g, ' ')}
+                          </Badge>
+                        </div>
+
+                        {/* Card info */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-3">
+                          <div>
+                            <span className="text-gray-400 text-xs">Passport</span>
+                            <p className="font-medium font-mono text-xs">{card.passportNumber}</p>
+                          </div>
+                          <div>
+                            <span className="text-gray-400 text-xs">Remittance</span>
+                            <p className="font-medium">${card.monthlyRemittanceAmount}/mo</p>
+                          </div>
+                          <div>
+                            <span className="text-gray-400 text-xs">Channel</span>
+                            <p className="font-medium text-xs">{card.remittanceChannel.replace(/_/g, ' ')}</p>
+                          </div>
+                          <div>
+                            <span className="text-gray-400 text-xs">Applied</span>
+                            <p className="font-medium text-xs">{card.submittedAt ? new Date(card.submittedAt).toLocaleDateString() : '-'}</p>
+                          </div>
+                        </div>
+
+                        {/* Rejection reason */}
+                        {card.status === 'rejected' && card.rejectionReason && (
+                          <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-3">
+                            <p className="text-sm text-red-700"><strong>Rejection Reason:</strong> {card.rejectionReason}</p>
+                          </div>
+                        )}
+
+                        {/* Actions */}
+                        <div className="flex gap-2 flex-wrap">
+                          {card.status === 'card_generated' && (
+                            <>
+                              <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
+                                <Eye className="h-3 w-3 mr-1" /> View Card
+                              </Button>
+                              <Button size="sm" variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
+                                <Download className="h-3 w-3 mr-1" /> Download
+                              </Button>
+                              <Button size="sm" variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
+                                <Printer className="h-3 w-3 mr-1" /> Print
+                              </Button>
+                            </>
+                          )}
+                          {card.status === 'approved' && !card.probashiCardId && (
+                            <Badge className="bg-emerald-100 text-emerald-700">Card is being generated...</Badge>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+
+                {/* Apply for new card */}
+                {!myProbashiCards.some(c => ['submitted', 'under_review', 'approved', 'card_generated'].includes(c.status)) && (
+                  <div className="text-center pt-2">
+                    <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
+                      <CreditCard className="h-4 w-4 mr-2" /> Apply for New Probashi Card
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </TabsContent>
 
         {/* Applications Tab */}
         <TabsContent value="applications">
