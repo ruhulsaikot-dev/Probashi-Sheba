@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { useAppStore, JOB_CATEGORIES, COUNTRIES, countryFlagsMap } from '@/lib/store';
 import { AGE_RANGES } from '@/lib/types';
 import { Slider } from '@/components/ui/slider';
@@ -411,15 +410,54 @@ export default function LandingPage() {
             </div>
             <div className="flex justify-center">
               <div className="w-full max-w-sm">
-                <div className="rounded-2xl overflow-hidden shadow-xl border-2 border-green-700">
-                  <Image
-                    src="/probashi-card-design.png"
-                    alt="Probashi Card - Official Design"
-                    width={400}
-                    height={252}
-                    className="w-full h-auto"
-                    priority
-                  />
+                <div className="bg-gradient-to-br from-green-700 to-green-900 rounded-2xl p-5 text-white shadow-xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full border-2 border-white/60 bg-gradient-to-br from-red-400 to-yellow-300 flex items-center justify-center">
+                        <span className="text-[6px] font-bold text-green-900">BD</span>
+                      </div>
+                      <div>
+                        <p className="font-bold text-[11px] tracking-wide">প্রবাসী কার্ড</p>
+                        <p className="text-[8px] text-green-200">PROBASHI CARD</p>
+                      </div>
+                    </div>
+                    <span className="text-[9px] bg-yellow-400/90 text-green-900 px-2 py-0.5 rounded font-bold">GOLD</span>
+                  </div>
+                  <div className="bg-white/10 rounded-xl p-3 mb-3">
+                    <div className="flex gap-3">
+                      <div className="w-12 h-14 bg-white/20 rounded flex items-center justify-center">
+                        <Users className="h-5 w-5 text-white/60" />
+                      </div>
+                      <div>
+                        <p className="text-[8px] text-green-200">Name</p>
+                        <p className="font-bold text-sm">Rahim Uddin</p>
+                        <p className="text-[8px] text-green-200 mt-1">Card No</p>
+                        <p className="text-xs font-mono text-yellow-300">PC-A3F7-B2C9-D1E5-F4G6</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-end">
+                    <div>
+                      <p className="text-[8px] text-green-200">Country</p>
+                      <p className="text-xs">Saudi Arabia</p>
+                      <p className="text-[8px] text-green-200 mt-1">Occupation</p>
+                      <p className="text-xs">Welding</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="w-14 h-14 bg-white rounded-lg flex items-center justify-center">
+                        <div className="grid grid-cols-5 gap-px p-1">
+                          {[1,0,1,0,1,0,1,1,0,1,0,1,0,0,1,1,0,1,0,1,1,0,0,1,0].map((v, i) => (
+                            <div key={i} className={`w-1 h-1 rounded-sm ${v ? 'bg-green-900' : 'bg-white'}`} />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-[7px] text-green-200 mt-0.5">SCAN TO VERIFY</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 h-1.5 rounded-full flex items-center justify-between px-2">
+                    <span className="text-[7px] text-amber-900 font-bold">PROBASHI</span>
+                    <span className="text-[7px] text-amber-900 font-bold italic">PROUD TO BE A PROBASHI</span>
+                  </div>
                 </div>
               </div>
             </div>

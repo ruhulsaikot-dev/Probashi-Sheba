@@ -1464,12 +1464,12 @@ function ProbashiPublicLanding() {
           <div className="mt-8 max-w-xl mx-auto">
             <div className="flex items-center justify-center gap-3 mb-4">
               <Button size="sm" variant={previewSide === 'front' ? 'default' : 'outline'}
-                className={previewSide === 'front' ? 'bg-white text-green-800' : 'text-white border-white/40 hover:bg-white/10'}
+                className={previewSide === 'front' ? 'bg-white text-green-800' : 'bg-white/20 text-white border-white hover:bg-white/30'}
                 onClick={() => setPreviewSide('front')}>
                 Front Side
               </Button>
               <Button size="sm" variant={previewSide === 'back' ? 'default' : 'outline'}
-                className={previewSide === 'back' ? 'bg-white text-green-800' : 'text-white border-white/40 hover:bg-white/10'}
+                className={previewSide === 'back' ? 'bg-white text-green-800' : 'bg-white/20 text-white border-white hover:bg-white/30'}
                 onClick={() => setPreviewSide('back')}>
                 Back Side
               </Button>

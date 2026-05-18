@@ -1445,7 +1445,7 @@ export default function HealthcareDashboard() {
                 <Button className="bg-white text-teal-700 hover:bg-teal-50 font-medium" onClick={handleAuthRedirect}>
                   <LogIn className="h-4 w-4 mr-2" /> Sign In to Consult
                 </Button>
-                <Button variant="outline" className="border-white/40 text-white hover:bg-white/10" onClick={handleAuthRedirect}>
+                <Button variant="outline" className="bg-white/20 text-white border-white hover:bg-white/30" onClick={handleAuthRedirect}>
                   <UserPlus className="h-4 w-4 mr-2" /> Create Account
                 </Button>
               </div>
@@ -1603,7 +1603,7 @@ export default function HealthcareDashboard() {
               <Button className="bg-white text-teal-700 hover:bg-teal-50 font-medium" onClick={handleAuthRedirect}>
                 <Zap className="h-4 w-4 mr-2" /> Instant Consultation
               </Button>
-              <Button variant="outline" className="border-white/40 text-white hover:bg-white/10" onClick={handleAuthRedirect}>
+              <Button variant="outline" className="bg-white/20 text-white border-white hover:bg-white/30" onClick={handleAuthRedirect}>
                 <Calendar className="h-4 w-4 mr-2" /> Schedule Appointment
               </Button>
             </div>
