@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "MigrantJobs\nEnglish\n10+ Training Programs Available\nTraining & Skill Development\nGet certified, get skilled, get hired. Browse professional training programs designed to prepare you for overseas employment opportunities.\n10+\nTraining Programs\n10\nCategories\n5\nFree Courses\n10\nCertified Programs\nFeatured Training Programs\nFeatured\nAdvanced Welding Certification\nTechSkill Training Center\n30 Days\nGulshan-2, Dhaka\nCertified\nBDT 8,000\n6 seats left\nDriving\nFeatured\nProfessional Driving & Safety Course\nBMET Training Institute\n21 Days\nEskaton, Dhaka\nCertified\nFree\n7 seats left\nNursing\nFeatured\nNursing Assistant Certification\nBMET Training Institute\n45 Days\nEskaton, Dhaka\nCertified\nFree\n7 seats left\nHospitality\nFeatured\nCulinary Arts & Food Safety\nTechSkill Training Center\n30 Days\nGulshan-2, Dhaka\nCertified\nBDT 12,000\n6 seats left\nBrowse All Training\nSearch training programs...\nFeatured\nAdvanced Welding Certification\nTechSkill Training Center\n30 Days\nGulshan-2, Dhaka\nCertified\nBDT 8,000\n6 seats left\nDriving\nFeatured\nProfessional Driving & Safety Course\nBMET Training Institute\n21 Days\nEskaton, Dhaka\nCertified\nFree\n7 seats left\nNursing\nFeatured\nNursing Assistant Certification\nBMET Training Institute\n45 Days\nEskaton, Dhaka\nCertified\nFree\n7 seats left\nHospitality\nFeatured\nCulinary Arts & Food Safety\nTechSkill Training Center\n30 Days\nGulshan-2, Dhaka\nCertified\nBDT 12,000\n6 seats left\nElectrician Trade Certification\nTechSkill Training Center\n25 Days\nGulshan-2, Dhaka\nCertified\nBDT 7,500\n8 seats left\nCaregiving\nHybrid\nCaregiver Training Program\nBMET Training Institute\n60 Days\nEskaton, Dhaka + Online\nCertified\nFree\n8 seats left\nHVAC & AC Technician Training\nTechSkill Training Center\n30 Days\nGulshan-2, Dhaka\nCertified\nBDT 10,000\n10 seats left\nScaffolding & Safety Certification\nBMET Training Institute\n15 Days\nEskaton, Dhaka\nCertified\nFree\n4 seats left\nDomestic Work\nDomestic Worker Orientation Program\nBMET Training Institute\n14 Days\nEskaton, Dhaka\nCertified\nFree\n8 seats left\nPlumbing\nOnline Plumbing Skills Upgrade\nTechSkill Training Center\n20 Days\nOnline (Assessment at Gulshan-2, Dhaka)\nCertified\nBDT 4,000\n25 seats left\nTraining by Category\nDriving\n1 program\nNursing\n1 program\nHospitality\n1 program\nCaregiving\n1 program\nDomestic Work\n1 program\nPlumbing\n1 program\nReady to Get Certified?\nEnroll in a training program today and boost your chances of landing an overseas job with verified skills.\nRegister & Enroll",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787544719,
+  "id": "202608241211414ff9d78afd22448f",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "202608241211414ff9d78afd22448f",
+  "usage": {
+    "completion_tokens": 668,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 6171,
+    "prompt_tokens_details": {
+      "cached_tokens": 2
+    },
+    "total_tokens": 6839
+  }
+}

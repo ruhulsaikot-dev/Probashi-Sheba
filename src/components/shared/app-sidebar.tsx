@@ -1,6 +1,7 @@
 'use client';
 
-import { useAppStore, ROLE_LABELS } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -23,46 +24,46 @@ interface NavItem {
 
 const roleNavConfig: Record<UserRole, NavItem[]> = {
   candidate: [
-    { view: 'candidate-dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { view: 'landing', label: 'Browse Jobs', icon: Briefcase },
-    { view: 'training-listing', label: 'Training', icon: GraduationCap },
-    { view: 'remittance-dashboard', label: 'Remittance', icon: Send },
-    { view: 'healthcare-dashboard', label: 'Healthcare', icon: Heart },
-    { view: 'bmet-registration', label: 'BMET Registration', icon: IdCard },
-    { view: 'probashi-card', label: 'Probashi Card', icon: CreditCard },
-    { view: 'returnee-registry', label: 'Returnee Registry', icon: Globe },
-    { view: 'profile', label: 'Profile', icon: User },
+    { view: 'candidate-dashboard', label: 'nav.dashboard', icon: LayoutDashboard },
+    { view: 'landing', label: 'nav.browse_jobs', icon: Briefcase },
+    { view: 'training-listing', label: 'nav.training', icon: GraduationCap },
+    { view: 'remittance-dashboard', label: 'nav.remittance', icon: Send },
+    { view: 'healthcare-dashboard', label: 'nav.healthcare', icon: Heart },
+    { view: 'bmet-registration', label: 'nav.bmet_registration', icon: IdCard },
+    { view: 'probashi-card', label: 'nav.probashi_card', icon: CreditCard },
+    { view: 'returnee-registry', label: 'nav.returnee_registry', icon: Globe },
+    { view: 'profile', label: 'nav.profile', icon: User },
   ],
   recruiter: [
-    { view: 'recruiter-dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { view: 'returnee-registry', label: 'Returnee Registry', icon: Globe },
-    { view: 'profile', label: 'Profile', icon: User },
+    { view: 'recruiter-dashboard', label: 'nav.dashboard', icon: LayoutDashboard },
+    { view: 'returnee-registry', label: 'nav.returnee_registry', icon: Globe },
+    { view: 'profile', label: 'nav.profile', icon: User },
   ],
   training_agency: [
-    { view: 'training-dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { view: 'training-listing', label: 'Course Catalog', icon: GraduationCap },
-    { view: 'profile', label: 'Profile', icon: User },
+    { view: 'training-dashboard', label: 'nav.dashboard', icon: LayoutDashboard },
+    { view: 'training-listing', label: 'nav.course_catalog', icon: GraduationCap },
+    { view: 'profile', label: 'nav.profile', icon: User },
   ],
   visa_agency: [
-    { view: 'visa-dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { view: 'profile', label: 'Profile', icon: User },
+    { view: 'visa-dashboard', label: 'nav.dashboard', icon: LayoutDashboard },
+    { view: 'profile', label: 'nav.profile', icon: User },
   ],
   ticketing_agency: [
-    { view: 'ticketing-dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { view: 'profile', label: 'Profile', icon: User },
+    { view: 'ticketing-dashboard', label: 'nav.dashboard', icon: LayoutDashboard },
+    { view: 'profile', label: 'nav.profile', icon: User },
   ],
   doctor: [
-    { view: 'healthcare-dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { view: 'profile', label: 'Profile', icon: User },
+    { view: 'healthcare-dashboard', label: 'nav.dashboard', icon: LayoutDashboard },
+    { view: 'profile', label: 'nav.profile', icon: User },
   ],
   admin: [
-    { view: 'admin-dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { view: 'returnee-registry', label: 'Returnee Registry', icon: Globe },
-    { view: 'training-listing', label: 'Training', icon: GraduationCap },
-    { view: 'remittance-dashboard', label: 'Remittance', icon: Send },
-    { view: 'healthcare-dashboard', label: 'Healthcare', icon: Heart },
-    { view: 'probashi-card', label: 'Probashi Card', icon: CreditCard },
-    { view: 'profile', label: 'Profile', icon: User },
+    { view: 'admin-dashboard', label: 'nav.dashboard', icon: LayoutDashboard },
+    { view: 'returnee-registry', label: 'nav.returnee_registry', icon: Globe },
+    { view: 'training-listing', label: 'nav.training', icon: GraduationCap },
+    { view: 'remittance-dashboard', label: 'nav.remittance', icon: Send },
+    { view: 'healthcare-dashboard', label: 'nav.healthcare', icon: Heart },
+    { view: 'probashi-card', label: 'nav.probashi_card', icon: CreditCard },
+    { view: 'profile', label: 'nav.profile', icon: User },
   ],
 };
 
@@ -70,12 +71,14 @@ function NavItems({
   items,
   currentView,
   collapsed,
-  onNavigate
+  onNavigate,
+  t
 }: {
   items: NavItem[];
   currentView: ViewType;
   collapsed: boolean;
   onNavigate: (view: ViewType) => void;
+  t: (key: string, fallback?: string) => string;
 }) {
   const [expandedMenus, setExpandedMenus] = useState<Set<string>>(new Set());
 
@@ -100,7 +103,7 @@ function NavItems({
           return (
             <button
               key={item.view}
-              title={item.label}
+              title={t(item.label)}
               className={`flex items-center justify-center w-full h-10 rounded-lg transition-colors ${
                 isActive
                   ? 'bg-emerald-100 text-emerald-700'
@@ -137,7 +140,7 @@ function NavItems({
               }}
             >
               <item.icon className="h-5 w-5 shrink-0" />
-              <span className="flex-1 text-left truncate">{item.label}</span>
+              <span className="flex-1 text-left truncate">{t(item.label)}</span>
               {hasChildren && (
                 <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
               )}
@@ -154,7 +157,7 @@ function NavItems({
                     }`}
                     onClick={() => onNavigate(child.view)}
                   >
-                    {child.label}
+                    {t(child.label)}
                   </button>
                 ))}
               </div>
@@ -168,6 +171,7 @@ function NavItems({
 
 export default function AppSidebar() {
   const { currentUser, setCurrentUser, setCurrentView, currentView, sidebarCollapsed, setSidebarCollapsed, sidebarOpen, setSidebarOpen } = useAppStore();
+  const { t } = useI18n();
 
   if (!currentUser) return null;
 
@@ -202,7 +206,7 @@ export default function AppSidebar() {
             <Globe className="h-5 w-5 text-white" />
           </div>
           {!sidebarCollapsed && (
-            <span className="font-bold text-lg text-gray-900 whitespace-nowrap">MigrantJobs</span>
+            <span className="font-bold text-lg text-gray-900 whitespace-nowrap">{t('common.app_name', 'প্রবাসী সেবা')}</span>
           )}
         </div>
       </div>
@@ -214,6 +218,7 @@ export default function AppSidebar() {
           currentView={currentView}
           collapsed={sidebarCollapsed}
           onNavigate={handleNavigate}
+          t={t}
         />
       </ScrollArea>
 
@@ -229,7 +234,7 @@ export default function AppSidebar() {
               </AvatarFallback>
             </Avatar>
             <button
-              title="Logout"
+              title={t('common.logout')}
               className="p-1.5 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
               onClick={handleLogout}
             >
@@ -245,12 +250,12 @@ export default function AppSidebar() {
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-gray-900 truncate">{currentUser.name}</p>
-              <p className="text-xs text-gray-500 truncate">{(ROLE_LABELS as any)[currentUser.role]}</p>
+              <p className="text-xs text-gray-500 truncate">{t('role.' + currentUser.role)}</p>
             </div>
             <button
               className="p-1.5 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors shrink-0"
               onClick={handleLogout}
-              title="Logout"
+              title={t('common.logout')}
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -263,7 +268,7 @@ export default function AppSidebar() {
         <button
           className="flex items-center justify-center w-full h-full text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-colors"
           onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={sidebarCollapsed ? t('sidebar.expand') : t('sidebar.collapse')}
         >
           {sidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
@@ -285,7 +290,7 @@ export default function AppSidebar() {
       {/* Mobile Sidebar (Sheet overlay) */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
         <SheetContent side="left" className="w-[260px] p-0">
-          <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
+          <SheetTitle className="sr-only">{t('sidebar.navigation')}</SheetTitle>
           {sidebarContent}
         </SheetContent>
       </Sheet>

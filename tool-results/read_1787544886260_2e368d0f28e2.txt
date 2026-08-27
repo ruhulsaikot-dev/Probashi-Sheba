@@ -1,0 +1,654 @@
+     1→'use client';
+     2→
+     3→import { useState, useMemo } from 'react';
+     4→import { useAppStore, countryFlagsMap } from '@/lib/store';
+     5→import type { CourseModule, CourseLesson, CourseAssessment } from '@/lib/types';
+     6→import { Card, CardContent } from '@/components/ui/card';
+     7→import { Button } from '@/components/ui/button';
+     8→import { Badge } from '@/components/ui/badge';
+     9→import { Progress } from '@/components/ui/progress';
+    10→import { Separator } from '@/components/ui/separator';
+    11→import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+    12→import {
+    13→  ArrowLeft, Clock, MapPin, Users, Award, Building2, Monitor, Wifi, Star, CheckCircle2,
+    14→  CreditCard, Calendar, User, BookOpen, Globe, Play, FileText, ClipboardList, ChevronDown,
+    15→  ChevronRight, Download, Trophy, AlertCircle
+    16→} from 'lucide-react';
+    17→import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+    18→import { Label } from '@/components/ui/label';
+    19→import { useI18n, translateText } from '@/lib/i18n';
+    20→
+    21→export default function TrainingDetailPage() {
+    22→  const { selectedTrainingId, getTrainingCourseById, currentUser, setShowAuthDialog, setAuthMode, setCurrentView,
+    23→          addTrainingEnrollment, addNotification, updateTrainingCourse, trainingEnrollments, updateTrainingEnrollment } = useAppStore();
+    24→  const { t } = useI18n();
+    25→  const [showEnrollConfirm, setShowEnrollConfirm] = useState(false);
+    26→  const [expandedModules, setExpandedModules] = useState<string[]>([]);
+    27→  const [activeLesson, setActiveLesson] = useState<{ moduleId: string; lessonId: string } | null>(null);
+    28→  const [showAssessment, setShowAssessment] = useState(false);
+    29→  const [assessmentAnswers, setAssessmentAnswers] = useState<Record<string, number>>({});
+    30→  const [assessmentResult, setAssessmentResult] = useState<{ score: number; passed: boolean } | null>(null);
+    31→  const [showCertificate, setShowCertificate] = useState(false);
+    32→  const [certificateId, setCertificateId] = useState('');
+    33→  const [certificateDate, setCertificateDate] = useState('');
+    34→
+    35→  if (!selectedTrainingId) return null;
+    36→  const course = getTrainingCourseById(selectedTrainingId);
+    37→  if (!course) return null;
+    38→
+    39→  const seatsLeft = course.seatCapacity - course.seatsFilled;
+    40→  const enrollment = trainingEnrollments.find(e => e.candidateId === currentUser?.id && e.courseId === course.id);
+    41→  const alreadyEnrolled = !!enrollment;
+    42→  const isEnrolledActive = alreadyEnrolled && ['approved', 'ongoing'].includes(enrollment.status);
+    43→  const allModulesComplete = enrollment && course.curriculum.every(m => enrollment.completedModules.includes(m.id));
+    44→  const hasAssessment = !!course.assessment;
+    45→
+    46→  const toggleModule = (moduleId: string) => {
+    47→    setExpandedModules(prev => prev.includes(moduleId) ? prev.filter(id => id !== moduleId) : [...prev, moduleId]);
+    48→  };
+    49→
+    50→  const handleEnrollClick = () => {
+    51→    if (!currentUser) {
+    52→      setShowAuthDialog(true);
+    53→      setAuthMode('register');
+    54→      return;
+    55→    }
+    56→    if (currentUser.role !== 'candidate') return;
+    57→    setShowEnrollConfirm(true);
+    58→  };
+    59→
+    60→  const confirmEnrollment = () => {
+    61→    if (!currentUser) return;
+    62→    const enrollment = {
+    63→      id: 'te' + Date.now(),
+    64→      courseId: course.id,
+    65→      candidateId: currentUser.id,
+    66→      agencyId: course.agencyId,
+    67→      status: 'pending' as const,
+    68→      enrollmentType: 'self' as const,
+    69→      enrolledAt: new Date().toISOString(),
+    70→      progress: 0,
+    71→      completedLessons: [],
+    72→      completedModules: [],
+    73→    };
+    74→    addTrainingEnrollment(enrollment);
+    75→    updateTrainingCourse(course.id, { seatsFilled: course.seatsFilled + 1 });
+    76→    addNotification({
+    77→      id: 'n' + Date.now(),
+    78→      userId: currentUser.id,
+    79→      title: t('training.enrollment_confirmed', 'Enrollment Confirmed'),
+    80→      message: t('training.enrollment_confirmed_msg', `You have been enrolled in "${course.title}". Your enrollment is pending approval.`),
+    81→      type: 'success',
+    82→      read: false,
+    83→      createdAt: new Date().toISOString(),
+    84→    });
+    85→    addNotification({
+    86→      id: 'na' + Date.now(),
+    87→      userId: course.agencyId,
+    88→      title: t('training.new_enrollment', 'New Enrollment'),
+    89→      message: `${currentUser.name} ${t('training.has_enrolled_in', 'has enrolled in your course')} "${course.title}".`,
+    90→      type: 'info',
+    91→      read: false,
+    92→      createdAt: new Date().toISOString(),
+    93→    });
+    94→    setShowEnrollConfirm(false);
+    95→  };
+    96→
+    97→  const markLessonComplete = (lessonId: string, moduleId: string) => {
+    98→    if (!enrollment) return;
+    99→    const newCompletedLessons = [...new Set([...enrollment.completedLessons, lessonId])];
+   100→    // Check if all lessons in the module are complete
+   101→    const moduleData = course.curriculum.find(m => m.id === moduleId);
+   102→    const moduleLessons = moduleData?.lessons.map(l => l.id) || [];
+   103→    const moduleComplete = moduleLessons.every(id => newCompletedLessons.includes(id));
+   104→    const newCompletedModules = moduleComplete ? [...new Set([...enrollment.completedModules, moduleId])] : enrollment.completedModules;
+   105→    // Calculate progress
+   106→    const totalLessons = course.curriculum.reduce((acc, m) => acc + m.lessons.length, 0);
+   107→    const progress = totalLessons > 0 ? Math.round((newCompletedLessons.length / totalLessons) * 100) : 0;
+   108→    const updates: any = { completedLessons: newCompletedLessons, completedModules: newCompletedModules, progress };
+   109→    if (progress === 100 && enrollment.status === 'ongoing') {
+   110→      // Don't auto-complete; let them take assessment first if available
+   111→    }
+   112→    updateTrainingEnrollment(enrollment.id, updates);
+   113→  };
+   114→
+   115→  const submitAssessment = () => {
+   116→    if (!enrollment || !course.assessment) return;
+   117→    const questions = course.assessment.questions;
+   118→    let totalScore = 0;
+   119→    questions.forEach(q => {
+   120→      if (assessmentAnswers[q.id] === q.correctAnswer) {
+   121→        totalScore += q.marks;
+   122→      }
+   123→    });
+   124→    const scorePercent = Math.round((totalScore / course.assessment.totalMarks) * 100);
+   125→    const passed = scorePercent >= course.assessment.passMark;
+   126→    setAssessmentResult({ score: scorePercent, passed });
+   127→
+   128→    updateTrainingEnrollment(enrollment.id, {
+   129→      assessmentScore: scorePercent,
+   130→      assessmentAttemptedAt: new Date().toISOString(),
+   131→      progress: 100,
+   132→      status: passed ? 'completed' : enrollment.status,
+   133→    });
+   134→
+   135→    if (passed) {
+   136→      addNotification({
+   137→        id: 'n' + Date.now(),
+   138→        userId: currentUser!.id,
+   139→        title: t('training.assessment_passed', 'Assessment Passed!'),
+   140→        message: t('training.assessment_passed_msg', `Congratulations! You passed the assessment for "${course.title}" with ${scorePercent}%.`),
+   141→        type: 'success',
+   142→        read: false,
+   143→        createdAt: new Date().toISOString(),
+   144→      });
+   145→    }
+   146→  };
+   147→
+   148→  const generateCertificate = () => {
+   149→    if (!enrollment) return;
+   150→    const now = new Date();
+   151→    setCertificateId(`CERT-${course.id.replace('tc', '')}-${enrollment.id.replace('te', '') || '000'}-${now.getFullYear()}`);
+   152→    setCertificateDate(now.toLocaleDateString());
+   153→    updateTrainingEnrollment(enrollment.id, {
+   154→      status: 'certified',
+   155→      certificateUrl: '#',
+   156→      certificateGeneratedAt: now.toISOString(),
+   157→    });
+   158→    addNotification({
+   159→      id: 'n' + Date.now(),
+   160→      userId: currentUser!.id,
+   161→      title: t('training.certificate_generated', 'Certificate Generated'),
+   162→      message: t('training.certificate_generated_msg', `Your certificate for "${course.title}" has been generated!`),
+   163→      type: 'success',
+   164→      read: false,
+   165→      createdAt: now.toISOString(),
+   166→    });
+   167→    setShowCertificate(true);
+   168→  };
+   169→
+   170→  const modeIcon = course.mode === 'Online' ? Wifi : course.mode === 'Hybrid' ? Monitor : Building2;
+   171→
+   172→  const levelColor = { Beginner: 'bg-green-100 text-green-700', Intermediate: 'bg-yellow-100 text-yellow-700', Advanced: 'bg-red-100 text-red-700' };
+   173→  const levelClass = levelColor[course.level] || 'bg-gray-100 text-gray-700';
+   174→
+   175→  return (
+   176→    <div className="max-w-6xl mx-auto">
+   177→      <Button variant="ghost" className="mb-4" onClick={() => setCurrentView('training-listing')}>
+   178→        <ArrowLeft className="h-4 w-4 mr-2" /> {t('training.back_to_training', 'Back to Training')}
+   179→      </Button>
+   180→
+   181→      {/* ===== A. Header Section ===== */}
+   182→      <div className="bg-gradient-to-r from-purple-700 to-violet-800 rounded-2xl p-6 md:p-8 text-white mb-6">
+   183→        <div className="flex items-start gap-3 mb-3 flex-wrap">
+   184→          <Badge className="bg-white/20 text-white border-white/30">{translateText(course.category, t)}</Badge>
+   185→          <ModeBadge mode={course.mode} light />
+   186→          <Badge className={levelClass}>{translateText(course.level, t)}</Badge>
+   187→          {course.featured && <Badge className="bg-yellow-400 text-yellow-900">{t('training.featured_badge', '⭐ Featured')}</Badge>}
+   188→        </div>
+   189→        <h1 className="text-2xl md:text-3xl font-bold mb-3">{course.title}</h1>
+   190→        <div className="flex flex-wrap items-center gap-4 text-purple-100 text-sm mb-4">
+   191→          <span className="flex items-center gap-1"><Building2 className="h-4 w-4" /> {course.agencyName}</span>
+   192→          <span className="flex items-center gap-1"><Clock className="h-4 w-4" /> {course.duration}</span>
+   193→          {course.destinationCountry && <span className="flex items-center gap-1"><Globe className="h-4 w-4" /> {countryFlagsMap[course.destinationCountry]} {course.destinationCountry}</span>}
+   194→          {course.rating && (
+   195→            <span className="flex items-center gap-1">
+   196→              {[1,2,3,4,5].map(i => (
+   197→                <Star key={i} className={`h-4 w-4 ${i <= Math.round(course.rating!) ? 'text-yellow-300 fill-yellow-300' : 'text-white/30'}`} />
+   198→              ))}
+   199→              <span className="ml-1 font-medium">{course.rating}</span>
+   200→              <span className="text-purple-200">({course.ratingCount})</span>
+   201→            </span>
+   202→          )}
+   203→        </div>
+   204→        {isEnrolledActive ? (
+   205→          <Button className="bg-white text-purple-800 hover:bg-purple-50 font-semibold" onClick={() => setActiveLesson(null)}>
+   206→            {t('training.continue_learning', 'Continue Learning')} ({enrollment.progress}% {t('training.complete', 'Complete')})
+   207→          </Button>
+   208→        ) : alreadyEnrolled ? (
+   209→          <div className="bg-white/20 rounded-lg px-4 py-2 inline-block">
+   210→            <CheckCircle2 className="h-5 w-5 inline mr-2" />
+   211→            <span className="font-medium">{t('training.enrolled_status', 'Enrolled - Status')}: {translateText(enrollment.status, t)}</span>
+   212→          </div>
+   213→        ) : (
+   214→          <Button className="bg-white text-purple-800 hover:bg-purple-50 font-semibold text-lg px-8 h-12" onClick={handleEnrollClick}>
+   215→            {t('training.enroll_now', 'Enroll Now')}
+   216→          </Button>
+   217→        )}
+   218→      </div>
+   219→
+   220→      <div className="grid lg:grid-cols-3 gap-6">
+   221→        {/* ===== B & C: Main Content ===== */}
+   222→        <div className="lg:col-span-2 space-y-6">
+   223→          {/* Active Lesson View */}
+   224→          {activeLesson && isEnrolledActive && (() => {
+   225→            const modData = course.curriculum.find(m => m.id === activeLesson.moduleId);
+   226→            const lesson = modData?.lessons.find(l => l.id === activeLesson.lessonId);
+   227→            if (!lesson || !modData) return null;
+   228→            const isCompleted = enrollment.completedLessons.includes(lesson.id);
+   229→            return (
+   230→              <Card className="border-0 shadow-md">
+   231→                <CardContent className="p-6">
+   232→                  <div className="flex items-center gap-2 mb-4">
+   233→                    <Button variant="ghost" size="sm" onClick={() => setActiveLesson(null)}>
+   234→                      <ArrowLeft className="h-4 w-4 mr-1" /> {t('training.back_to_curriculum', 'Back to Curriculum')}
+   235→                    </Button>
+   236→                    <Badge variant="outline" className="text-xs">{modData.title}</Badge>
+   237→                  </div>
+   238→                  <div className="flex items-center gap-2 mb-4">
+   239→                    {lesson.type === 'video' && <Play className="h-5 w-5 text-purple-500" />}
+   240→                    {lesson.type === 'pdf' && <FileText className="h-5 w-5 text-orange-500" />}
+   241→                    {lesson.type === 'assignment' && <ClipboardList className="h-5 w-5 text-emerald-500" />}
+   242→                    <h3 className="text-lg font-semibold">{lesson.title}</h3>
+   243→                  </div>
+   244→                  {/* Lesson Content */}
+   245→                  <div className="mb-6">
+   246→                    {lesson.type === 'video' && (
+   247→                      <div className="bg-gray-900 rounded-xl aspect-video flex items-center justify-center">
+   248→                        <div className="text-center text-white">
+   249→                          <Play className="h-16 w-16 mx-auto mb-3 text-white/60" />
+   250→                          <p className="text-white/80">{t('training.video', 'Video')}: {lesson.title}</p>
+   251→                          <p className="text-white/50 text-sm mt-1">{t('training.duration', 'Duration')}: {lesson.duration}</p>
+   252→                          {lesson.url && <p className="text-purple-400 text-xs mt-2">URL: {lesson.url}</p>}
+   253→                        </div>
+   254→                      </div>
+   255→                    )}
+   256→                    {lesson.type === 'pdf' && (
+   257→                      <div className="bg-orange-50 border border-orange-200 rounded-xl p-8 text-center">
+   258→                        <FileText className="h-12 w-12 text-orange-400 mx-auto mb-3" />
+   259→                        <h4 className="font-semibold text-orange-800">{lesson.title}</h4>
+   260→                        <p className="text-orange-600 text-sm mt-1">{t('training.pdf_material', 'PDF Material')} • {lesson.duration}</p>
+   261→                        <Button variant="outline" className="mt-3 border-orange-300 text-orange-700 hover:bg-orange-100">
+   262→                          <Download className="h-4 w-4 mr-2" /> {t('training.download_pdf', 'Download PDF')}
+   263→                        </Button>
+   264→                      </div>
+   265→                    )}
+   266→                    {lesson.type === 'assignment' && (
+   267→                      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-8">
+   268→                        <ClipboardList className="h-12 w-12 text-emerald-400 mx-auto mb-3" />
+   269→                        <h4 className="font-semibold text-emerald-800 text-center">{lesson.title}</h4>
+   270→                        <p className="text-emerald-600 text-sm mt-2 text-center">{t('training.assignment', 'Assignment')} • {t('training.estimated', 'Estimated')}: {lesson.duration}</p>
+   271→                        <div className="mt-4 bg-white rounded-lg p-4">
+   272→                          <p className="text-sm text-gray-600">{t('training.assignment_instruction', 'Complete the assignment for this lesson. Take your time and ensure quality work.')}</p>
+   273→                        </div>
+   274→                        <Button className="mt-4 bg-emerald-600 hover:bg-emerald-700 w-full">{t('training.submit_assignment', 'Submit Assignment')}</Button>
+   275→                      </div>
+   276→                    )}
+   277→                  </div>
+   278→                  {!isCompleted && (
+   279→                    <Button className="w-full bg-purple-600 hover:bg-purple-700" onClick={() => markLessonComplete(lesson.id, modData.id)}>
+   280→                      <CheckCircle2 className="h-4 w-4 mr-2" /> {t('training.mark_as_complete', 'Mark as Complete')}
+   281→                    </Button>
+   282→                  )}
+   283→                  {isCompleted && (
+   284→                    <div className="bg-emerald-50 rounded-lg p-4 text-center">
+   285→                      <CheckCircle2 className="h-6 w-6 text-emerald-600 mx-auto mb-2" />
+   286→                      <p className="font-medium text-emerald-700">{t('training.lesson_completed', 'Lesson Completed')}</p>
+   287→                    </div>
+   288→                  )}
+   289→                </CardContent>
+   290→              </Card>
+   291→            );
+   292→          })()}
+   293→
+   294→          {/* ===== D. Assessment Section ===== */}
+   295→          {showAssessment && isEnrolledActive && course.assessment && !assessmentResult && (
+   296→            <Card className="border-0 shadow-md border-t-4 border-t-amber-400">
+   297→              <CardContent className="p-6">
+   298→                <div className="flex items-center gap-2 mb-2">
+   299→                  <Trophy className="h-5 w-5 text-amber-500" />
+   300→                  <h3 className="text-lg font-semibold">{course.assessment.title}</h3>
+   301→                </div>
+   302→                <p className="text-sm text-gray-500 mb-1">{course.assessment.description}</p>
+   303→                <p className="text-xs text-gray-400 mb-4">{t('training.pass_mark', 'Pass Mark')}: {course.assessment.passMark}% • {t('training.duration', 'Duration')}: {course.assessment.duration} • {t('training.total', 'Total')}: {course.assessment.totalMarks} {t('training.marks', 'marks')}</p>
+   304→                <Separator className="mb-4" />
+   305→                <div className="space-y-6">
+   306→                  {course.assessment.questions.map((q, idx) => (
+   307→                    <div key={q.id} className="space-y-3">
+   308→                      <p className="font-medium"><span className="text-purple-600">Q{idx + 1}.</span> {q.question} <span className="text-xs text-gray-400">({q.marks} {t('training.marks', 'marks')})</span></p>
+   309→                      <RadioGroup value={assessmentAnswers[q.id]?.toString()} onValueChange={(v) => setAssessmentAnswers(prev => ({ ...prev, [q.id]: parseInt(v) }))}>
+   310→                        {q.options.map((opt, oi) => (
+   311→                          <div key={oi} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50">
+   312→                            <RadioGroupItem value={oi.toString()} id={`${q.id}-${oi}`} />
+   313→                            <Label htmlFor={`${q.id}-${oi}`} className="cursor-pointer text-sm">{opt}</Label>
+   314→                          </div>
+   315→                        ))}
+   316→                      </RadioGroup>
+   317→                    </div>
+   318→                  ))}
+   319→                </div>
+   320→                <Button className="w-full mt-6 bg-amber-600 hover:bg-amber-700"
+   321→                  onClick={submitAssessment}
+   322→                  disabled={Object.keys(assessmentAnswers).length < course.assessment.questions.length}>
+   323→                  {t('training.submit_assessment', 'Submit Assessment')} ({Object.keys(assessmentAnswers).length}/{course.assessment.questions.length} {t('training.answered', 'answered')})
+   324→                </Button>
+   325→              </CardContent>
+   326→            </Card>
+   327→          )}
+   328→
+   329→          {/* Assessment Result */}
+   330→          {assessmentResult && (
+   331→            <Card className={`border-0 shadow-md border-t-4 ${assessmentResult.passed ? 'border-t-emerald-400' : 'border-t-red-400'}`}>
+   332→              <CardContent className="p-6 text-center">
+   333→                {assessmentResult.passed ? (
+   334→                  <>
+   335→                    <Trophy className="h-16 w-16 text-emerald-500 mx-auto mb-4" />
+   336→                    <h3 className="text-2xl font-bold text-emerald-700 mb-2">{t('training.congratulations_passed', 'Congratulations! You Passed!')}</h3>
+   337→                    <p className="text-lg text-gray-600">{t('training.your_score', 'Your Score')}: <span className="font-bold text-emerald-600">{assessmentResult.score}%</span></p>
+   338→                    <p className="text-sm text-gray-500 mt-2">{t('training.all_modules_passed', 'You have successfully completed all modules and passed the assessment.')}</p>
+   339→                    {enrollment?.status !== 'certified' && (
+   340→                      <Button className="mt-4 bg-purple-600 hover:bg-purple-700" onClick={generateCertificate}>
+   341→                        <Award className="h-4 w-4 mr-2" /> {t('training.generate_certificate', 'Generate Certificate')}
+   342→                      </Button>
+   343→                    )}
+   344→                  </>
+   345→                ) : (
+   346→                  <>
+   347→                    <AlertCircle className="h-16 w-16 text-red-400 mx-auto mb-4" />
+   348→                    <h3 className="text-2xl font-bold text-red-600 mb-2">{t('training.did_not_pass', 'You did not pass')}</h3>
+   349→                    <p className="text-lg text-gray-600">{t('training.your_score', 'Your Score')}: <span className="font-bold text-red-600">{assessmentResult.score}%</span></p>
+   350→                    <p className="text-sm text-gray-500 mt-2">{t('training.pass_mark', 'Pass mark')}: {course.assessment?.passMark}%. {t('training.try_again', 'Try again after reviewing the materials.')}</p>
+   351→                    <Button variant="outline" className="mt-4" onClick={() => { setAssessmentResult(null); setAssessmentAnswers({}); setShowAssessment(false); }}>
+   352→                      {t('training.back_to_curriculum', 'Back to Curriculum')}
+   353→                    </Button>
+   354→                  </>
+   355→                )}
+   356→              </CardContent>
+   357→            </Card>
+   358→          )}
+   359→
+   360→          {/* ===== C. Curriculum Section ===== */}
+   361→          {!activeLesson && !showAssessment && (
+   362→            <Card className="border-0 shadow-sm">
+   363→              <CardContent className="p-6">
+   364→                <h3 className="font-semibold text-lg mb-4 flex items-center gap-2"><BookOpen className="h-5 w-5 text-purple-500" /> {t('training.curriculum', 'Curriculum')}</h3>
+   365→                <div className="space-y-2">
+   366→                  {course.curriculum.map((module, mi) => {
+   367→                    const isExpanded = expandedModules.includes(module.id);
+   368→                    const completedInModule = enrollment?.completedLessons.filter(lid => module.lessons.some(l => l.id === lid)).length || 0;
+   369→                    const moduleComplete = enrollment?.completedModules.includes(module.id) || false;
+   370→                    const moduleProgress = module.lessons.length > 0 ? Math.round((completedInModule / module.lessons.length) * 100) : 0;
+   371→
+   372→                    return (
+   373→                      <div key={module.id} className="border rounded-xl overflow-hidden">
+   374→                        <button
+   375→                          className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors text-left"
+   376→                          onClick={() => toggleModule(module.id)}
+   377→                        >
+   378→                          <div className="flex items-center gap-3">
+   379→                            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${moduleComplete ? 'bg-emerald-100 text-emerald-700' : 'bg-purple-100 text-purple-700'}`}>
+   380→                              {moduleComplete ? <CheckCircle2 className="h-4 w-4" /> : mi + 1}
+   381→                            </div>
+   382→                            <div>
+   383→                              <p className="font-medium text-gray-900">{module.title}</p>
+   384→                              <p className="text-xs text-gray-500">{module.lessons.length} {t('training.lessons', 'lessons')} • {module.duration || ''}</p>
+   385→                            </div>
+   386→                          </div>
+   387→                          <div className="flex items-center gap-3">
+   388→                            {isEnrolledActive && (
+   389→                              <span className="text-xs text-gray-400">{moduleProgress}%</span>
+   390→                            )}
+   391→                            {isExpanded ? <ChevronDown className="h-4 w-4 text-gray-400" /> : <ChevronRight className="h-4 w-4 text-gray-400" />}
+   392→                          </div>
+   393→                        </button>
+   394→                        {isExpanded && (
+   395→                          <div className="border-t bg-gray-50/50">
+   396→                            {isEnrolledActive && (
+   397→                              <div className="px-4 py-2">
+   398→                                <Progress value={moduleProgress} className="h-1.5" />
+   399→                              </div>
+   400→                            )}
+   401→                            <div className="divide-y">
+   402→                              {module.lessons.map(lesson => {
+   403→                                const lessonComplete = enrollment?.completedLessons.includes(lesson.id) || false;
+   404→                                return (
+   405→                                  <div key={lesson.id}
+   406→                                    className={`flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-white transition-colors ${isEnrolledActive ? '' : 'pointer-events-none'}`}
+   407→                                    onClick={() => isEnrolledActive && setActiveLesson({ moduleId: module.id, lessonId: lesson.id })}
+   408→                                  >
+   409→                                    <div className="flex items-center gap-3">
+   410→                                      {lesson.type === 'video' && <Play className="h-4 w-4 text-purple-500" />}
+   411→                                      {lesson.type === 'pdf' && <FileText className="h-4 w-4 text-orange-500" />}
+   412→                                      {lesson.type === 'assignment' && <ClipboardList className="h-4 w-4 text-emerald-500" />}
+   413→                                      <span className={`text-sm ${lessonComplete ? 'text-emerald-700 line-through' : 'text-gray-700'}`}>{lesson.title}</span>
+   414→                                    </div>
+   415→                                    <div className="flex items-center gap-2">
+   416→                                      <span className="text-xs text-gray-400">{lesson.duration}</span>
+   417→                                      {lessonComplete && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+   418→                                    </div>
+   419→                                  </div>
+   420→                                );
+   421→                              })}
+   422→                            </div>
+   423→                          </div>
+   424→                        )}
+   425→                      </div>
+   426→                    );
+   427→                  })}
+   428→                </div>
+   429→
+   430→                {/* Assessment Button */}
+   431→                {isEnrolledActive && allModulesComplete && hasAssessment && !assessmentResult && (
+   432→                  <div className="mt-6 p-4 bg-amber-50 rounded-xl border border-amber-200 text-center">
+   433→                    <Trophy className="h-8 w-8 text-amber-500 mx-auto mb-2" />
+   434→                    <h4 className="font-semibold text-amber-800">{t('training.ready_for_assessment', 'Ready for Assessment!')}</h4>
+   435→                    <p className="text-sm text-amber-600 mb-3">{t('training.all_modules_complete_desc', 'You have completed all modules. Take the assessment to earn your certification.')}</p>
+   436→                    <Button className="bg-amber-600 hover:bg-amber-700" onClick={() => setShowAssessment(true)}>
+   437→                      {t('training.start_assessment', 'Start Assessment')}
+   438→                    </Button>
+   439→                  </div>
+   440→                )}
+   441→
+   442→                {/* Certificate Download for certified */}
+   443→                {enrollment?.status === 'certified' && (
+   444→                  <div className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200 text-center">
+   445→                    <Award className="h-8 w-8 text-emerald-500 mx-auto mb-2" />
+   446→                    <h4 className="font-semibold text-emerald-800">{t('training.certified', 'Certified!')}</h4>
+   447→                    <p className="text-sm text-emerald-600 mb-3">{t('training.certification_earned', 'You have earned your certification for this course.')}</p>
+   448→                    <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => {
+   449→                      if (!certificateId) {
+   450→                        setCertificateId(`CERT-${course.id.replace('tc', '')}-${enrollment?.id.replace('te', '') || '000'}-${new Date().getFullYear()}`);
+   451→                        setCertificateDate(enrollment?.certificateGeneratedAt ? new Date(enrollment.certificateGeneratedAt).toLocaleDateString() : new Date().toLocaleDateString());
+   452→                      }
+   453→                      setShowCertificate(true);
+   454→                    }}>
+   455→                      <Download className="h-4 w-4 mr-2" /> {t('training.view_certificate', 'View Certificate')}
+   456→                    </Button>
+   457→                  </div>
+   458→                )}
+   459→              </CardContent>
+   460→            </Card>
+   461→          )}
+   462→
+   463→          {/* Description */}
+   464→          {!activeLesson && !showAssessment && (
+   465→            <>
+   466→              <Card className="border-0 shadow-sm">
+   467→                <CardContent className="p-6">
+   468→                  <h3 className="font-semibold text-lg mb-3 flex items-center gap-2"><BookOpen className="h-5 w-5 text-purple-500" /> {t('training.course_description', 'Course Description')}</h3>
+   469→                  <p className="text-gray-600 leading-relaxed">{course.description}</p>
+   470→                </CardContent>
+   471→              </Card>
+   472→
+   473→              <Card className="border-0 shadow-sm">
+   474→                <CardContent className="p-6">
+   475→                  <h3 className="font-semibold text-lg mb-3">{t('training.skills_you_will_learn', 'Skills You Will Learn')}</h3>
+   476→                  <div className="flex flex-wrap gap-2">
+   477→                    {course.skills.map((s: string) => (
+   478→                      <Badge key={s} variant="secondary" className="bg-purple-50 text-purple-700">{s}</Badge>
+   479→                    ))}
+   480→                  </div>
+   481→                </CardContent>
+   482→              </Card>
+   483→
+   484→              <Card className="border-0 shadow-sm">
+   485→                <CardContent className="p-6">
+   486→                  <h3 className="font-semibold text-lg mb-4">{t('training.schedule_and_trainer', 'Schedule & Trainer')}</h3>
+   487→                  <div className="grid sm:grid-cols-2 gap-4">
+   488→                    {course.schedule && (
+   489→                      <div className="flex items-start gap-3">
+   490→                        <Calendar className="h-5 w-5 text-purple-500 mt-0.5" />
+   491→                        <div><p className="font-medium text-sm">{t('training.schedule', 'Schedule')}</p><p className="text-sm text-gray-600">{course.schedule}</p></div>
+   492→                      </div>
+   493→                    )}
+   494→                    {course.trainerInfo && (
+   495→                      <div className="flex items-start gap-3">
+   496→                        <User className="h-5 w-5 text-purple-500 mt-0.5" />
+   497→                        <div><p className="font-medium text-sm">{t('training.trainer', 'Trainer')}</p><p className="text-sm text-gray-600">{course.trainerInfo}</p></div>
+   498→                      </div>
+   499→                    )}
+   500→                  </div>
+   501→                </CardContent>
+   502→              </Card>
+   503→            </>
+   504→          )}
+   505→        </div>
+   506→
+   507→        {/* ===== Sidebar ===== */}
+   508→        <div className="space-y-4">
+   509→          <Card className="border-0 shadow-sm sticky top-20">
+   510→            <CardContent className="p-6 space-y-4">
+   511→              <h3 className="font-semibold text-lg">{t('training.course_details', 'Course Details')}</h3>
+   512→              <Separator />
+   513→              <div className="space-y-3">
+   514→                <DetailRow icon={Clock} label={t('training.duration', 'Duration')} value={course.duration} />
+   515→                <DetailRow icon={modeIcon} label={t('training.mode', 'Mode')} value={translateText(course.mode, t)} />
+   516→                <DetailRow icon={MapPin} label={t('training.location', 'Location')} value={course.location} />
+   517→                <DetailRow icon={Users} label={t('training.seats_left', 'Seats Left')} value={`${seatsLeft} ${t('training.of', 'of')} ${course.seatCapacity}`} highlight={seatsLeft < 5} />
+   518→                <DetailRow icon={CreditCard} label={t('training.fees', 'Fees')} value={course.fees} highlight={course.feesAmount === 0} />
+   519→                {course.certification && <DetailRow icon={Award} label={t('training.certification', 'Certification')} value={course.certificationDetails || t('common.yes', 'Yes')} />}
+   520→                <DetailRow icon={BookOpen} label={t('training.eligibility', 'Eligibility')} value={course.qualifications} />
+   521→                {course.destinationCountry && <DetailRow icon={Globe} label={t('training.target_country', 'Target Country')} value={`${countryFlagsMap[course.destinationCountry]} ${course.destinationCountry}`} />}
+   522→                <DetailRow icon={Star} label={t('training.level', 'Level')} value={translateText(course.level, t)} />
+   523→              </div>
+   524→
+   525→              <div className="space-y-1">
+   526→                <div className="flex justify-between text-xs text-gray-500">
+   527→                  <span>{t('training.seats_filled', 'Seats Filled')}</span>
+   528→                  <span>{course.seatsFilled}/{course.seatCapacity}</span>
+   529→                </div>
+   530→                <div className="w-full bg-gray-100 rounded-full h-2.5">
+   531→                  <div className={`h-2.5 rounded-full ${seatsLeft < 5 ? 'bg-red-400' : 'bg-purple-500'}`}
+   532→                    style={{ width: `${(course.seatsFilled / course.seatCapacity) * 100}%` }}></div>
+   533→                </div>
+   534→              </div>
+   535→
+   536→              <Separator />
+   537→
+   538→              {/* Enroll Button or Status */}
+   539→              {isEnrolledActive ? (
+   540→                <div className="space-y-3">
+   541→                  <div className="bg-purple-50 rounded-lg p-3 text-center">
+   542→                    <p className="text-sm font-medium text-purple-700">{t('training.your_progress', 'Your Progress')}</p>
+   543→                    <p className="text-2xl font-bold text-purple-800">{enrollment.progress}%</p>
+   544→                  </div>
+   545→                  <Progress value={enrollment.progress} className="h-2" />
+   546→                  <p className="text-xs text-gray-500 text-center">{enrollment.completedLessons.length} {t('training.of', 'of')} {course.curriculum.reduce((a, m) => a + m.lessons.length, 0)} {t('training.lessons_completed', 'lessons completed')}</p>
+   547→                </div>
+   548→              ) : alreadyEnrolled ? (
+   549→                <div className="bg-purple-50 rounded-lg p-4 text-center">
+   550→                  <CheckCircle2 className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+   551→                  <p className="font-medium text-purple-700">{t('training.already_enrolled', 'Already Enrolled')}</p>
+   552→                  <p className="text-sm text-purple-600">{t('common.status', 'Status')}: {translateText(enrollment.status, t)}</p>
+   553→                </div>
+   554→              ) : seatsLeft <= 0 ? (
+   555→                <div className="bg-red-50 rounded-lg p-4 text-center">
+   556→                  <p className="font-medium text-red-700">{t('training.no_seats_available', 'No Seats Available')}</p>
+   557→                </div>
+   558→              ) : (
+   559→                <Button className="w-full bg-purple-600 hover:bg-purple-700 h-12 text-lg" onClick={handleEnrollClick}>
+   560→                  {t('training.enroll_now', 'Enroll Now')}
+   561→                </Button>
+   562→              )}
+   563→
+   564→              {!currentUser && (
+   565→                <p className="text-xs text-center text-gray-400">{t('training.login_to_enroll', 'You need to register or login before enrolling')}</p>
+   566→              )}
+   567→            </CardContent>
+   568→          </Card>
+   569→        </div>
+   570→      </div>
+   571→
+   572→      {/* Enroll Confirmation Dialog */}
+   573→      <Dialog open={showEnrollConfirm} onOpenChange={setShowEnrollConfirm}>
+   574→        <DialogContent className="sm:max-w-md">
+   575→          <DialogHeader>
+   576→            <DialogTitle>{t('training.confirm_enrollment', 'Confirm Enrollment')}</DialogTitle>
+   577→            <DialogDescription>{t('training.confirm_enrollment_desc', 'You are about to enroll in the following training program.')}</DialogDescription>
+   578→          </DialogHeader>
+   579→          <div className="bg-purple-50 rounded-lg p-4 mb-4">
+   580→            <h4 className="font-semibold text-purple-900">{course.title}</h4>
+   581→            <p className="text-sm text-purple-700 mt-1">{course.agencyName} • {course.duration} • {translateText(course.mode, t)}</p>
+   582→            <p className="text-sm text-purple-600 mt-1">{t('training.fees', 'Fees')}: <span className="font-semibold">{course.fees}</span></p>
+   583→          </div>
+   584→          <div className="flex gap-3">
+   585→            <Button variant="outline" className="flex-1" onClick={() => setShowEnrollConfirm(false)}>{t('common.cancel', 'Cancel')}</Button>
+   586→            <Button className="flex-1 bg-purple-600 hover:bg-purple-700" onClick={confirmEnrollment}>{t('training.confirm_enrollment_btn', 'Confirm Enrollment')}</Button>
+   587→          </div>
+   588→        </DialogContent>
+   589→      </Dialog>
+   590→
+   591→      {/* Certificate Display */}
+   592→      <Dialog open={showCertificate} onOpenChange={setShowCertificate}>
+   593→        <DialogContent className="sm:max-w-2xl">
+   594→          <DialogHeader>
+   595→            <DialogTitle>{t('training.certificate_of_completion', 'Certificate of Completion')}</DialogTitle>
+   596→            <DialogDescription>{t('training.certificate_desc', 'Your verified certificate for this course.')}</DialogDescription>
+   597→          </DialogHeader>
+   598→          <div className="border-4 border-double border-purple-300 rounded-xl p-8 text-center bg-gradient-to-b from-purple-50 to-white">
+   599→            <div className="mb-4">
+   600→              <Award className="h-12 w-12 text-purple-500 mx-auto" />
+   601→            </div>
+   602→            <p className="text-sm text-gray-500 uppercase tracking-widest mb-2">{t('training.certificate_of_completion', 'Certificate of Completion')}</p>
+   603→            <h3 className="text-2xl font-bold text-gray-900 mb-1">{course.title}</h3>
+   604→            <p className="text-purple-600 font-medium mb-4">{course.agencyName}</p>
+   605→            <Separator className="my-4" />
+   606→            <p className="text-sm text-gray-500 mb-1">{t('training.certify_that', 'This is to certify that')}</p>
+   607→            <p className="text-xl font-bold text-gray-900 mb-1">{currentUser?.name || t('training.candidate', 'Candidate')}</p>
+   608→            <p className="text-sm text-gray-500 mb-4">{t('training.has_completed_course', 'has successfully completed the course')}</p>
+   609→            <div className="flex justify-center gap-8 text-sm text-gray-500">
+   610→              <div><span className="font-medium text-gray-700">{t('training.score', 'Score')}:</span> {enrollment?.assessmentScore || 100}%</div>
+   611→              <div><span className="font-medium text-gray-700">{t('common.date', 'Date')}:</span> {certificateDate}</div>
+   612→            </div>
+   613→            <div className="mt-3">
+   614→              <p className="text-xs text-gray-400">{t('training.certificate_id', 'Certificate ID')}: {certificateId}</p>
+   615→            </div>
+   616→            <div className="mt-6 flex gap-3 justify-center">
+   617→              <Button variant="outline" className="border-purple-300 text-purple-700">
+   618→                <Download className="h-4 w-4 mr-2" /> {t('training.download_certificate', 'Download Certificate')}
+   619→              </Button>
+   620→              <Button variant="outline" className="border-gray-300 text-gray-600">
+   621→                {t('training.share_certificate', 'Share Certificate')}
+   622→              </Button>
+   623→            </div>
+   624→          </div>
+   625→        </DialogContent>
+   626→      </Dialog>
+   627→    </div>
+   628→  );
+   629→}
+   630→
+   631→function DetailRow({ icon: Icon, label, value, highlight }: { icon: any; label: string; value: string; highlight?: boolean }) {
+   632→  return (
+   633→    <div className="flex items-start gap-3">
+   634→      <Icon className="h-4 w-4 text-gray-400 mt-0.5 shrink-0" />
+   635→      <div>
+   636→        <p className="text-xs text-gray-500">{label}</p>
+   637→        <p className={`text-sm font-medium ${highlight ? 'text-emerald-600' : 'text-gray-900'}`}>{value}</p>
+   638→      </div>
+   639→    </div>
+   640→  );
+   641→}
+   642→
+   643→function ModeBadge({ mode, light }: { mode: string; light?: boolean }) {
+   644→  const { t } = useI18n();
+   645→  const config: Record<string, { bg: string; text: string; icon: any }> = {
+   646→    Online: { bg: light ? 'bg-blue-500/20' : 'bg-blue-50', text: light ? 'text-blue-100' : 'text-blue-700', icon: Wifi },
+   647→    Offline: { bg: light ? 'bg-orange-500/20' : 'bg-orange-50', text: light ? 'text-orange-100' : 'text-orange-700', icon: Building2 },
+   648→    Hybrid: { bg: light ? 'bg-teal-500/20' : 'bg-teal-50', text: light ? 'text-teal-100' : 'text-teal-700', icon: Monitor },
+   649→  };
+   650→  const c = config[mode] || config.Offline;
+   651→  const Icon = c.icon;
+   652→  return <Badge variant="secondary" className={`${c.bg} ${c.text} text-xs`}><Icon className="h-3 w-3 mr-1" /> {translateText(mode, t)}</Badge>;
+   653→}
+   654→

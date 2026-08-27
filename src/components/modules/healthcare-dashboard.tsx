@@ -28,38 +28,47 @@ import type {
 } from '@/lib/types';
 import { HEALTHCARE_SPECIALTIES, DIAGNOSTIC_TEST_CATEGORIES, HEALTHCARE_PAYMENT_METHODS } from '@/lib/types';
 import { useState, useMemo } from 'react';
+import { useI18n, translateText } from '@/lib/i18n';
 
 // ============ STATUS CONFIGS ============
 
-const consultationStatusConfig: Record<ConsultationStatus, { color: string; label: string }> = {
-  queued: { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', label: 'Queued' },
-  in_progress: { color: 'bg-blue-100 text-blue-800 border-blue-200', label: 'In Progress' },
-  completed: { color: 'bg-green-100 text-green-800 border-green-200', label: 'Completed' },
-  cancelled: { color: 'bg-red-100 text-red-800 border-red-200', label: 'Cancelled' },
-  no_show: { color: 'bg-gray-100 text-gray-800 border-gray-200', label: 'No Show' },
-};
+function getConsultationStatusConfig(t: (k: string, fb?: string) => string) {
+  return {
+    queued: { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', label: t('healthcare.queued', 'Queued') },
+    in_progress: { color: 'bg-blue-100 text-blue-800 border-blue-200', label: t('healthcare.in_progress', 'In Progress') },
+    completed: { color: 'bg-green-100 text-green-800 border-green-200', label: t('common.completed', 'Completed') },
+    cancelled: { color: 'bg-red-100 text-red-800 border-red-200', label: t('common.cancel', 'Cancelled') },
+    no_show: { color: 'bg-gray-100 text-gray-800 border-gray-200', label: t('healthcare.no_show', 'No Show') },
+  } as Record<ConsultationStatus, { color: string; label: string }>;
+}
 
-const medicineOrderStatusConfig: Record<MedicineOrderStatus, { color: string; label: string; progress: number }> = {
-  pending: { color: 'bg-gray-100 text-gray-800 border-gray-200', label: 'Pending', progress: 25 },
-  pharmacy_processing: { color: 'bg-blue-100 text-blue-800 border-blue-200', label: 'Processing', progress: 50 },
-  out_for_delivery: { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', label: 'Out for Delivery', progress: 75 },
-  delivered: { color: 'bg-green-100 text-green-800 border-green-200', label: 'Delivered', progress: 100 },
-  cancelled: { color: 'bg-red-100 text-red-800 border-red-200', label: 'Cancelled', progress: 0 },
-};
+function getMedicineOrderStatusConfig(t: (k: string, fb?: string) => string) {
+  return {
+    pending: { color: 'bg-gray-100 text-gray-800 border-gray-200', label: t('common.pending', 'Pending'), progress: 25 },
+    pharmacy_processing: { color: 'bg-blue-100 text-blue-800 border-blue-200', label: t('common.processing', 'Processing'), progress: 50 },
+    out_for_delivery: { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', label: t('healthcare.out_for_delivery', 'Out for Delivery'), progress: 75 },
+    delivered: { color: 'bg-green-100 text-green-800 border-green-200', label: t('healthcare.delivered', 'Delivered'), progress: 100 },
+    cancelled: { color: 'bg-red-100 text-red-800 border-red-200', label: t('common.cancel', 'Cancelled'), progress: 0 },
+  } as Record<MedicineOrderStatus, { color: string; label: string; progress: number }>;
+}
 
-const diagnosticTestStatusConfig: Record<DiagnosticTestStatus, { color: string; label: string; progress: number }> = {
-  booked: { color: 'bg-blue-100 text-blue-800 border-blue-200', label: 'Booked', progress: 25 },
-  sample_collected: { color: 'bg-cyan-100 text-cyan-800 border-cyan-200', label: 'Sample Collected', progress: 50 },
-  processing: { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', label: 'Processing', progress: 75 },
-  report_ready: { color: 'bg-green-100 text-green-800 border-green-200', label: 'Report Ready', progress: 100 },
-  cancelled: { color: 'bg-red-100 text-red-800 border-red-200', label: 'Cancelled', progress: 0 },
-};
+function getDiagnosticTestStatusConfig(t: (k: string, fb?: string) => string) {
+  return {
+    booked: { color: 'bg-blue-100 text-blue-800 border-blue-200', label: t('healthcare.booked', 'Booked'), progress: 25 },
+    sample_collected: { color: 'bg-cyan-100 text-cyan-800 border-cyan-200', label: t('healthcare.sample_collected', 'Sample Collected'), progress: 50 },
+    processing: { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', label: t('common.processing', 'Processing'), progress: 75 },
+    report_ready: { color: 'bg-green-100 text-green-800 border-green-200', label: t('healthcare.report_ready', 'Report Ready'), progress: 100 },
+    cancelled: { color: 'bg-red-100 text-red-800 border-red-200', label: t('common.cancel', 'Cancelled'), progress: 0 },
+  } as Record<DiagnosticTestStatus, { color: string; label: string; progress: number }>;
+}
 
-const doctorOnlineStatus = {
-  online: { dot: 'bg-green-500', label: 'Online' },
-  busy: { dot: 'bg-yellow-500', label: 'Busy' },
-  offline: { dot: 'bg-gray-400', label: 'Offline' },
-};
+function getDoctorOnlineStatus(t: (k: string, fb?: string) => string) {
+  return {
+    online: { dot: 'bg-green-500', label: t('healthcare.available', 'Online') },
+    busy: { dot: 'bg-yellow-500', label: t('healthcare.busy', 'Busy') },
+    offline: { dot: 'bg-gray-400', label: t('healthcare.offline', 'Offline') },
+  };
+}
 
 // ============ SHARED COMPONENTS ============
 
@@ -105,6 +114,7 @@ function ConsultationTypeIcon({ type }: { type: ConsultationType }) {
 
 function BookConsultationDialog({ doctor, open, onClose }: { doctor: Doctor; open: boolean; onClose: () => void }) {
   const { currentUser, addConsultation, addNotification, getFamilyMembersByUser } = useAppStore();
+  const { t } = useI18n();
   const [consultationType, setConsultationType] = useState<ConsultationType>('video');
   const [scheduleOption, setScheduleOption] = useState<'instant' | 'scheduled'>('instant');
   const [scheduledDate, setScheduledDate] = useState('');
@@ -144,7 +154,7 @@ function BookConsultationDialog({ doctor, open, onClose }: { doctor: Doctor; ope
       id: `n-${Date.now()}`,
       userId: currentUser.id,
       title: 'Consultation Booked',
-      message: `Your ${consultationType} consultation with ${doctor.name} (${doctor.specialty}) has been booked${scheduleOption === 'instant' ? ' as instant' : ` for ${new Date(scheduledDate).toLocaleString()}`}. Fee: BDT ${doctor.consultationFee}.`,
+      message: `Your ${consultationType} consultation with ${doctor.name} (${doctor.specialty}) has been booked${scheduleOption === 'instant' ? ' as instant' : ` for ${new Date(scheduledDate).toLocaleString()}`}. t('healthcare.fee_label', 'Fee') + ': BDT' ${doctor.consultationFee}.`,
       type: 'success',
       read: false,
       createdAt: new Date().toISOString(),
@@ -160,7 +170,7 @@ function BookConsultationDialog({ doctor, open, onClose }: { doctor: Doctor; ope
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Stethoscope className="h-5 w-5 text-teal-600" />
-            Book Consultation
+            t('healthcare.book_appointment', 'Book Consultation')
           </DialogTitle>
         </DialogHeader>
 
@@ -174,16 +184,16 @@ function BookConsultationDialog({ doctor, open, onClose }: { doctor: Doctor; ope
                 </div>
                 <div>
                   <p className="font-medium text-sm text-teal-900">{doctor.name}</p>
-                  <p className="text-xs text-teal-600">{doctor.specialty} | {doctor.qualifications}</p>
+                  <p className="text-xs text-teal-600">{translateText(doctor.specialty, t)} | {doctor.qualifications}</p>
                   <p className="text-xs text-teal-500">Fee: BDT {doctor.consultationFee}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* Consultation Type */}
+          {/* t('healthcare.consultation_type', 'Consultation Type') */}
           <div className="space-y-2">
-            <Label>Consultation Type</Label>
+            <Label>{t('healthcare.consultation_type', 'Consultation Type')}</Label>
             <div className="grid grid-cols-3 gap-2">
               {([['video', Video, 'Video'], ['audio', Phone, 'Audio'], ['chat', MessageCircle, 'Chat']] as const).map(([type, Icon, label]) => (
                 <button key={type} className={`flex flex-col items-center gap-1 p-2.5 rounded-lg border text-sm transition-colors ${consultationType === type ? 'bg-teal-50 border-teal-300 text-teal-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
@@ -197,7 +207,7 @@ function BookConsultationDialog({ doctor, open, onClose }: { doctor: Doctor; ope
 
           {/* Schedule Option */}
           <div className="space-y-2">
-            <Label>Schedule</Label>
+            <Label>{t('healthcare.schedule', 'Schedule')}</Label>
             <div className="grid grid-cols-2 gap-2">
               <button className={`flex items-center justify-center gap-2 p-2.5 rounded-lg border text-sm transition-colors ${scheduleOption === 'instant' ? 'bg-teal-50 border-teal-300 text-teal-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
                 onClick={() => setScheduleOption('instant')}>
@@ -215,28 +225,28 @@ function BookConsultationDialog({ doctor, open, onClose }: { doctor: Doctor; ope
 
           {/* Symptoms */}
           <div className="space-y-2">
-            <Label>Symptoms / Reason</Label>
-            <Textarea value={symptoms} onChange={e => setSymptoms(e.target.value)} placeholder="Describe your symptoms or reason for consultation..." rows={3} />
+            <Label>{t('healthcare.symptoms_reason', 'Symptoms / Reason')}</Label>
+            <Textarea value={symptoms} onChange={e => setSymptoms(e.target.value)} placeholder={t('healthcare.symptoms_placeholder', 'Describe your symptoms or reason for consultation...')} rows={3} />
           </div>
 
           {/* Family Member */}
           {familyMembers.length > 0 && (
             <div className="space-y-2">
-              <Label>Consulting for (Optional)</Label>
+              <Label>{t('healthcare.consulting_for', 'Consulting for (Optional)')}</Label>
               <Select value={familyMemberId} onValueChange={setFamilyMemberId}>
-                <SelectTrigger><SelectValue placeholder="Self (default)" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={t('healthcare.self_default', 'Self (default)')} /></SelectTrigger>
                 <SelectContent>
                   {familyMembers.map(f => (
-                    <SelectItem key={f.id} value={f.id}>{f.name} ({f.relation})</SelectItem>
+                    <SelectItem key={f.id} value={f.id}>{f.name} ({translateText(f.relation, t)})</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
           )}
 
-          {/* Payment Method */}
+          {/* t('healthcare.payment_method', 'Payment Method') */}
           <div className="space-y-2">
-            <Label>Payment Method</Label>
+            <Label>{t('healthcare.payment_method', 'Payment Method')}</Label>
             <Select value={paymentMethod} onValueChange={v => setPaymentMethod(v as PaymentMethod)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -250,16 +260,16 @@ function BookConsultationDialog({ doctor, open, onClose }: { doctor: Doctor; ope
           {/* Fee Summary */}
           <Card className="bg-gray-50 border">
             <CardContent className="p-3 flex items-center justify-between text-sm">
-              <span className="text-gray-600">Consultation Fee:</span>
-              <span className="font-bold text-teal-700">BDT {doctor.consultationFee}</span>
+              <span className="text-gray-600">{t('healthcare.consultation_fee', 'Consultation Fee')}:</span>
+              <span className="font-bold text-teal-700">{t('common.bdt', 'BDT')} {doctor.consultationFee}</span>
             </CardContent>
           </Card>
         </div>
 
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={onClose}>{t('common.cancel', 'Cancel')}</Button>
           <Button className="bg-teal-600 hover:bg-teal-700" onClick={handleSubmit} disabled={!symptoms.trim()}>
-            <Send className="h-4 w-4 mr-1" /> Book Now
+            <Send className="h-4 w-4 mr-1" /> {t('healthcare.book_now', 'Book Now')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -271,6 +281,7 @@ function BookConsultationDialog({ doctor, open, onClose }: { doctor: Doctor; ope
 
 function CreateProfilePrompt() {
   const { currentUser, addHealthcareProfile } = useAppStore();
+  const { t } = useI18n();
   const [showForm, setShowForm] = useState(false);
   const [fullName, setFullName] = useState(currentUser?.name || '');
   const [gender, setGender] = useState('');
@@ -306,8 +317,8 @@ function CreateProfilePrompt() {
           <div className="p-3 bg-teal-100 rounded-xl inline-block mb-3">
             <Heart className="h-8 w-8 text-teal-600" />
           </div>
-          <h3 className="font-semibold text-teal-900 mb-1">Create Your Health Profile</h3>
-          <p className="text-sm text-teal-600 mb-4">Set up your healthcare profile to access consultations, prescriptions, and more.</p>
+          <h3 className="font-semibold text-teal-900 mb-1">Create Your t('healthcare.health_profile', 'Health Profile')</h3>
+          <p className="text-sm text-teal-600 mb-4">Set up your healthcare profile to access t('healthcare.consultations_lower', 'consultations'), prescriptions, and more.</p>
           <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => setShowForm(true)}>
             <UserPlus className="h-4 w-4 mr-2" /> Create Profile
           </Button>
@@ -325,21 +336,21 @@ function CreateProfilePrompt() {
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1"><Label className="text-xs">Full Name</Label><Input value={fullName} onChange={e => setFullName(e.target.value)} /></div>
-          <div className="space-y-1"><Label className="text-xs">Gender</Label>
+          <div className="space-y-1"><Label className="text-xs">{t('healthcare.full_name', 'Full Name')}</Label><Input value={fullName} onChange={e => setFullName(e.target.value)} /></div>
+          <div className="space-y-1"><Label className="text-xs">{t('healthcare.gender', 'Gender')}</Label>
             <Select value={gender} onValueChange={setGender}>
               <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="Male">Male</SelectItem>
-                <SelectItem value="Female">Female</SelectItem>
-                <SelectItem value="Other">Other</SelectItem>
+                <SelectItem value="Male">{t('common.male', 'Male')}</SelectItem>
+                <SelectItem value="Female">{t('common.female', 'Female')}</SelectItem>
+                <SelectItem value="Other">{t('common.other_gender', 'Other')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1"><Label className="text-xs">Date of Birth</Label><Input type="date" value={dateOfBirth} onChange={e => setDateOfBirth(e.target.value)} /></div>
-          <div className="space-y-1"><Label className="text-xs">Blood Group</Label>
+          <div className="space-y-1"><Label className="text-xs">{t('healthcare.date_of_birth', 'Date of Birth')}</Label><Input type="date" value={dateOfBirth} onChange={e => setDateOfBirth(e.target.value)} /></div>
+          <div className="space-y-1"><Label className="text-xs">{t('healthcare.blood_group', 'Blood Group')}</Label>
             <Select value={bloodGroup} onValueChange={setBloodGroup}>
               <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
               <SelectContent>
@@ -350,11 +361,11 @@ function CreateProfilePrompt() {
             </Select>
           </div>
         </div>
-        <div className="space-y-1"><Label className="text-xs">Allergy Info</Label><Input value={allergyInfo} onChange={e => setAllergyInfo(e.target.value)} placeholder="e.g. Penicillin, None" /></div>
-        <div className="space-y-1"><Label className="text-xs">Chronic Diseases</Label><Input value={chronicDiseases} onChange={e => setChronicDiseases(e.target.value)} placeholder="e.g. Diabetes, None" /></div>
-        <div className="space-y-1"><Label className="text-xs">Emergency Contact</Label><Input value={emergencyContact} onChange={e => setEmergencyContact(e.target.value)} placeholder="+880..." /></div>
+        <div className="space-y-1"><Label className="text-xs">{t('healthcare.allergy_info', 'Allergy Info')}</Label><Input value={allergyInfo} onChange={e => setAllergyInfo(e.target.value)} placeholder="e.g. Penicillin, None" /></div>
+        <div className="space-y-1"><Label className="text-xs">{t('healthcare.chronic_diseases', 'Chronic Diseases')}</Label><Input value={chronicDiseases} onChange={e => setChronicDiseases(e.target.value)} placeholder="e.g. Diabetes, None" /></div>
+        <div className="space-y-1"><Label className="text-xs">{t('healthcare.emergency_contact', 'Emergency Contact')}</Label><Input value={emergencyContact} onChange={e => setEmergencyContact(e.target.value)} placeholder="+880..." /></div>
         <div className="flex gap-2 pt-1">
-          <Button variant="outline" size="sm" onClick={() => setShowForm(false)}>Cancel</Button>
+          <Button variant="outline" size="sm" onClick={() => setShowForm(false)}>{t('common.cancel', 'Cancel')}</Button>
           <Button size="sm" className="bg-teal-600 hover:bg-teal-700" onClick={handleCreate} disabled={!fullName || !gender || !bloodGroup}>
             <CheckCircle2 className="h-4 w-4 mr-1" /> Save Profile
           </Button>
@@ -367,6 +378,7 @@ function CreateProfilePrompt() {
 // ============ PATIENT PORTAL TABS ============
 
 function PatientOverview({ patientId }: { patientId: string }) {
+  const { t } = useI18n();
   const { getConsultationsByPatient, getPrescriptionsByPatient, getMedicineOrdersByPatient, getDiagnosticTestsByPatient } = useAppStore();
   const consultations = getConsultationsByPatient(patientId);
   const prescriptions = getPrescriptionsByPatient(patientId);
@@ -377,61 +389,61 @@ function PatientOverview({ patientId }: { patientId: string }) {
   const recentConsultations = [...consultations].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 3);
 
   const healthTips = [
-    { icon: Heart, title: 'Stay Hydrated', desc: 'Drink at least 8 glasses of water daily for optimal health.' },
-    { icon: Activity, title: 'Regular Exercise', desc: '30 minutes of moderate exercise can reduce health risks.' },
-    { icon: Pill, title: 'Medication Adherence', desc: 'Take prescribed medications on time for better outcomes.' },
+    { icon: Heart, title: t('healthcare.tip_stay_hydrated', 'Stay Hydrated'), desc: t('healthcare.tip_stay_hydrated_desc', 'Drink at least 8 glasses of water daily for optimal health.') },
+    { icon: Activity, title: t('healthcare.tip_regular_exercise', 'Regular Exercise'), desc: t('healthcare.tip_regular_exercise_desc', '30 minutes of moderate exercise can reduce health risks.') },
+    { icon: Pill, title: t('healthcare.tip_medication_adherence', 'Medication Adherence'), desc: t('healthcare.tip_medication_adherence_desc', 'Take prescribed medications on time for better outcomes.') },
   ];
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard title="Total Consultations" value={consultations.length} subtitle="All time" icon={Stethoscope} color="bg-teal-100 text-teal-600" />
-        <StatCard title="Active Prescriptions" value={activePrescriptions} subtitle="Currently active" icon={FileText} color="bg-cyan-100 text-cyan-600" />
-        <StatCard title="Medicine Orders" value={medicineOrders.length} subtitle="Total orders" icon={Pill} color="bg-purple-100 text-purple-600" />
-        <StatCard title="Diagnostic Tests" value={diagnosticTests.length} subtitle="Total tests" icon={FlaskConical} color="bg-amber-100 text-amber-600" />
+        <StatCard title={t('healthcare.total_consultations', 'Total Consultations')} value={consultations.length} subtitle={t('healthcare.all_time', 'All time')} icon={Stethoscope} color="bg-teal-100 text-teal-600" />
+        <StatCard title={t('healthcare.active_prescriptions', 'Active Prescriptions')} value={activePrescriptions} subtitle={t('healthcare.currently_active', 'Currently active')} icon={FileText} color="bg-cyan-100 text-cyan-600" />
+        <StatCard title={t('healthcare.medicine_orders', 'Medicine Orders')} value={medicineOrders.length} subtitle={t('healthcare.total_orders', 'Total orders')} icon={Pill} color="bg-purple-100 text-purple-600" />
+        <StatCard title={t('healthcare.diagnostic_tests', 'Diagnostic Tests')} value={diagnosticTests.length} subtitle={t('healthcare.total_tests', 'Total tests')} icon={FlaskConical} color="bg-amber-100 text-amber-600" />
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <Card className="bg-gradient-to-r from-teal-50 to-cyan-50 border-teal-200 hover:shadow-md transition-shadow cursor-pointer">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="p-2 bg-teal-100 rounded-lg"><Search className="h-5 w-5 text-teal-600" /></div>
-            <div><p className="text-sm font-medium text-teal-800">Find Doctor</p><p className="text-xs text-teal-600">Search specialists</p></div>
+            <div><p className="text-sm font-medium text-teal-800">{t('healthcare.find_doctor_card', 'Find Doctor')}</p><p className="text-xs text-teal-600">{t('healthcare.search_specialists', 'Search specialists')}</p></div>
           </CardContent>
         </Card>
         <Card className="bg-gradient-to-r from-cyan-50 to-sky-50 border-cyan-200 hover:shadow-md transition-shadow cursor-pointer">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="p-2 bg-cyan-100 rounded-lg"><Video className="h-5 w-5 text-cyan-600" /></div>
-            <div><p className="text-sm font-medium text-cyan-800">Instant Consult</p><p className="text-xs text-cyan-600">Video call now</p></div>
+            <div><p className="text-sm font-medium text-cyan-800">{t('healthcare.instant_consult_card', 'Instant Consult')}</p><p className="text-xs text-cyan-600">{t('healthcare.video_call_now', 'Video call now')}</p></div>
           </CardContent>
         </Card>
         <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 hover:shadow-md transition-shadow cursor-pointer">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="p-2 bg-purple-100 rounded-lg"><Microscope className="h-5 w-5 text-purple-600" /></div>
-            <div><p className="text-sm font-medium text-purple-800">Book Test</p><p className="text-xs text-purple-600">Diagnostic tests</p></div>
+            <div><p className="text-sm font-medium text-purple-800">{t('healthcare.book_test_card', 'Book Test')}</p><p className="text-xs text-purple-600">{t('healthcare.diagnostic_tests_card', 'Diagnostic tests')}</p></div>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="text-base">Recent Consultations</CardTitle></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="text-base">{t('healthcare.recent_consultations', 'Recent Consultations')}</CardTitle></CardHeader>
           <CardContent>
             {recentConsultations.length === 0 ? (
               <div className="text-center py-6 text-gray-400">
                 <Stethoscope className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">No consultations yet</p>
+                <p className="text-sm">{t('healthcare.no_consultations_yet', 'No consultations yet')}</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {recentConsultations.map(c => {
-                  const cfg = consultationStatusConfig[c.status];
+                  const cfg = getConsultationStatusConfig(t)[c.status];
                   return (
                     <div key={c.id} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
                       <div className="flex items-center gap-3">
                         <div className="p-1.5 bg-teal-50 rounded"><ConsultationTypeIcon type={c.type} /></div>
                         <div>
                           <p className="text-sm font-medium">{c.doctorName}</p>
-                          <p className="text-xs text-gray-500">{c.doctorSpecialty}</p>
+                          <p className="text-xs text-gray-500">{translateText(c.doctorSpecialty, t)}</p>
                         </div>
                       </div>
                       <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${cfg.color}`}>{cfg.label}</Badge>
@@ -444,7 +456,7 @@ function PatientOverview({ patientId }: { patientId: string }) {
         </Card>
 
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="text-base">Health Tips</CardTitle></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="text-base">{t('healthcare.health_tips', 'Health Tips')}</CardTitle></CardHeader>
           <CardContent>
             <div className="space-y-3">
               {healthTips.map((tip, i) => (
@@ -465,6 +477,7 @@ function PatientOverview({ patientId }: { patientId: string }) {
 }
 
 function FindDoctorTab({ patientId }: { patientId: string }) {
+  const { t } = useI18n();
   const { doctors } = useAppStore();
   const [specialtyFilter, setSpecialtyFilter] = useState('all');
   const [genderFilter, setGenderFilter] = useState('all');
@@ -492,29 +505,29 @@ function FindDoctorTab({ patientId }: { patientId: string }) {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input placeholder="Search doctors by name, specialty..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10" />
+          <Input placeholder={t('healthcare.search_doctors_placeholder', 'Search doctors by name, specialty...')} value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10" />
         </div>
         <Select value={specialtyFilter} onValueChange={setSpecialtyFilter}>
-          <SelectTrigger className="w-full sm:w-[170px]"><SelectValue placeholder="Specialty" /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-[170px]"><SelectValue placeholder={t('healthcare.specialty', 'Specialty')} /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Specialties</SelectItem>
-            {HEALTHCARE_SPECIALTIES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+            <SelectItem value="all">{t('healthcare.all_specialties', 'All Specialties')}</SelectItem>
+            {HEALTHCARE_SPECIALTIES.map(s => <SelectItem key={s} value={s}>{translateText(s, t)}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={genderFilter} onValueChange={setGenderFilter}>
-          <SelectTrigger className="w-full sm:w-[130px]"><SelectValue placeholder="Gender" /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-[130px]"><SelectValue placeholder={t('healthcare.gender', 'Gender')} /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Any Gender</SelectItem>
-            <SelectItem value="Male">Male</SelectItem>
-            <SelectItem value="Female">Female</SelectItem>
+            <SelectItem value="all">{t('healthcare.any_gender', 'Any Gender')}</SelectItem>
+            <SelectItem value="Male">{t('common.male', 'Male')}</SelectItem>
+            <SelectItem value="Female">{t('common.female', 'Female')}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={availabilityFilter} onValueChange={setAvailabilityFilter}>
-          <SelectTrigger className="w-full sm:w-[150px]"><SelectValue placeholder="Availability" /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-[150px]"><SelectValue placeholder={t('healthcare.availability', 'Availability')} /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="online">Online Now</SelectItem>
-            <SelectItem value="available">Available</SelectItem>
+            <SelectItem value="all">{t('common.all', 'All')}</SelectItem>
+            <SelectItem value="online">{t('healthcare.online_now', 'Online Now')}</SelectItem>
+            <SelectItem value="available">{t('healthcare.available', 'Available')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -523,14 +536,14 @@ function FindDoctorTab({ patientId }: { patientId: string }) {
         <Card>
           <CardContent className="flex flex-col items-center py-12 text-gray-400">
             <Search className="h-10 w-10 mb-3 opacity-50" />
-            <p className="font-medium">No doctors found</p>
-            <p className="text-sm">Try adjusting your filters</p>
+            <p className="font-medium">{t('healthcare.no_doctors_found', 'No doctors found')}</p>
+            <p className="text-sm">{t('healthcare.try_adjusting_filters', 'Try adjusting your filters')}</p>
           </CardContent>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map(doctor => {
-            const online = doctorOnlineStatus[doctor.onlineStatus];
+            const online = getDoctorOnlineStatus(t)[doctor.onlineStatus];
             return (
               <Card key={doctor.id} className="hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
@@ -546,25 +559,25 @@ function FindDoctorTab({ patientId }: { patientId: string }) {
                           <span className={`w-2 h-2 rounded-full ${online.dot}`} />
                           <span className="text-[10px] text-gray-500">{online.label}</span>
                         </div>
-                        <p className="text-xs text-teal-600 font-medium">{doctor.specialty}</p>
+                        <p className="text-xs text-teal-600 font-medium">{translateText(doctor.specialty, t)}</p>
                         <p className="text-xs text-gray-500">{doctor.qualifications}</p>
                         <RatingStars rating={doctor.rating} />
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-lg font-bold text-teal-700">BDT {doctor.consultationFee}</p>
-                      <p className="text-[10px] text-gray-400">per consultation</p>
+                      <p className="text-lg font-bold text-teal-700">{t('common.bdt', 'BDT')} {doctor.consultationFee}</p>
+                      <p className="text-[10px] text-gray-400">{t('healthcare.per_consultation', 'per consultation')}</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3 text-xs text-gray-500 mb-3">
-                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {doctor.experience} yrs exp</span>
-                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {doctor.totalConsultations} consults</span>
-                    <span className="flex items-center gap-1"><Award className="h-3 w-3" /> BMDC: {doctor.bmdcNumber}</span>
+                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {doctor.experience} {t('healthcare.yrs_exp', 'yrs exp')}</span>
+                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {doctor.totalConsultations} {t('healthcare.consults', 'consults')}</span>
+                    <span className="flex items-center gap-1"><Award className="h-3 w-3" /> {t('healthcare.bmdc', 'BMDC')}: {doctor.bmdcNumber}</span>
                   </div>
 
                   <Button className="w-full bg-teal-600 hover:bg-teal-700 text-sm" onClick={() => setBookingDoctor(doctor)} disabled={!doctor.available}>
-                    <Video className="h-4 w-4 mr-1" /> {doctor.available ? 'Book Consultation' : 'Unavailable'}
+                    <Video className="h-4 w-4 mr-1" /> {doctor.available ? t('healthcare.book_consultation', 'Book Consultation') : t('healthcare.unavailable', 'Unavailable')}
                   </Button>
                 </CardContent>
               </Card>
@@ -581,6 +594,7 @@ function FindDoctorTab({ patientId }: { patientId: string }) {
 }
 
 function MyConsultationsTab({ patientId }: { patientId: string }) {
+  const { t } = useI18n();
   const { getConsultationsByPatient } = useAppStore();
   const consultations = getConsultationsByPatient(patientId);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -599,20 +613,20 @@ function MyConsultationsTab({ patientId }: { patientId: string }) {
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-full sm:w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="queued">Queued</SelectItem>
-            <SelectItem value="in_progress">In Progress</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
+            <SelectItem value="all">{t('healthcare.all_status', 'All Status')}</SelectItem>
+            <SelectItem value="queued">{t('status.queued', 'Queued')}</SelectItem>
+            <SelectItem value="in_progress">{t('status.in_progress', 'In Progress')}</SelectItem>
+            <SelectItem value="completed">{t('common.completed', 'Completed')}</SelectItem>
+            <SelectItem value="cancelled">{t('status.cancelled', 'Cancelled')}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
           <SelectTrigger className="w-full sm:w-[160px]"><SelectValue placeholder="Type" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="video">Video</SelectItem>
-            <SelectItem value="audio">Audio</SelectItem>
-            <SelectItem value="chat">Chat</SelectItem>
+            <SelectItem value="all">{t('healthcare.all_types', 'All Types')}</SelectItem>
+            <SelectItem value="video">{t('healthcare.video', 'Video')}</SelectItem>
+            <SelectItem value="audio">{t('healthcare.audio', 'Audio')}</SelectItem>
+            <SelectItem value="chat">{t('healthcare.chat', 'Chat')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -621,13 +635,13 @@ function MyConsultationsTab({ patientId }: { patientId: string }) {
         <Card>
           <CardContent className="flex flex-col items-center py-12 text-gray-400">
             <Video className="h-10 w-10 mb-3 opacity-50" />
-            <p className="font-medium">No consultations found</p>
+            <p className="font-medium">{t('healthcare.no_consultations_found', 'No consultations found')}</p>
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-3 max-h-[600px] overflow-y-auto">
           {filtered.map(c => {
-            const cfg = consultationStatusConfig[c.status];
+            const cfg = getConsultationStatusConfig(t)[c.status];
             return (
               <Card key={c.id} className="hover:shadow-sm transition-shadow">
                 <CardContent className="p-4">
@@ -636,20 +650,20 @@ function MyConsultationsTab({ patientId }: { patientId: string }) {
                       <div className="p-2 bg-teal-50 rounded-lg"><ConsultationTypeIcon type={c.type} /></div>
                       <div>
                         <p className="font-medium text-sm">{c.doctorName}</p>
-                        <p className="text-xs text-gray-500">{c.doctorSpecialty}</p>
-                        {c.familyMemberName && <p className="text-xs text-purple-600">For: {c.familyMemberName}</p>}
+                        <p className="text-xs text-gray-500">{translateText(c.doctorSpecialty, t)}</p>
+                        {c.familyMemberName && <p className="text-xs text-purple-600">{t('healthcare.for_label', 'For:')} {c.familyMemberName}</p>}
                       </div>
                     </div>
                     <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${cfg.color}`}>{cfg.label}</Badge>
                   </div>
                   <div className="bg-gray-50 rounded p-2 mb-2">
-                    <p className="text-xs text-gray-600"><span className="font-medium">Symptoms:</span> {c.symptoms}</p>
+                    <p className="text-xs text-gray-600"><span className="font-medium">{t('healthcare.symptoms', 'Symptoms:')}</span> {c.symptoms}</p>
                   </div>
                   <div className="flex items-center justify-between text-xs text-gray-400">
                     <div className="flex items-center gap-3">
                       <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(c.scheduledAt || c.createdAt).toLocaleDateString()}</span>
                       <span className="flex items-center gap-1"><CreditCard className="h-3 w-3" /> BDT {c.fee}</span>
-                      {c.isInstant && <Badge variant="secondary" className="text-[9px] px-1 py-0">Instant</Badge>}
+                      {c.isInstant && <Badge variant="secondary" className="text-[9px] px-1 py-0">{t('healthcare.instant', 'Instant')}</Badge>}
                     </div>
                     {c.prescriptionId && (
                       <Button variant="ghost" size="sm" className="h-6 text-xs text-teal-600 hover:text-teal-700">
@@ -668,6 +682,7 @@ function MyConsultationsTab({ patientId }: { patientId: string }) {
 }
 
 function PrescriptionsTab({ patientId }: { patientId: string }) {
+  const { t } = useI18n();
   const { getPrescriptionsByPatient } = useAppStore();
   const prescriptions = getPrescriptionsByPatient(patientId);
 
@@ -676,8 +691,8 @@ function PrescriptionsTab({ patientId }: { patientId: string }) {
       <Card>
         <CardContent className="flex flex-col items-center py-12 text-gray-400">
           <FileText className="h-10 w-10 mb-3 opacity-50" />
-          <p className="font-medium">No prescriptions yet</p>
-          <p className="text-sm">Prescriptions will appear after consultations</p>
+          <p className="font-medium">t('healthcare.no_prescriptions', 'No prescriptions yet')</p>
+          <p className="text-sm">{t('healthcare.prescriptions_after_consultations', 'Prescriptions will appear after consultations')}</p>
         </CardContent>
       </Card>
     );
@@ -705,7 +720,7 @@ function PrescriptionsTab({ patientId }: { patientId: string }) {
             </div>
 
             <div className="bg-teal-50/50 rounded-lg p-3 mb-3">
-              <p className="text-xs font-medium text-teal-800 mb-2">Medicines</p>
+              <p className="text-xs font-medium text-teal-800 mb-2">t('healthcare.medicines', 'Medicines')</p>
               <div className="space-y-2">
                 {p.medicines.map((m, i) => (
                   <div key={i} className="flex items-start gap-2 text-xs">
@@ -723,7 +738,7 @@ function PrescriptionsTab({ patientId }: { patientId: string }) {
 
             {p.advice && (
               <div className="mb-3">
-                <p className="text-xs font-medium text-gray-700 mb-1">Advice</p>
+                <p className="text-xs font-medium text-gray-700 mb-1">t('healthcare.advice', 'Advice')</p>
                 <p className="text-xs text-gray-600">{p.advice}</p>
               </div>
             )}
@@ -745,6 +760,7 @@ function PrescriptionsTab({ patientId }: { patientId: string }) {
 }
 
 function MedicineOrdersTab({ patientId }: { patientId: string }) {
+  const { t } = useI18n();
   const { getMedicineOrdersByPatient } = useAppStore();
   const orders = getMedicineOrdersByPatient(patientId);
 
@@ -753,7 +769,7 @@ function MedicineOrdersTab({ patientId }: { patientId: string }) {
       <Card>
         <CardContent className="flex flex-col items-center py-12 text-gray-400">
           <Truck className="h-10 w-10 mb-3 opacity-50" />
-          <p className="font-medium">No medicine orders yet</p>
+          <p className="font-medium">t('healthcare.no_medicine_orders', 'No medicine orders') yet</p>
         </CardContent>
       </Card>
     );
@@ -762,7 +778,7 @@ function MedicineOrdersTab({ patientId }: { patientId: string }) {
   return (
     <div className="space-y-4 max-h-[600px] overflow-y-auto">
       {orders.map(o => {
-        const cfg = medicineOrderStatusConfig[o.status];
+        const cfg = getMedicineOrderStatusConfig(t)[o.status];
         return (
           <Card key={o.id} className="hover:shadow-sm transition-shadow">
             <CardContent className="p-4">
@@ -784,13 +800,13 @@ function MedicineOrdersTab({ patientId }: { patientId: string }) {
               {/* Status Pipeline */}
               <div className="mb-3">
                 <div className="flex justify-between text-[10px] text-gray-400 mb-1">
-                  <span>Pending</span><span>Processing</span><span>Delivery</span><span>Delivered</span>
+                  <span>{t('healthcare.pipeline_pending', 'Pending')}</span><span>{t('healthcare.pipeline_processing', 'Processing')}</span><span>{t('healthcare.pipeline_delivery', 'Delivery')}</span><span>{t('healthcare.pipeline_delivered', 'Delivered')}</span>
                 </div>
                 <Progress value={cfg.progress} className={`h-1.5 ${o.status === 'delivered' ? '[&>div]:bg-green-500' : o.status === 'cancelled' ? '[&>div]:bg-red-500' : '[&>div]:bg-teal-500'}`} />
               </div>
 
               <div className="bg-gray-50 rounded p-2 mb-2">
-                <p className="text-xs font-medium text-gray-700 mb-1">Items</p>
+                <p className="text-xs font-medium text-gray-700 mb-1">{t('healthcare.items', 'Items')}</p>
                 {o.items.map((item, i) => (
                   <div key={i} className="flex justify-between text-xs text-gray-600 py-0.5">
                     <span>{item.name} ({item.dosage}) x{item.quantity}</span>
@@ -814,6 +830,7 @@ function MedicineOrdersTab({ patientId }: { patientId: string }) {
 }
 
 function DiagnosticTestsTab({ patientId }: { patientId: string }) {
+  const { t } = useI18n();
   const { getDiagnosticTestsByPatient } = useAppStore();
   const tests = getDiagnosticTestsByPatient(patientId);
 
@@ -822,7 +839,7 @@ function DiagnosticTestsTab({ patientId }: { patientId: string }) {
       <Card>
         <CardContent className="flex flex-col items-center py-12 text-gray-400">
           <Microscope className="h-10 w-10 mb-3 opacity-50" />
-          <p className="font-medium">No diagnostic tests booked</p>
+          <p className="font-medium">t('healthcare.no_diagnostic_tests', 'No diagnostic tests') booked</p>
         </CardContent>
       </Card>
     );
@@ -830,25 +847,25 @@ function DiagnosticTestsTab({ patientId }: { patientId: string }) {
 
   return (
     <div className="space-y-4 max-h-[600px] overflow-y-auto">
-      {tests.map(t => {
-        const cfg = diagnosticTestStatusConfig[t.status];
+      {tests.map(dt => {
+        const cfg = getDiagnosticTestStatusConfig(t)[dt.status];
         return (
-          <Card key={t.id} className="hover:shadow-sm transition-shadow">
+          <Card key={dt.id} className="hover:shadow-sm transition-shadow">
             <CardContent className="p-4">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-start gap-3">
                   <div className="p-2 bg-amber-50 rounded-lg"><FlaskConical className="h-4 w-4 text-amber-600" /></div>
                   <div>
-                    <p className="font-medium text-sm">{t.testName}</p>
-                    <p className="text-xs text-gray-500">{t.labName}</p>
+                    <p className="font-medium text-sm">{dt.testName}</p>
+                    <p className="text-xs text-gray-500">{dt.labName}</p>
                     <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="outline" className="text-[9px] px-1 py-0 bg-gray-50">{t.testCategory}</Badge>
-                      {t.homeCollection && <Badge variant="outline" className="text-[9px] px-1 py-0 bg-green-50 text-green-700 border-green-200">Home Collection</Badge>}
+                      <Badge variant="outline" className="text-[9px] px-1 py-0 bg-gray-50">{translateText(dt.testCategory, t)}</Badge>
+                      {dt.homeCollection && <Badge variant="outline" className="text-[9px] px-1 py-0 bg-green-50 text-green-700 border-green-200">{t('healthcare.home_collection', 'Home Collection')}</Badge>}
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-sm">BDT {t.fee}</p>
+                  <p className="font-bold text-sm">{t('common.bdt', 'BDT')} {dt.fee}</p>
                   <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${cfg.color}`}>{cfg.label}</Badge>
                 </div>
               </div>
@@ -856,19 +873,19 @@ function DiagnosticTestsTab({ patientId }: { patientId: string }) {
               {/* Status Pipeline */}
               <div className="mb-3">
                 <div className="flex justify-between text-[10px] text-gray-400 mb-1">
-                  <span>Booked</span><span>Collected</span><span>Processing</span><span>Ready</span>
+                  <span>{t('healthcare.pipeline_booked', 'Booked')}</span><span>{t('healthcare.pipeline_collected', 'Collected')}</span><span>{t('healthcare.pipeline_processing', 'Processing')}</span><span>{t('healthcare.report', 'Ready')}</span>
                 </div>
-                <Progress value={cfg.progress} className={`h-1.5 ${t.status === 'report_ready' ? '[&>div]:bg-green-500' : t.status === 'cancelled' ? '[&>div]:bg-red-500' : '[&>div]:bg-cyan-500'}`} />
+                <Progress value={cfg.progress} className={`h-1.5 ${dt.status === 'report_ready' ? '[&>div]:bg-green-500' : dt.status === 'cancelled' ? '[&>div]:bg-red-500' : '[&>div]:bg-cyan-500'}`} />
               </div>
 
               <div className="flex items-center justify-between text-xs text-gray-400 pt-2 border-t border-gray-100">
                 <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(t.scheduledAt).toLocaleDateString()}</span>
-                  <span className="flex items-center gap-1"><Building2 className="h-3 w-3" /> {t.labName}</span>
+                  <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(dt.scheduledAt).toLocaleDateString()}</span>
+                  <span className="flex items-center gap-1"><Building2 className="h-3 w-3" /> {dt.labName}</span>
                 </div>
-                {t.status === 'report_ready' && (
+                {dt.status === 'report_ready' && (
                   <Button variant="ghost" size="sm" className="h-7 text-xs text-teal-600 hover:text-teal-700">
-                    <Download className="h-3 w-3 mr-1" /> Download Report
+                    <Download className="h-3 w-3 mr-1" /> {t('healthcare.download_report', 'Download Report')}
                   </Button>
                 )}
               </div>
@@ -883,6 +900,7 @@ function DiagnosticTestsTab({ patientId }: { patientId: string }) {
 // ============ ADMIN PORTAL TABS ============
 
 function AdminOverview() {
+  const { t } = useI18n();
   const { doctors, consultations, prescriptions, medicineOrders, diagnosticTests } = useAppStore();
 
   const activeDoctors = doctors.filter(d => d.status === 'active').length;
@@ -955,11 +973,11 @@ function AdminOverview() {
             <div className="grid grid-cols-2 gap-2">
               <div className="text-center p-2 bg-teal-50 rounded-lg">
                 <p className="text-lg font-bold text-teal-700">{medicineOrders.length}</p>
-                <p className="text-xs text-teal-600">Medicine Orders</p>
+                <p className="text-xs text-teal-600">{t('healthcare.medicine_orders', 'Medicine Orders')}</p>
               </div>
               <div className="text-center p-2 bg-cyan-50 rounded-lg">
                 <p className="text-lg font-bold text-cyan-700">{diagnosticTests.length}</p>
-                <p className="text-xs text-cyan-600">Diagnostic Tests</p>
+                <p className="text-xs text-cyan-600">{t('healthcare.diagnostic_tests', 'Diagnostic Tests')}</p>
               </div>
             </div>
           </CardContent>
@@ -970,6 +988,7 @@ function AdminOverview() {
 }
 
 function DoctorApprovalTab() {
+  const { t } = useI18n();
   const { doctors, updateDoctor, addNotification } = useAppStore();
   const pendingDoctors = doctors.filter(d => d.status === 'pending' || d.status === 'bmdc_verified');
 
@@ -999,7 +1018,7 @@ function DoctorApprovalTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-gray-900">Pending Doctor Approvals</h3>
+        <h3 className="font-semibold text-gray-900">{t('healthcare.pending_doctor_approvals', 'Pending Doctor Approvals')}</h3>
         <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">{pendingDoctors.length} pending</Badge>
       </div>
 
@@ -1007,8 +1026,8 @@ function DoctorApprovalTab() {
         <Card>
           <CardContent className="flex flex-col items-center py-12 text-gray-400">
             <CheckCircle2 className="h-10 w-10 mb-3 opacity-50" />
-            <p className="font-medium">No pending approvals</p>
-            <p className="text-sm">All doctor applications have been reviewed</p>
+            <p className="font-medium">{t('healthcare.no_pending_approvals', 'No pending approvals')}</p>
+            <p className="text-sm">{t('healthcare.all_doctor_applications_reviewed', 'All doctor applications have been reviewed')}</p>
           </CardContent>
         </Card>
       ) : (
@@ -1075,7 +1094,7 @@ function DoctorApprovalTab() {
               <p className="text-sm font-medium truncate">{d.name}</p>
               <p className="text-xs text-gray-500">{d.specialty}</p>
             </div>
-            <span className={`ml-auto w-2.5 h-2.5 rounded-full shrink-0 ${doctorOnlineStatus[d.onlineStatus].dot}`} />
+            <span className={`ml-auto w-2.5 h-2.5 rounded-full shrink-0 ${getDoctorOnlineStatus(t)[d.onlineStatus].dot}`} />
           </div>
         ))}
       </div>
@@ -1084,6 +1103,7 @@ function DoctorApprovalTab() {
 }
 
 function ConsultationMonitoringTab() {
+  const { t } = useI18n();
   const { consultations } = useAppStore();
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -1105,26 +1125,26 @@ function ConsultationMonitoringTab() {
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-full sm:w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="queued">Queued</SelectItem>
-            <SelectItem value="in_progress">In Progress</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
+            <SelectItem value="all">{t('healthcare.all_status', 'All Status')}</SelectItem>
+            <SelectItem value="queued">{t('status.queued', 'Queued')}</SelectItem>
+            <SelectItem value="in_progress">{t('status.in_progress', 'In Progress')}</SelectItem>
+            <SelectItem value="completed">{t('common.completed', 'Completed')}</SelectItem>
+            <SelectItem value="cancelled">{t('status.cancelled', 'Cancelled')}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
           <SelectTrigger className="w-full sm:w-[140px]"><SelectValue placeholder="Type" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="video">Video</SelectItem>
-            <SelectItem value="audio">Audio</SelectItem>
-            <SelectItem value="chat">Chat</SelectItem>
+            <SelectItem value="all">{t('healthcare.all_types', 'All Types')}</SelectItem>
+            <SelectItem value="video">{t('healthcare.video', 'Video')}</SelectItem>
+            <SelectItem value="audio">{t('healthcare.audio', 'Audio')}</SelectItem>
+            <SelectItem value="chat">{t('healthcare.chat', 'Chat')}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={doctorFilter} onValueChange={setDoctorFilter}>
           <SelectTrigger className="w-full sm:w-[200px]"><SelectValue placeholder="Doctor" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Doctors</SelectItem>
+            <SelectItem value="all">{t('healthcare.all_doctors', 'All Doctors')}</SelectItem>
             {doctorNames.map(n => <SelectItem key={n} value={n}>{n}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -1134,13 +1154,13 @@ function ConsultationMonitoringTab() {
         <Card>
           <CardContent className="flex flex-col items-center py-12 text-gray-400">
             <Eye className="h-10 w-10 mb-3 opacity-50" />
-            <p className="font-medium">No consultations match filters</p>
+            <p className="font-medium">{t('healthcare.no_consultations_match', 'No consultations match filters')}</p>
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-3 max-h-[500px] overflow-y-auto">
           {filtered.map(c => {
-            const cfg = consultationStatusConfig[c.status];
+            const cfg = getConsultationStatusConfig(t)[c.status];
             return (
               <Card key={c.id} className="hover:shadow-sm transition-shadow">
                 <CardContent className="p-4">
@@ -1150,9 +1170,9 @@ function ConsultationMonitoringTab() {
                       <div>
                         <div className="flex items-center gap-2">
                           <p className="font-medium text-sm">{c.patientName}</p>
-                          {c.familyMemberName && <span className="text-xs text-purple-600">(for {c.familyMemberName})</span>}
+                          {c.familyMemberName && <span className="text-xs text-purple-600">({t('healthcare.for_label', 'for')} {c.familyMemberName})</span>}
                         </div>
-                        <p className="text-xs text-gray-500">{c.doctorName} - {c.doctorSpecialty}</p>
+                        <p className="text-xs text-gray-500">{c.doctorName} - {translateText(c.doctorSpecialty, t)}</p>
                         <p className="text-xs text-gray-400 mt-0.5 max-w-xs truncate">{c.symptoms}</p>
                       </div>
                     </div>
@@ -1165,7 +1185,7 @@ function ConsultationMonitoringTab() {
                   <div className="flex items-center gap-3 text-xs text-gray-400 mt-2 pt-2 border-t border-gray-100">
                     <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(c.createdAt).toLocaleDateString()}</span>
                     <span className="flex items-center gap-1"><CreditCard className="h-3 w-3" /> {c.paymentMethod}</span>
-                    {c.isInstant && <Badge variant="secondary" className="text-[9px] px-1 py-0">Instant</Badge>}
+                    {c.isInstant && <Badge variant="secondary" className="text-[9px] px-1 py-0">{t('healthcare.instant', 'Instant')}</Badge>}
                   </div>
                 </CardContent>
               </Card>
@@ -1178,12 +1198,13 @@ function ConsultationMonitoringTab() {
 }
 
 function PrescriptionAuditTab() {
+  const { t } = useI18n();
   const { prescriptions } = useAppStore();
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-gray-900">All Prescriptions</h3>
+        <h3 className="font-semibold text-gray-900">{t('healthcare.all_prescriptions', 'All Prescriptions')}</h3>
         <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">{prescriptions.length} total</Badge>
       </div>
 
@@ -1191,7 +1212,7 @@ function PrescriptionAuditTab() {
         <Card>
           <CardContent className="flex flex-col items-center py-12 text-gray-400">
             <FileText className="h-10 w-10 mb-3 opacity-50" />
-            <p className="font-medium">No prescriptions</p>
+            <p className="font-medium">{t('healthcare.no_prescriptions_admin', 'No prescriptions')}</p>
           </CardContent>
         </Card>
       ) : (
@@ -1209,7 +1230,7 @@ function PrescriptionAuditTab() {
                   </Badge>
                 </div>
                 <div className="bg-gray-50 rounded p-2 mb-2">
-                  <p className="text-xs font-medium text-gray-700">Diagnosis: <span className="font-normal">{p.diagnosis}</span></p>
+                  <p className="text-xs font-medium text-gray-700">t('healthcare.diagnosis', 'Diagnosis'): <span className="font-normal">{p.diagnosis}</span></p>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {p.medicines.map((m, i) => (
                       <Badge key={i} variant="secondary" className="text-[10px] px-1.5 py-0">{m.name} {m.dosage}</Badge>
@@ -1230,6 +1251,7 @@ function PrescriptionAuditTab() {
 }
 
 function AnalyticsTab() {
+  const { t } = useI18n();
   const { consultations, prescriptions, medicineOrders, diagnosticTests, doctors } = useAppStore();
 
   const specialtyConsultationCounts = useMemo(() => {
@@ -1323,19 +1345,19 @@ function AnalyticsTab() {
             <div className="grid grid-cols-2 gap-3">
               <div className="text-center p-3 bg-purple-50 rounded-lg">
                 <p className="text-lg font-bold text-purple-700">{medicineOrderStats.total}</p>
-                <p className="text-xs text-purple-600">Total Orders</p>
+                <p className="text-xs text-purple-600">{t('healthcare.total_orders_stat', 'Total Orders')}</p>
               </div>
               <div className="text-center p-3 bg-green-50 rounded-lg">
                 <p className="text-lg font-bold text-green-700">{medicineOrderStats.delivered}</p>
-                <p className="text-xs text-green-600">Delivered</p>
+                <p className="text-xs text-green-600">{t('healthcare.pipeline_delivered', 'Delivered')}</p>
               </div>
               <div className="text-center p-3 bg-blue-50 rounded-lg">
                 <p className="text-lg font-bold text-blue-700">{medicineOrderStats.processing}</p>
-                <p className="text-xs text-blue-600">In Progress</p>
+                <p className="text-xs text-blue-600">{t('status.in_progress', 'In Progress')}</p>
               </div>
               <div className="text-center p-3 bg-amber-50 rounded-lg">
                 <p className="text-lg font-bold text-amber-700">BDT {medicineOrderStats.totalValue.toLocaleString()}</p>
-                <p className="text-xs text-amber-600">Total Value</p>
+                <p className="text-xs text-amber-600">{t('healthcare.total_value', 'Total Value')}</p>
               </div>
             </div>
           </CardContent>
@@ -1347,11 +1369,11 @@ function AnalyticsTab() {
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div className="text-center p-3 bg-amber-50 rounded-lg">
                 <p className="text-lg font-bold text-amber-700">{diagnosticTestStats.total}</p>
-                <p className="text-xs text-amber-600">Total Tests</p>
+                <p className="text-xs text-amber-600">{t('healthcare.total_tests_stat', 'Total Tests')}</p>
               </div>
               <div className="text-center p-3 bg-green-50 rounded-lg">
                 <p className="text-lg font-bold text-green-700">{diagnosticTestStats.reportReady}</p>
-                <p className="text-xs text-green-600">Reports Ready</p>
+                <p className="text-xs text-green-600">{t('healthcare.reports_ready', 'Reports Ready')}</p>
               </div>
             </div>
             <div className="space-y-2">
@@ -1372,6 +1394,7 @@ function AnalyticsTab() {
 // ============ MAIN COMPONENT ============
 
 export default function HealthcareDashboard() {
+  const { t } = useI18n();
   const {
     currentUser, doctors, consultations, prescriptions, medicineOrders,
     diagnosticTests, healthcareProfiles, familyMembers,
@@ -1412,41 +1435,41 @@ export default function HealthcareDashboard() {
     };
 
     return (
-      <div className="space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
         {/* Hero Banner */}
         <Card className="bg-gradient-to-r from-teal-600 to-cyan-600 border-0 text-white overflow-hidden">
           <CardContent className="p-6 md:p-10">
             <div className="max-w-2xl">
               <div className="flex items-center gap-2 mb-4">
                 <Stethoscope className="h-8 w-8" />
-                <span className="text-sm font-medium bg-white/20 px-3 py-1 rounded-full">Healthcare Platform</span>
+                <span className="text-sm font-medium bg-white/20 px-3 py-1 rounded-full">{t('healthcare.platform_badge', 'Healthcare Platform')}</span>
               </div>
-              <h1 className="text-2xl md:text-4xl font-bold mb-3">Your Health, Our Priority</h1>
-              <p className="text-teal-100 mb-6 text-sm md:text-base">Connect with certified doctors, get prescriptions, order medicines, and book diagnostic tests - all from the comfort of your home.</p>
+              <h1 className="text-2xl md:text-4xl font-bold mb-3">{t('healthcare.hero_title', 'Your Health, Our Priority')}</h1>
+              <p className="text-teal-100 mb-6 text-sm md:text-base">{t('healthcare.hero_desc', 'Connect with certified doctors, get prescriptions, order medicines, and book diagnostic tests - all from the comfort of your home.')}</p>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                 <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
                   <p className="text-xl font-bold">10+</p>
-                  <p className="text-xs text-teal-100">Specialties</p>
+                  <p className="text-xs text-teal-100">{t('healthcare.specialties', 'Specialties')}</p>
                 </div>
                 <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
                   <p className="text-xl font-bold">50+</p>
-                  <p className="text-xs text-teal-100">Doctors</p>
+                  <p className="text-xs text-teal-100">{t('healthcare.doctors', 'Doctors')}</p>
                 </div>
                 <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
                   <p className="text-xl font-bold">5,000+</p>
-                  <p className="text-xs text-teal-100">Consultations</p>
+                  <p className="text-xs text-teal-100">{t('healthcare.consultations', 'Consultations')}</p>
                 </div>
                 <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
                   <p className="text-xl font-bold">24/7</p>
-                  <p className="text-xs text-teal-100">Support</p>
+                  <p className="text-xs text-teal-100">{t('healthcare.support', 'Support')}</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Button className="bg-white text-teal-700 hover:bg-teal-50 font-medium" onClick={handleAuthRedirect}>
-                  <LogIn className="h-4 w-4 mr-2" /> Sign In to Consult
+                  <LogIn className="h-4 w-4 mr-2" /> {t('healthcare.sign_in_to_consult', 'Sign In to Consult')}
                 </Button>
                 <Button variant="outline" className="bg-white/20 text-white border-white hover:bg-white/30" onClick={handleAuthRedirect}>
-                  <UserPlus className="h-4 w-4 mr-2" /> Create Account
+                  <UserPlus className="h-4 w-4 mr-2" /> {t('healthcare.create_account', 'Create Account')}
                 </Button>
               </div>
             </div>
@@ -1457,20 +1480,20 @@ export default function HealthcareDashboard() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Search className="h-4 w-4 text-teal-600" /> Find a Doctor
+              <Search className="h-4 w-4 text-teal-600" /> {t('healthcare.find_doctor_title', 'Find a Doctor')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input placeholder="Search doctors by name or specialty..." value={publicSearchQuery} onChange={e => setPublicSearchQuery(e.target.value)} className="pl-10" />
+                <Input placeholder={t('healthcare.search_doctors_placeholder_public', 'Search doctors by name or specialty...')} value={publicSearchQuery} onChange={e => setPublicSearchQuery(e.target.value)} className="pl-10" />
               </div>
               <Select value={publicSpecialtyFilter} onValueChange={setPublicSpecialtyFilter}>
-                <SelectTrigger className="w-full sm:w-[200px]"><SelectValue placeholder="All Specialties" /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-[200px]"><SelectValue placeholder={t('healthcare.all_specialties', 'All Specialties')} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Specialties</SelectItem>
-                  {HEALTHCARE_SPECIALTIES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                  <SelectItem value="all">{t('healthcare.all_specialties', 'All Specialties')}</SelectItem>
+                  {HEALTHCARE_SPECIALTIES.map(s => <SelectItem key={s} value={s}>{translateText(s, t)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -1480,7 +1503,7 @@ export default function HealthcareDashboard() {
         {/* Specialty Categories Grid */}
         <div>
           <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <Stethoscope className="h-5 w-5 text-teal-600" /> Specialty Categories
+            <Stethoscope className="h-5 w-5 text-teal-600" /> {t('healthcare.specialty_categories', 'Specialty Categories')}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
             {HEALTHCARE_SPECIALTIES.map(specialty => (
@@ -1489,7 +1512,7 @@ export default function HealthcareDashboard() {
                   <div className="p-3 bg-teal-50 rounded-xl mb-2 group-hover:bg-teal-100 transition-colors">
                     <Stethoscope className="h-6 w-6 text-teal-600" />
                   </div>
-                  <p className="text-xs font-medium text-gray-700">{specialty}</p>
+                  <p className="text-xs font-medium text-gray-700">{translateText(specialty, t)}</p>
                 </CardContent>
               </Card>
             ))}
@@ -1500,20 +1523,20 @@ export default function HealthcareDashboard() {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-              <Award className="h-5 w-5 text-teal-600" /> Featured Doctors
+              <Award className="h-5 w-5 text-teal-600" /> {t('healthcare.featured_doctors', 'Featured Doctors')}
             </h2>
           </div>
           {featuredDoctors.length === 0 ? (
             <Card>
               <CardContent className="flex flex-col items-center py-12 text-gray-400">
                 <Stethoscope className="h-10 w-10 mb-3 opacity-50" />
-                <p className="font-medium">No doctors available yet</p>
+                <p className="font-medium">{t('healthcare.no_doctors_available', 'No doctors available yet')}</p>
               </CardContent>
             </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {featuredDoctors.map(doctor => {
-                const online = doctorOnlineStatus[doctor.onlineStatus];
+                const online = getDoctorOnlineStatus(t)[doctor.onlineStatus];
                 return (
                   <Card key={doctor.id} className="hover:shadow-md transition-shadow">
                     <CardContent className="p-4">
@@ -1529,22 +1552,22 @@ export default function HealthcareDashboard() {
                               <span className={`w-2 h-2 rounded-full ${online.dot}`} />
                               <span className="text-[10px] text-gray-500">{online.label}</span>
                             </div>
-                            <p className="text-xs text-teal-600 font-medium">{doctor.specialty}</p>
+                            <p className="text-xs text-teal-600 font-medium">{translateText(doctor.specialty, t)}</p>
                             <p className="text-xs text-gray-500">{doctor.qualifications}</p>
                             <RatingStars rating={doctor.rating} />
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <p className="text-lg font-bold text-teal-700">BDT {doctor.consultationFee}</p>
-                          <p className="text-[10px] text-gray-400">per consultation</p>
+                          <p className="text-lg font-bold text-teal-700">{t('common.bdt', 'BDT')} {doctor.consultationFee}</p>
+                          <p className="text-[10px] text-gray-400">{t('healthcare.per_consultation', 'per consultation')}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 text-xs text-gray-500 mb-3">
-                        <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {doctor.experience} yrs exp</span>
-                        <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {doctor.totalConsultations} consults</span>
+                        <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {doctor.experience} {t('healthcare.yrs_exp', 'yrs exp')}</span>
+                        <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {doctor.totalConsultations} {t('healthcare.consults', 'consults')}</span>
                       </div>
                       <Button className="w-full bg-teal-600 hover:bg-teal-700 text-sm" onClick={handleAuthRedirect}>
-                        <Video className="h-4 w-4 mr-1" /> Book Consultation
+                        <Video className="h-4 w-4 mr-1" /> {t('healthcare.book_consultation', 'Book Consultation')}
                       </Button>
                     </CardContent>
                   </Card>
@@ -1557,7 +1580,7 @@ export default function HealthcareDashboard() {
         {/* Consultation Types */}
         <div>
           <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <Video className="h-5 w-5 text-teal-600" /> Consultation Types
+            <Video className="h-5 w-5 text-teal-600" /> {t('healthcare.consultation_types', 'Consultation Types')}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 border-blue-200 hover:shadow-md transition-shadow cursor-pointer" onClick={handleAuthRedirect}>
@@ -1565,9 +1588,9 @@ export default function HealthcareDashboard() {
                 <div className="p-3 bg-blue-100 rounded-xl inline-block mb-3">
                   <Video className="h-8 w-8 text-blue-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-1">Video Consultation</h3>
-                <p className="text-sm text-gray-500">Face-to-face consultation with certified doctors from anywhere</p>
-                <Badge variant="outline" className="mt-3 bg-blue-50 text-blue-700 border-blue-200">Recommended</Badge>
+                <h3 className="font-semibold text-gray-900 mb-1">{t('healthcare.video_consultation', 'Video Consultation')}</h3>
+                <p className="text-sm text-gray-500">{t('healthcare.video_consultation_desc', 'Face-to-face consultation with certified doctors from anywhere')}</p>
+                <Badge variant="outline" className="mt-3 bg-blue-50 text-blue-700 border-blue-200">{t('healthcare.recommended', 'Recommended')}</Badge>
               </CardContent>
             </Card>
             <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200 hover:shadow-md transition-shadow cursor-pointer" onClick={handleAuthRedirect}>
@@ -1575,9 +1598,9 @@ export default function HealthcareDashboard() {
                 <div className="p-3 bg-green-100 rounded-xl inline-block mb-3">
                   <Phone className="h-8 w-8 text-green-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-1">Audio Consultation</h3>
-                <p className="text-sm text-gray-500">Talk to a doctor over a secure voice call for quick advice</p>
-                <Badge variant="outline" className="mt-3 bg-green-50 text-green-700 border-green-200">Quick</Badge>
+                <h3 className="font-semibold text-gray-900 mb-1">{t('healthcare.audio_consultation', 'Audio Consultation')}</h3>
+                <p className="text-sm text-gray-500">{t('healthcare.audio_consultation_desc', 'Talk to a doctor over a secure voice call for quick advice')}</p>
+                <Badge variant="outline" className="mt-3 bg-green-50 text-green-700 border-green-200">{t('healthcare.quick', 'Quick')}</Badge>
               </CardContent>
             </Card>
             <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200 hover:shadow-md transition-shadow cursor-pointer" onClick={handleAuthRedirect}>
@@ -1585,9 +1608,9 @@ export default function HealthcareDashboard() {
                 <div className="p-3 bg-purple-100 rounded-xl inline-block mb-3">
                   <MessageCircle className="h-8 w-8 text-purple-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-1">Chat Consultation</h3>
-                <p className="text-sm text-gray-500">Text-based consultation for non-urgent medical queries</p>
-                <Badge variant="outline" className="mt-3 bg-purple-50 text-purple-700 border-purple-200">Convenient</Badge>
+                <h3 className="font-semibold text-gray-900 mb-1">{t('healthcare.chat_consultation', 'Chat Consultation')}</h3>
+                <p className="text-sm text-gray-500">{t('healthcare.chat_consultation_desc', 'Text-based consultation for non-urgent medical queries')}</p>
+                <Badge variant="outline" className="mt-3 bg-purple-50 text-purple-700 border-purple-200">{t('healthcare.convenient', 'Convenient')}</Badge>
               </CardContent>
             </Card>
           </div>
@@ -1597,14 +1620,14 @@ export default function HealthcareDashboard() {
         <Card className="bg-gradient-to-r from-teal-500 to-cyan-500 border-0 text-white">
           <CardContent className="p-6 md:p-8 text-center">
             <Calendar className="h-10 w-10 mx-auto mb-3" />
-            <h2 className="text-xl md:text-2xl font-bold mb-2">Book an Appointment Today</h2>
-            <p className="text-teal-100 mb-4 text-sm md:text-base max-w-lg mx-auto">Skip the waiting room. Consult with a doctor instantly or schedule at your convenience.</p>
+            <h2 className="text-xl md:text-2xl font-bold mb-2">{t('healthcare.book_appointment_today', 'Book an Appointment Today')}</h2>
+            <p className="text-teal-100 mb-4 text-sm md:text-base max-w-lg mx-auto">{t('healthcare.book_appointment_desc', 'Skip the waiting room. Consult with a doctor instantly or schedule at your convenience.')}</p>
             <div className="flex justify-center gap-3 flex-wrap">
               <Button className="bg-white text-teal-700 hover:bg-teal-50 font-medium" onClick={handleAuthRedirect}>
-                <Zap className="h-4 w-4 mr-2" /> Instant Consultation
+                <Zap className="h-4 w-4 mr-2" /> {t('healthcare.instant_consultation', 'Instant Consultation')}
               </Button>
               <Button variant="outline" className="bg-white/20 text-white border-white hover:bg-white/30" onClick={handleAuthRedirect}>
-                <Calendar className="h-4 w-4 mr-2" /> Schedule Appointment
+                <Calendar className="h-4 w-4 mr-2" /> {t('healthcare.schedule_appointment', 'Schedule Appointment')}
               </Button>
             </div>
           </CardContent>
@@ -1613,7 +1636,7 @@ export default function HealthcareDashboard() {
         {/* Healthcare Services Overview */}
         <div>
           <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <Heart className="h-5 w-5 text-teal-600" /> Healthcare Services
+            <Heart className="h-5 w-5 text-teal-600" /> {t('healthcare.healthcare_services', 'Healthcare Services')}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={handleAuthRedirect}>
@@ -1622,8 +1645,8 @@ export default function HealthcareDashboard() {
                   <FileText className="h-6 w-6 text-teal-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-1">E-Prescription</h3>
-                  <p className="text-sm text-gray-500">Get digital prescriptions from certified doctors, accessible anytime from your health portal.</p>
+                  <h3 className="font-semibold text-gray-900 mb-1">{t('healthcare.e_prescription', 'E-Prescription')}</h3>
+                  <p className="text-sm text-gray-500">{t('healthcare.e_prescription_desc', 'Get digital prescriptions from certified doctors, accessible anytime from your health portal.')}</p>
                 </div>
               </CardContent>
             </Card>
@@ -1633,8 +1656,8 @@ export default function HealthcareDashboard() {
                   <Truck className="h-6 w-6 text-purple-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-1">Medicine Delivery</h3>
-                  <p className="text-sm text-gray-500">Order prescribed medicines online and get them delivered right to your doorstep.</p>
+                  <h3 className="font-semibold text-gray-900 mb-1">{t('healthcare.medicine_delivery', 'Medicine Delivery')}</h3>
+                  <p className="text-sm text-gray-500">{t('healthcare.medicine_delivery_desc', 'Order prescribed medicines online and get them delivered right to your doorstep.')}</p>
                 </div>
               </CardContent>
             </Card>
@@ -1644,8 +1667,8 @@ export default function HealthcareDashboard() {
                   <Microscope className="h-6 w-6 text-amber-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-1">Diagnostic Tests</h3>
-                  <p className="text-sm text-gray-500">Book lab tests and diagnostic services with home sample collection available.</p>
+                  <h3 className="font-semibold text-gray-900 mb-1">{t('healthcare.diagnostic_tests', 'Diagnostic Tests')}</h3>
+                  <p className="text-sm text-gray-500">{t('healthcare.diagnostic_tests_desc', 'Book lab tests and diagnostic services with home sample collection available.')}</p>
                 </div>
               </CardContent>
             </Card>
@@ -1655,8 +1678,8 @@ export default function HealthcareDashboard() {
                   <Shield className="h-6 w-6 text-cyan-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-1">Health Records</h3>
-                  <p className="text-sm text-gray-500">Maintain your complete health history securely with easy access for future consultations.</p>
+                  <h3 className="font-semibold text-gray-900 mb-1">{t('healthcare.health_records', 'Health Records')}</h3>
+                  <p className="text-sm text-gray-500">{t('healthcare.health_records_desc', 'Maintain your complete health history securely with easy access for future consultations.')}</p>
                 </div>
               </CardContent>
             </Card>
@@ -1671,16 +1694,16 @@ export default function HealthcareDashboard() {
                 <Truck className="h-12 w-12 text-purple-600" />
               </div>
               <div className="flex-1 text-center md:text-left">
-                <h2 className="text-lg font-bold text-gray-900 mb-1">Medicine Delivery at Your Doorstep</h2>
-                <p className="text-sm text-gray-600 mb-3">Upload your prescription or search for medicines. We partner with licensed pharmacies to ensure authenticity and fast delivery.</p>
+                <h2 className="text-lg font-bold text-gray-900 mb-1">{t('healthcare.medicine_delivery_doorstep', 'Medicine Delivery at Your Doorstep')}</h2>
+                <p className="text-sm text-gray-600 mb-3">{t('healthcare.medicine_delivery_doorstep_desc', 'Upload your prescription or search for medicines. We partner with licensed pharmacies to ensure authenticity and fast delivery.')}</p>
                 <div className="flex flex-wrap gap-2 justify-center md:justify-start">
-                  <Badge variant="outline" className="bg-white text-purple-700 border-purple-200">Licensed Pharmacies</Badge>
-                  <Badge variant="outline" className="bg-white text-purple-700 border-purple-200">Fast Delivery</Badge>
-                  <Badge variant="outline" className="bg-white text-purple-700 border-purple-200">Genuine Medicines</Badge>
+                  <Badge variant="outline" className="bg-white text-purple-700 border-purple-200">{t('healthcare.licensed_pharmacies', 'Licensed Pharmacies')}</Badge>
+                  <Badge variant="outline" className="bg-white text-purple-700 border-purple-200">{t('healthcare.fast_delivery', 'Fast Delivery')}</Badge>
+                  <Badge variant="outline" className="bg-white text-purple-700 border-purple-200">{t('healthcare.genuine_medicines', 'Genuine Medicines')}</Badge>
                 </div>
               </div>
               <Button className="bg-purple-600 hover:bg-purple-700 text-white shrink-0" onClick={handleAuthRedirect}>
-                <Pill className="h-4 w-4 mr-2" /> Order Medicines
+                <Pill className="h-4 w-4 mr-2" /> {t('healthcare.order_medicine', 'Order Medicine')}
               </Button>
             </div>
           </CardContent>
@@ -1694,16 +1717,16 @@ export default function HealthcareDashboard() {
                 <Microscope className="h-12 w-12 text-amber-600" />
               </div>
               <div className="flex-1 text-center md:text-left">
-                <h2 className="text-lg font-bold text-gray-900 mb-1">Book Diagnostic Tests</h2>
-                <p className="text-sm text-gray-600 mb-3">Choose from a wide range of lab tests including blood work, imaging, and specialized diagnostics. Home sample collection available.</p>
+                <h2 className="text-lg font-bold text-gray-900 mb-1">{t('healthcare.book_diagnostic_tests', 'Book Diagnostic Test')}</h2>
+                <p className="text-sm text-gray-600 mb-3">{t('healthcare.book_diagnostic_tests_desc', 'Choose from a wide range of lab tests including blood work, imaging, and specialized diagnostics. Home sample collection available.')}</p>
                 <div className="flex flex-wrap gap-2 justify-center md:justify-start">
                   {DIAGNOSTIC_TEST_CATEGORIES.slice(0, 4).map(cat => (
-                    <Badge key={cat} variant="outline" className="bg-white text-amber-700 border-amber-200">{cat}</Badge>
+                    <Badge key={cat} variant="outline" className="bg-white text-amber-700 border-amber-200">{translateText(cat, t)}</Badge>
                   ))}
                 </div>
               </div>
               <Button className="bg-amber-600 hover:bg-amber-700 text-white shrink-0" onClick={handleAuthRedirect}>
-                <FlaskConical className="h-4 w-4 mr-2" /> Book Test
+                <FlaskConical className="h-4 w-4 mr-2" /> {t('healthcare.book_test', 'Book Test')}
               </Button>
             </div>
           </CardContent>
@@ -1715,14 +1738,14 @@ export default function HealthcareDashboard() {
             <div className="p-4 bg-teal-100 rounded-2xl inline-block mb-4">
               <LogIn className="h-10 w-10 text-teal-600" />
             </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Ready to Get Started?</h2>
-            <p className="text-sm text-gray-600 mb-6 max-w-md mx-auto">Sign in or create a free account to access consultations, prescriptions, medicine delivery, and more healthcare services.</p>
+            <h2 className="text-xl font-bold text-gray-900 mb-2">{t('healthcare.ready_to_start', 'Ready to Get Started?')}</h2>
+            <p className="text-sm text-gray-600 mb-6 max-w-md mx-auto">{t('healthcare.ready_to_start_desc', 'Sign in or create a free account to access consultations, prescriptions, medicine delivery, and more healthcare services.')}</p>
             <div className="flex justify-center gap-3 flex-wrap">
               <Button className="bg-teal-600 hover:bg-teal-700 font-medium" onClick={handleAuthRedirect}>
-                <LogIn className="h-4 w-4 mr-2" /> Sign In
+                <LogIn className="h-4 w-4 mr-2" /> {t('healthcare.sign_in', 'Sign In')}
               </Button>
               <Button variant="outline" className="border-teal-300 text-teal-700 hover:bg-teal-50" onClick={() => { setShowAuthDialog(true); setAuthMode('register'); }}>
-                <UserPlus className="h-4 w-4 mr-2" /> Create Account
+                <UserPlus className="h-4 w-4 mr-2" /> {t('healthcare.create_account', 'Create Account')}
               </Button>
             </div>
           </CardContent>
@@ -1746,18 +1769,18 @@ export default function HealthcareDashboard() {
             <Shield className="h-6 w-6 text-teal-600" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Healthcare Admin Management</h2>
-            <p className="text-sm text-gray-500">Monitor and manage the healthcare platform</p>
+            <h2 className="text-lg font-bold text-gray-900">{t('healthcare.admin_title', 'Healthcare Admin Management')}</h2>
+            <p className="text-sm text-gray-500">{t('healthcare.admin_subtitle', 'Monitor and manage the healthcare platform')}</p>
           </div>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid grid-cols-5 w-full">
-            <TabsTrigger value="overview" className="text-xs gap-1"><LayoutDashboard className="h-3.5 w-3.5" /> Overview</TabsTrigger>
-            <TabsTrigger value="doctors" className="text-xs gap-1"><Stethoscope className="h-3.5 w-3.5" /> Doctors</TabsTrigger>
-            <TabsTrigger value="consultations" className="text-xs gap-1"><Video className="h-3.5 w-3.5" /> Consults</TabsTrigger>
-            <TabsTrigger value="prescriptions" className="text-xs gap-1"><FileText className="h-3.5 w-3.5" /> Prescriptions</TabsTrigger>
-            <TabsTrigger value="analytics" className="text-xs gap-1"><BarChart3 className="h-3.5 w-3.5" /> Analytics</TabsTrigger>
+            <TabsTrigger value="overview" className="text-xs gap-1"><LayoutDashboard className="h-3.5 w-3.5" /> {t('healthcare.tab_overview', 'Overview')}</TabsTrigger>
+            <TabsTrigger value="doctors" className="text-xs gap-1"><Stethoscope className="h-3.5 w-3.5" /> {t('healthcare.tab_doctors', 'Doctors')}</TabsTrigger>
+            <TabsTrigger value="consultations" className="text-xs gap-1"><Video className="h-3.5 w-3.5" /> {t('healthcare.tab_consults', 'Consults')}</TabsTrigger>
+            <TabsTrigger value="prescriptions" className="text-xs gap-1"><FileText className="h-3.5 w-3.5" /> {t('healthcare.tab_prescriptions', 'Prescriptions')}</TabsTrigger>
+            <TabsTrigger value="analytics" className="text-xs gap-1"><BarChart3 className="h-3.5 w-3.5" /> {t('healthcare.tab_analytics', 'Analytics')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="mt-4"><AdminOverview /></TabsContent>
@@ -1839,8 +1862,8 @@ export default function HealthcareDashboard() {
             <Stethoscope className="h-6 w-6 text-teal-600" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Doctor Dashboard</h2>
-            <p className="text-sm text-gray-500">Manage consultations, prescriptions, and appointments</p>
+            <h2 className="text-lg font-bold text-gray-900">{t('healthcare.doctor_dashboard', 'Doctor Dashboard')}</h2>
+            <p className="text-sm text-gray-500">{t('healthcare.doctor_dashboard_subtitle', 'Manage consultations, prescriptions, and appointments')}</p>
           </div>
         </div>
 
@@ -1855,18 +1878,18 @@ export default function HealthcareDashboard() {
                   <div>
                     <p className="font-medium text-sm text-teal-900">{doctorProfile.name}</p>
                     <div className="flex items-center gap-2 text-xs text-teal-600">
-                      <span>{doctorProfile.specialty}</span>
+                      <span>{translateText(doctorProfile.specialty, t)}</span>
                       <span>|</span>
                       <span>{doctorProfile.qualifications}</span>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
                       <RatingStars rating={doctorProfile.rating} />
-                      <span className="text-xs text-gray-500">{doctorProfile.totalConsultations} consultations</span>
+                      <span className="text-xs text-gray-500">{doctorProfile.totalConsultations} {t('healthcare.consultations_lower', 'consultations')}</span>
                     </div>
                   </div>
                 </div>
-                <Badge variant="outline" className={`text-[10px] px-2 py-0.5 ${doctorOnlineStatus[doctorProfile.onlineStatus].dot.replace('bg-', 'bg-').replace('bg-green-500', 'bg-green-100 text-green-800 border-green-200').replace('bg-yellow-500', 'bg-yellow-100 text-yellow-800 border-yellow-200').replace('bg-gray-400', 'bg-gray-100 text-gray-800 border-gray-200')}`}>
-                  {doctorOnlineStatus[doctorProfile.onlineStatus].label}
+                <Badge variant="outline" className={`text-[10px] px-2 py-0.5 ${getDoctorOnlineStatus(t)[doctorProfile.onlineStatus].dot.replace('bg-', 'bg-').replace('bg-green-500', 'bg-green-100 text-green-800 border-green-200').replace('bg-yellow-500', 'bg-yellow-100 text-yellow-800 border-yellow-200').replace('bg-gray-400', 'bg-gray-100 text-gray-800 border-gray-200')}`}>
+                  {getDoctorOnlineStatus(t)[doctorProfile.onlineStatus].label}
                 </Badge>
               </div>
             </CardContent>
@@ -1875,22 +1898,22 @@ export default function HealthcareDashboard() {
 
         <Tabs value={doctorActiveTab} onValueChange={setDoctorActiveTab}>
           <TabsList className="grid grid-cols-6 w-full">
-            <TabsTrigger value="overview" className="text-xs gap-1"><LayoutDashboard className="h-3.5 w-3.5" /> Overview</TabsTrigger>
-            <TabsTrigger value="queue" className="text-xs gap-1"><ClipboardList className="h-3.5 w-3.5" /> Queue</TabsTrigger>
-            <TabsTrigger value="appointments" className="text-xs gap-1"><Calendar className="h-3.5 w-3.5" /> Appts</TabsTrigger>
-            <TabsTrigger value="history" className="text-xs gap-1"><FileText className="h-3.5 w-3.5" /> History</TabsTrigger>
-            <TabsTrigger value="prescriptions" className="text-xs gap-1"><Pill className="h-3.5 w-3.5" /> Rx</TabsTrigger>
-            <TabsTrigger value="earnings" className="text-xs gap-1"><Wallet className="h-3.5 w-3.5" /> Earnings</TabsTrigger>
+            <TabsTrigger value="overview" className="text-xs gap-1"><LayoutDashboard className="h-3.5 w-3.5" /> {t('healthcare.tab_overview', 'Overview')}</TabsTrigger>
+            <TabsTrigger value="queue" className="text-xs gap-1"><ClipboardList className="h-3.5 w-3.5" /> {t('healthcare.tab_queue', 'Queue')}</TabsTrigger>
+            <TabsTrigger value="appointments" className="text-xs gap-1"><Calendar className="h-3.5 w-3.5" /> {t('healthcare.tab_appts', 'Appts')}</TabsTrigger>
+            <TabsTrigger value="history" className="text-xs gap-1"><FileText className="h-3.5 w-3.5" /> {t('healthcare.tab_history', 'History')}</TabsTrigger>
+            <TabsTrigger value="prescriptions" className="text-xs gap-1"><Pill className="h-3.5 w-3.5" /> {t('healthcare.tab_rx', 'Rx')}</TabsTrigger>
+            <TabsTrigger value="earnings" className="text-xs gap-1"><Wallet className="h-3.5 w-3.5" /> {t('healthcare.tab_earnings', 'Earnings')}</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="mt-4">
             <div className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <StatCard title="Today's Consultations" value={todayConsultations.length} subtitle="Scheduled today" icon={Calendar} color="bg-teal-100 text-teal-600" />
-                <StatCard title="Total Patients" value={completedConsultations.length} subtitle="Completed consultations" icon={Users} color="bg-cyan-100 text-cyan-600" />
-                <StatCard title="Earnings Today" value={`BDT ${todayConsultations.filter(c => c.status === 'completed').reduce((s, c) => s + c.fee, 0)}`} subtitle="From today's consults" icon={DollarSign} color="bg-amber-100 text-amber-600" />
-                <StatCard title="Rating" value={doctorProfile?.rating.toFixed(1) || '0.0'} subtitle="Patient rating" icon={Star} color="bg-purple-100 text-purple-600" />
+                <StatCard title={t('healthcare.todays_consultations', "Today's Consultations")} value={todayConsultations.length} subtitle={t('healthcare.scheduled_today', 'Scheduled today')} icon={Calendar} color="bg-teal-100 text-teal-600" />
+                <StatCard title={t('healthcare.total_patients', 'Total Patients')} value={completedConsultations.length} subtitle={t('healthcare.completed_consultations_short', 'Completed consultations')} icon={Users} color="bg-cyan-100 text-cyan-600" />
+                <StatCard title={t('healthcare.earnings_today', 'Earnings Today')} value={`${t('common.bdt', 'BDT')} ${todayConsultations.filter(c => c.status === 'completed').reduce((s, c) => s + c.fee, 0)}`} subtitle={t('healthcare.from_todays_consults', "From today's consults")} icon={DollarSign} color="bg-amber-100 text-amber-600" />
+                <StatCard title={t('healthcare.rating', 'Rating')} value={doctorProfile?.rating.toFixed(1) || '0.0'} subtitle={t('healthcare.patient_rating', 'Patient rating')} icon={Star} color="bg-purple-100 text-purple-600" />
               </div>
 
               {/* Quick Actions */}
@@ -1898,19 +1921,19 @@ export default function HealthcareDashboard() {
                 <Card className="bg-gradient-to-r from-teal-50 to-cyan-50 border-teal-200 hover:shadow-md transition-shadow cursor-pointer" onClick={() => setDoctorActiveTab('queue')}>
                   <CardContent className="p-4 flex items-center gap-3">
                     <div className="p-2 bg-teal-100 rounded-lg"><ClipboardList className="h-5 w-5 text-teal-600" /></div>
-                    <div><p className="text-sm font-medium text-teal-800">Consultation Queue</p><p className="text-xs text-teal-600">{queuedConsultations.length} waiting</p></div>
+                    <div><p className="text-sm font-medium text-teal-800">{t('healthcare.consultation_queue_card', 'Consultation Queue')}</p><p className="text-xs text-teal-600">{queuedConsultations.length} {t('healthcare.waiting', 'waiting')}</p></div>
                   </CardContent>
                 </Card>
                 <Card className="bg-gradient-to-r from-cyan-50 to-sky-50 border-cyan-200 hover:shadow-md transition-shadow cursor-pointer" onClick={() => setDoctorActiveTab('prescriptions')}>
                   <CardContent className="p-4 flex items-center gap-3">
                     <div className="p-2 bg-cyan-100 rounded-lg"><FileText className="h-5 w-5 text-cyan-600" /></div>
-                    <div><p className="text-sm font-medium text-cyan-800">Write Prescription</p><p className="text-xs text-cyan-600">{doctorPrescriptions.length} written</p></div>
+                    <div><p className="text-sm font-medium text-cyan-800">{t('healthcare.write_prescription', 'Write Prescription')}</p><p className="text-xs text-cyan-600">{doctorPrescriptions.length} {t('healthcare.written', 'written')}</p></div>
                   </CardContent>
                 </Card>
                 <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 hover:shadow-md transition-shadow cursor-pointer" onClick={() => setDoctorActiveTab('earnings')}>
                   <CardContent className="p-4 flex items-center gap-3">
                     <div className="p-2 bg-purple-100 rounded-lg"><DollarSign className="h-5 w-5 text-purple-600" /></div>
-                    <div><p className="text-sm font-medium text-purple-800">View Earnings</p><p className="text-xs text-purple-600">BDT {thisMonthEarnings.toLocaleString()} this month</p></div>
+                    <div><p className="text-sm font-medium text-purple-800">{t('healthcare.tab_earnings', 'View Earnings')}</p><p className="text-xs text-purple-600">{t('common.bdt', 'BDT')} {thisMonthEarnings.toLocaleString()} {t('healthcare.this_month', 'this month')}</p></div>
                   </CardContent>
                 </Card>
               </div>
@@ -1919,19 +1942,19 @@ export default function HealthcareDashboard() {
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-teal-600" /> Today's Appointment Queue
+                    <Clock className="h-4 w-4 text-teal-600" /> {t('healthcare.todays_appointment_queue', "Today's Appointment Queue")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {todayConsultations.length === 0 ? (
                     <div className="text-center py-6 text-gray-400">
                       <Calendar className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                      <p className="text-sm">No appointments for today</p>
+                      <p className="text-sm">{t('healthcare.no_appointments_today', 'No appointments for today')}</p>
                     </div>
                   ) : (
                     <div className="space-y-3 max-h-64 overflow-y-auto">
                       {todayConsultations.map(c => {
-                        const cfg = consultationStatusConfig[c.status];
+                        const cfg = getConsultationStatusConfig(t)[c.status];
                         return (
                           <div key={c.id} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
                             <div className="flex items-center gap-3">
@@ -1969,14 +1992,14 @@ export default function HealthcareDashboard() {
                 <Card>
                   <CardContent className="flex flex-col items-center py-12 text-gray-400">
                     <ClipboardList className="h-10 w-10 mb-3 opacity-50" />
-                    <p className="font-medium">No consultations in queue</p>
-                    <p className="text-sm">New consultations will appear here</p>
+                    <p className="font-medium">{t('healthcare.no_consultations_queue', 'No consultations in queue')}</p>
+                    <p className="text-sm">{t('healthcare.new_consultations_appear', 'New consultations will appear here')}</p>
                   </CardContent>
                 </Card>
               ) : (
                 <div className="space-y-3 max-h-[600px] overflow-y-auto">
                   {[...queuedConsultations, ...inProgressConsultations].map(c => {
-                    const cfg = consultationStatusConfig[c.status];
+                    const cfg = getConsultationStatusConfig(t)[c.status];
                     return (
                       <Card key={c.id} className="hover:shadow-sm transition-shadow">
                         <CardContent className="p-4">
@@ -1999,7 +2022,7 @@ export default function HealthcareDashboard() {
                           <div className="flex items-center justify-between pt-2 border-t border-gray-100">
                             <div className="flex items-center gap-2 text-xs text-gray-400">
                               <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(c.createdAt).toLocaleDateString()}</span>
-                              {c.isInstant && <Badge variant="secondary" className="text-[9px] px-1 py-0">Instant</Badge>}
+                              {c.isInstant && <Badge variant="secondary" className="text-[9px] px-1 py-0">{t('healthcare.instant', 'Instant')}</Badge>}
                             </div>
                             <div className="flex gap-2">
                               {c.status === 'queued' && (
@@ -2038,14 +2061,14 @@ export default function HealthcareDashboard() {
                 <Card>
                   <CardContent className="flex flex-col items-center py-12 text-gray-400">
                     <Calendar className="h-10 w-10 mb-3 opacity-50" />
-                    <p className="font-medium">No upcoming appointments</p>
-                    <p className="text-sm">Scheduled consultations will appear here</p>
+                    <p className="font-medium">{t('healthcare.no_upcoming_appointments', 'No upcoming appointments')}</p>
+                    <p className="text-sm">{t('healthcare.scheduled_appear', 'Scheduled consultations will appear here')}</p>
                   </CardContent>
                 </Card>
               ) : (
                 <div className="space-y-3 max-h-[600px] overflow-y-auto">
                   {upcomingConsultations.sort((a, b) => new Date(a.scheduledAt || a.createdAt).getTime() - new Date(b.scheduledAt || b.createdAt).getTime()).map(c => {
-                    const cfg = consultationStatusConfig[c.status];
+                    const cfg = getConsultationStatusConfig(t)[c.status];
                     return (
                       <Card key={c.id} className="hover:shadow-sm transition-shadow">
                         <CardContent className="p-4">
@@ -2065,7 +2088,7 @@ export default function HealthcareDashboard() {
                               <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {c.scheduledAt ? new Date(c.scheduledAt).toLocaleString() : new Date(c.createdAt).toLocaleString()}</span>
                               <span className="flex items-center gap-1"><CreditCard className="h-3 w-3" /> BDT {c.fee}</span>
                             </div>
-                            {c.isInstant && <Badge variant="secondary" className="text-[9px] px-1 py-0">Instant</Badge>}
+                            {c.isInstant && <Badge variant="secondary" className="text-[9px] px-1 py-0">{t('healthcare.instant', 'Instant')}</Badge>}
                           </div>
                         </CardContent>
                       </Card>
@@ -2086,8 +2109,8 @@ export default function HealthcareDashboard() {
                 <Card>
                   <CardContent className="flex flex-col items-center py-12 text-gray-400">
                     <FileText className="h-10 w-10 mb-3 opacity-50" />
-                    <p className="font-medium">No completed consultations yet</p>
-                    <p className="text-sm">Completed patient visits will appear here</p>
+                    <p className="font-medium">{t('healthcare.no_completed_yet', 'No completed consultations yet')}</p>
+                    <p className="text-sm">{t('healthcare.completed_appear', 'Completed patient visits will appear here')}</p>
                   </CardContent>
                 </Card>
               ) : (
@@ -2142,21 +2165,21 @@ export default function HealthcareDashboard() {
                 <CardContent className="space-y-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <Label className="text-xs">Patient Name</Label>
+                      <Label className="text-xs">t('healthcare.patient_name', 'Patient Name')</Label>
                       <Input value={rxPatientName} onChange={e => setRxPatientName(e.target.value)} placeholder="Enter patient name" />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">Diagnosis</Label>
+                      <Label className="text-xs">{t('healthcare.diagnosis', 'Diagnosis')}</Label>
                       <Input value={rxDiagnosis} onChange={e => setRxDiagnosis(e.target.value)} placeholder="Enter diagnosis" />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <Label className="text-xs">Advice</Label>
+                      <Label className="text-xs">{t('healthcare.advice', 'Advice')}</Label>
                       <Textarea value={rxAdvice} onChange={e => setRxAdvice(e.target.value)} placeholder="Medical advice for the patient" rows={2} />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">Follow-up Date</Label>
+                      <Label className="text-xs">{t('healthcare.follow_up', 'Follow-up Date')}</Label>
                       <Input type="date" value={rxFollowUp} onChange={e => setRxFollowUp(e.target.value)} />
                     </div>
                   </div>
@@ -2168,14 +2191,14 @@ export default function HealthcareDashboard() {
 
               {/* Existing Prescriptions */}
               <div className="flex items-center justify-between">
-                <h4 className="font-medium text-sm text-gray-700">Previous Prescriptions</h4>
+                <h4 className="font-medium text-sm text-gray-700">{t('healthcare.previous_prescriptions', 'Previous Prescriptions')}</h4>
                 <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">{doctorPrescriptions.length} total</Badge>
               </div>
               {doctorPrescriptions.length === 0 ? (
                 <Card>
                   <CardContent className="flex flex-col items-center py-8 text-gray-400">
                     <FileText className="h-8 w-8 mb-2 opacity-50" />
-                    <p className="text-sm">No prescriptions written yet</p>
+                    <p className="text-sm">{t('healthcare.no_prescriptions_written', 'No prescriptions written yet')}</p>
                   </CardContent>
                 </Card>
               ) : (
@@ -2238,7 +2261,7 @@ export default function HealthcareDashboard() {
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-teal-100 rounded-lg"><Wallet className="h-4 w-4 text-teal-600" /></div>
                         <div>
-                          <p className="text-sm font-medium text-teal-900">Total Earnings</p>
+                          <p className="text-sm font-medium text-teal-900">{t('healthcare.total_earnings', 'Total Earnings')}</p>
                           <p className="text-xs text-teal-600">From {completedConsultations.length} completed consultations</p>
                         </div>
                       </div>
@@ -2248,8 +2271,8 @@ export default function HealthcareDashboard() {
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-cyan-100 rounded-lg"><TrendingUp className="h-4 w-4 text-cyan-600" /></div>
                         <div>
-                          <p className="text-sm font-medium text-cyan-900">This Month</p>
-                          <p className="text-xs text-cyan-600">Earnings in current month</p>
+                          <p className="text-sm font-medium text-cyan-900">{t('healthcare.this_month', 'This Month')}</p>
+                          <p className="text-xs text-cyan-600">{t('healthcare.earnings_current_month', 'Earnings in current month')}</p>
                         </div>
                       </div>
                       <p className="text-lg font-bold text-cyan-700">BDT {thisMonthEarnings.toLocaleString()}</p>
@@ -2258,8 +2281,8 @@ export default function HealthcareDashboard() {
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-amber-100 rounded-lg"><DollarSign className="h-4 w-4 text-amber-600" /></div>
                         <div>
-                          <p className="text-sm font-medium text-amber-900">Average Fee</p>
-                          <p className="text-xs text-amber-600">Per consultation</p>
+                          <p className="text-sm font-medium text-amber-900">{t('healthcare.avg_fee', 'Average Fee')}</p>
+                          <p className="text-xs text-amber-600">{t('healthcare.per_consultation_short', 'Per consultation')}</p>
                         </div>
                       </div>
                       <p className="text-lg font-bold text-amber-700">BDT {avgFee}</p>
@@ -2282,8 +2305,8 @@ export default function HealthcareDashboard() {
           <Heart className="h-6 w-6 text-teal-600" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-gray-900">Healthcare Portal</h2>
-          <p className="text-sm text-gray-500">Consultations, prescriptions, and health services</p>
+          <h2 className="text-lg font-bold text-gray-900">{t('healthcare.title', 'Healthcare Portal')}</h2>
+          <p className="text-sm text-gray-500">{t('healthcare.portal_subtitle', 'Consultations, prescriptions, and health services')}</p>
         </div>
       </div>
 
@@ -2302,13 +2325,13 @@ export default function HealthcareDashboard() {
                     <div className="flex items-center gap-2 text-xs text-teal-600">
                       <span>{profile.bloodGroup}</span>
                       <span>|</span>
-                      <span>{profile.gender}</span>
+                      <span>{translateText(profile.gender, t)}</span>
                       <span>|</span>
-                      <span>DOB: {new Date(profile.dateOfBirth).toLocaleDateString()}</span>
+                      <span>{t('healthcare.dob_label', 'DOB')}: {new Date(profile.dateOfBirth).toLocaleDateString()}</span>
                     </div>
                     {profile.allergyInfo !== 'None' && (
                       <p className="text-xs text-red-600 mt-0.5 flex items-center gap-1">
-                        <AlertCircle className="h-3 w-3" /> Allergies: {profile.allergyInfo}
+                        <AlertCircle className="h-3 w-3" /> {t('healthcare.allergies_label', 'Allergies')}: {profile.allergyInfo}
                       </p>
                     )}
                   </div>
@@ -2320,12 +2343,12 @@ export default function HealthcareDashboard() {
 
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="grid grid-cols-6 w-full">
-              <TabsTrigger value="overview" className="text-xs gap-1"><LayoutDashboard className="h-3.5 w-3.5" /> Overview</TabsTrigger>
-              <TabsTrigger value="find-doctor" className="text-xs gap-1"><Search className="h-3.5 w-3.5" /> Find</TabsTrigger>
-              <TabsTrigger value="consultations" className="text-xs gap-1"><Video className="h-3.5 w-3.5" /> Consults</TabsTrigger>
-              <TabsTrigger value="prescriptions" className="text-xs gap-1"><FileText className="h-3.5 w-3.5" /> Rx</TabsTrigger>
-              <TabsTrigger value="medicines" className="text-xs gap-1"><Pill className="h-3.5 w-3.5" /> Orders</TabsTrigger>
-              <TabsTrigger value="diagnostics" className="text-xs gap-1"><FlaskConical className="h-3.5 w-3.5" /> Labs</TabsTrigger>
+              <TabsTrigger value="overview" className="text-xs gap-1"><LayoutDashboard className="h-3.5 w-3.5" /> {t('healthcare.tab_overview', 'Overview')}</TabsTrigger>
+              <TabsTrigger value="find-doctor" className="text-xs gap-1"><Search className="h-3.5 w-3.5" /> {t('healthcare.tab_find', 'Find')}</TabsTrigger>
+              <TabsTrigger value="consultations" className="text-xs gap-1"><Video className="h-3.5 w-3.5" /> {t('healthcare.tab_consults', 'Consults')}</TabsTrigger>
+              <TabsTrigger value="prescriptions" className="text-xs gap-1"><FileText className="h-3.5 w-3.5" /> {t('healthcare.tab_rx', 'Rx')}</TabsTrigger>
+              <TabsTrigger value="medicines" className="text-xs gap-1"><Pill className="h-3.5 w-3.5" /> {t('healthcare.tab_orders', 'Orders')}</TabsTrigger>
+              <TabsTrigger value="diagnostics" className="text-xs gap-1"><FlaskConical className="h-3.5 w-3.5" /> {t('healthcare.tab_labs', 'Labs')}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="overview" className="mt-4"><PatientOverview patientId={patientId} /></TabsContent>

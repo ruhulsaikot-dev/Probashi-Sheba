@@ -1,6 +1,7 @@
 'use client';
 
 import { useAppStore } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +10,7 @@ import { Bell, CheckCircle2, Info, AlertTriangle, XCircle } from 'lucide-react';
 
 export default function NotificationPanel() {
   const { currentUser, getNotificationsByUser, getUnreadNotificationCount, markNotificationRead } = useAppStore();
+  const { t } = useI18n();
   if (!currentUser) return null;
 
   const notifications = getNotificationsByUser(currentUser.id);
@@ -42,12 +44,12 @@ export default function NotificationPanel() {
       </PopoverTrigger>
       <PopoverContent className="w-80 sm:w-96 p-0" align="end">
         <div className="p-3 border-b flex items-center justify-between">
-          <h4 className="font-semibold text-sm">Notifications</h4>
-          {unread > 0 && <Badge variant="secondary" className="text-xs">{unread} new</Badge>}
+          <h4 className="font-semibold text-sm">{t('notification.title')}</h4>
+          {unread > 0 && <Badge variant="secondary" className="text-xs">{unread} {t('notification.new')}</Badge>}
         </div>
         <ScrollArea className="max-h-80">
           {notifications.length === 0 ? (
-            <div className="py-8 text-center text-gray-500 text-sm">No notifications</div>
+            <div className="py-8 text-center text-gray-500 text-sm">{t('notification.no_notifications')}</div>
           ) : (
             <div className="divide-y">
               {notifications.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(n => {

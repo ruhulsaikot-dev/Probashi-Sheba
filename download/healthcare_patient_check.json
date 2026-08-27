@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "স্ক্রিনশটে অনুবাদ না করা ইংরেজি টেক্সটগুলো হলো:\n\n**হেডার/মূল শিরোনাম:**\n*   Healthcare Portal\n*   Consultations, prescriptions, and health services\n\n**ট্যাব/নেভিগেশন:**\n*   Overview\n*   Find\n*   Consults\n*   Rx\n*   Orders\n*   Labs\n\n**প্রোফাইল তথ্য:**\n*   Male\n*   DOB (এবং 5/15/1992)\n*   Allergies\n\n**সারাংশ কার্ড (Summary Cards):**\n*   Total Consultations\n*   All time\n*   Active Prescriptions\n*   Currently active\n*   t('healthcare.medicine_orders', 'Medicine Orders')\n*   Total orders\n*   t('healthcare.diagnostic_tests', 'Diagnostic Tests')\n*   Total tests\n\n**অ্যাকশন বাটন:**\n*   t('healthcare.find_doctor', 'Find Doctor')\n*   Search specialists\n*   t('healthcare.book_test', 'Book Test')\n\n**চলমান অর্ডার (Ongoing Orders):**\n*   In Progress\n*   Complete\n\n**স্বাস্থ্য টিপস (Health Tips):**\n*   Stay Hydrated\n*   Drink at least 8 glasses of water daily for optimal health.\n*   Regular Exercise\n*   30 minutes of moderate exercise can reduce health risks.\n*   Medication Adherence\n*   Take prescribed medications on time for better outcomes.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787549724,
+  "id": "20260824133518336c4ff1d02f4172",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "20260824133518336c4ff1d02f4172",
+  "usage": {
+    "completion_tokens": 441,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 2088,
+    "prompt_tokens_details": {
+      "cached_tokens": 2
+    },
+    "total_tokens": 2529
+  }
+}

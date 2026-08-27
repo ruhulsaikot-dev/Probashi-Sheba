@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n, translateText } from '@/lib/i18n';
 import { useState } from 'react';
 import { useAppStore, COUNTRIES, countryFlagsMap } from '@/lib/store';
 import { JOB_ROLE_OPTIONS, SKILL_OPTIONS } from '@/lib/types';
@@ -39,21 +40,22 @@ const PAYMENT_METHODS: { id: BMETPaymentMethod; name: string; color: string; ico
   { id: 'card', name: 'Card Payment', color: 'bg-gray-700', icon: 'C' },
 ];
 
-const STEPS = [
-  { id: 1, label: 'Personal Info', icon: User },
-  { id: 2, label: 'Passport Info', icon: Globe },
-  { id: 3, label: 'Skill Info', icon: FileText },
-  { id: 4, label: 'Documents', icon: Upload },
-  { id: 5, label: 'Payment', icon: CreditCard },
-  { id: 6, label: 'Review', icon: CheckCircle2 },
-];
-
 export default function BMETRegistrationForm() {
+  const { t } = useI18n();
   const { currentUser, addBMETRegistration, addNotification, setCurrentView } = useAppStore();
   const [step, setStep] = useState(1);
   const [showSuccess, setShowSuccess] = useState(false);
   const [processingPayment, setProcessingPayment] = useState(false);
   const [successRegId, setSuccessRegId] = useState('');
+
+  const STEPS = [
+    { id: 1, label: t('bmet.personal_info', 'Personal Info'), icon: User },
+    { id: 2, label: t('bmet.passport_info', 'Passport Info'), icon: Globe },
+    { id: 3, label: t('bmet.skill_info', 'Skill Info'), icon: FileText },
+    { id: 4, label: t('probashi.upload_documents', 'Documents'), icon: Upload },
+    { id: 5, label: t('bmet.payment', 'Payment'), icon: CreditCard },
+    { id: 6, label: t('common.details', 'Review'), icon: CheckCircle2 },
+  ];
 
   // Form state
   const [form, setForm] = useState({
@@ -136,8 +138,8 @@ export default function BMETRegistrationForm() {
     addNotification({
       id: 'n' + Date.now(),
       userId: currentUser.id,
-      title: 'BMET Registration Submitted',
-      message: `Your BMET registration (${regId}) has been submitted successfully. It is now under review.`,
+      title: t('bmet.registration_submitted', 'BMET Registration Submitted'),
+      message: t('bmet.registration_submitted_msg', 'Your BMET registration ({regId}) has been submitted successfully. It is now under review.').replace('{regId}', regId),
       type: 'success',
       read: false,
       createdAt: new Date().toISOString(),
@@ -145,8 +147,10 @@ export default function BMETRegistrationForm() {
     addNotification({
       id: 'n' + (Date.now() + 1),
       userId: 'u14',
-      title: 'New BMET Registration',
-      message: `A new BMET registration has been submitted by ${form.fullNameEnglish}. Registration ID: ${regId}`,
+      title: t('bmet.new_registration', 'New BMET Registration'),
+      message: t('bmet.new_registration_msg', 'A new BMET registration has been submitted by {name}. Registration ID: {regId}')
+        .replace('{name}', form.fullNameEnglish)
+        .replace('{regId}', regId),
       type: 'info',
       read: false,
       createdAt: new Date().toISOString(),
@@ -175,17 +179,17 @@ export default function BMETRegistrationForm() {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8">
         <Card className="max-w-md w-full border-0 shadow-lg">
           <CardContent className="p-8 text-center">
             <IdCard className="h-16 w-16 text-emerald-300 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">BMET Registration</h2>
-            <p className="text-gray-500 mb-6">Sign in as a Job Seeker to apply for BMET registration and get your digital Smart Card with QR verification.</p>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('bmet.title', 'BMET Registration')}</h2>
+            <p className="text-gray-500 mb-6">{t('bmet.sign_in_prompt', 'Sign in as a Job Seeker to apply for BMET registration and get your digital Smart Card with QR verification.')}</p>
             <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={() => {
               const { setShowAuthDialog, setAuthMode } = useAppStore.getState();
               setShowAuthDialog(true); setAuthMode('login');
             }}>
-              Sign In to Apply
+              {t('bmet.sign_in_to_apply', 'Sign In to Apply')}
             </Button>
           </CardContent>
         </Card>
@@ -194,7 +198,7 @@ export default function BMETRegistrationForm() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       {/* Header */}
       <div className="bg-gradient-to-r from-emerald-700 to-teal-800 rounded-2xl p-6 text-white">
         <div className="flex items-center gap-3 mb-2">
@@ -202,11 +206,11 @@ export default function BMETRegistrationForm() {
             <Shield className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold">BMET Registration</h2>
-            <p className="text-emerald-100 text-sm">Bureau of Manpower, Employment and Training - Digital Registration</p>
+            <h2 className="text-2xl font-bold">{t('bmet.title', 'BMET Registration')}</h2>
+            <p className="text-emerald-100 text-sm">{t('bmet.subtitle', 'Bureau of Manpower, Employment and Training - Digital Registration')}</p>
           </div>
         </div>
-        <p className="text-emerald-100 text-sm mt-2">Apply for your official BMET registration. After approval, you will receive a digital Smart Card with QR code verification.</p>
+        <p className="text-emerald-100 text-sm mt-2">{t('bmet.description', 'Apply for your official BMET registration. After approval, you will receive a digital Smart Card with QR code verification.')}</p>
       </div>
 
       {/* Progress Steps */}
@@ -249,18 +253,18 @@ export default function BMETRegistrationForm() {
       {/* Navigation */}
       <div className="flex justify-between">
         <Button variant="outline" onClick={() => setStep(Math.max(1, step - 1))} disabled={step === 1}>
-          <ArrowLeft className="h-4 w-4 mr-2" /> Previous
+          <ArrowLeft className="h-4 w-4 mr-2" /> {t('common.back', 'Previous')}
         </Button>
         {step < 6 ? (
           <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setStep(step + 1)} disabled={!isStepValid(step)}>
-            Next <ArrowRight className="h-4 w-4 ml-2" />
+            {t('common.next', 'Next')} <ArrowRight className="h-4 w-4 ml-2" />
           </Button>
         ) : (
           <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={simulatePayment} disabled={processingPayment}>
             {processingPayment ? (
-              <><span className="animate-spin mr-2">⟳</span> Processing Payment...</>
+              <><span className="animate-spin mr-2">⟳</span> {t('bmet.processing_payment', 'Processing Payment...')}</>
             ) : (
-              <><CreditCard className="h-4 w-4 mr-2" /> Submit & Pay BDT 500</>
+              <><CreditCard className="h-4 w-4 mr-2" /> {t('bmet.submit_pay', 'Submit & Pay BDT 500')}</>
             )}
           </Button>
         )}
@@ -271,25 +275,25 @@ export default function BMETRegistrationForm() {
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-emerald-700">
-              <CheckCircle2 className="h-6 w-6" /> Registration Submitted Successfully!
+              <CheckCircle2 className="h-6 w-6" /> {t('bmet.registration_success', 'Registration Submitted Successfully!')}
             </DialogTitle>
-            <DialogDescription>Your BMET registration has been submitted for review.</DialogDescription>
+            <DialogDescription>{t('bmet.registration_success_desc', 'Your BMET registration has been submitted for review.')}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
               <div className="text-center">
-                <p className="text-sm text-emerald-600 mb-1">Registration ID</p>
+                <p className="text-sm text-emerald-600 mb-1">{t('bmet.registration_id', 'Registration ID')}</p>
                 <p className="text-2xl font-bold text-emerald-800">{successRegId}</p>
               </div>
             </div>
             <div className="space-y-2 text-sm text-gray-600">
-              <div className="flex items-center gap-2"><Clock className="h-4 w-4 text-yellow-500" /> Your application is under review</div>
-              <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Payment of BDT 500 completed</div>
-              <div className="flex items-center gap-2"><AlertCircle className="h-4 w-4 text-blue-500" /> You will be notified once approved</div>
-              <div className="flex items-center gap-2"><IdCard className="h-4 w-4 text-purple-500" /> Smart Card will be generated after approval</div>
+              <div className="flex items-center gap-2"><Clock className="h-4 w-4 text-yellow-500" /> {t('bmet.under_review_notice', 'Your application is under review')}</div>
+              <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> {t('bmet.payment_completed_notice', 'Payment of BDT 500 completed')}</div>
+              <div className="flex items-center gap-2"><AlertCircle className="h-4 w-4 text-blue-500" /> {t('bmet.notification_notice', 'You will be notified once approved')}</div>
+              <div className="flex items-center gap-2"><IdCard className="h-4 w-4 text-purple-500" /> {t('bmet.smart_card_notice', 'Smart Card will be generated after approval')}</div>
             </div>
             <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={() => { setShowSuccess(false); setCurrentView('candidate-dashboard'); }}>
-              Go to Dashboard <ChevronRight className="h-4 w-4 ml-1" />
+              {t('bmet.go_to_dashboard', 'Go to Dashboard')} <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           </div>
         </DialogContent>
@@ -301,64 +305,65 @@ export default function BMETRegistrationForm() {
 // ===== Step Components =====
 
 function PersonalInfoStep({ form, updateForm }: { form: any; updateForm: (f: string, v: any) => void }) {
+  const { t } = useI18n();
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold mb-1">Personal Information</h3>
-        <p className="text-sm text-gray-500">Please fill in your personal details as per your passport and NID.</p>
+        <h3 className="text-lg font-semibold mb-1">{t('bmet.personal_info', 'Personal Information')}</h3>
+        <p className="text-sm text-gray-500">{t('bmet.personal_info_desc', 'Please fill in your personal details as per your passport and NID.')}</p>
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2">
-          <Label className="mb-1.5 block">Full Name (English) *</Label>
-          <Input value={form.fullNameEnglish} onChange={e => updateForm('fullNameEnglish', e.target.value)} placeholder="As per passport" />
+          <Label className="mb-1.5 block">{t('bmet.full_name_en', 'Full Name (English)')} *</Label>
+          <Input value={form.fullNameEnglish} onChange={e => updateForm('fullNameEnglish', e.target.value)} placeholder={t('bmet.as_per_passport', 'As per passport')} />
         </div>
         <div>
-          <Label className="mb-1.5 block">Father&apos;s Name *</Label>
-          <Input value={form.fatherName} onChange={e => updateForm('fatherName', e.target.value)} placeholder="Father's full name" />
+          <Label className="mb-1.5 block">{t('probashi.father_name', "Father's Name")} *</Label>
+          <Input value={form.fatherName} onChange={e => updateForm('fatherName', e.target.value)} placeholder={t('bmet.father_name_ph', "Father's full name")} />
         </div>
         <div>
-          <Label className="mb-1.5 block">Mother&apos;s Name *</Label>
-          <Input value={form.motherName} onChange={e => updateForm('motherName', e.target.value)} placeholder="Mother's full name" />
+          <Label className="mb-1.5 block">{t('probashi.mother_name', "Mother's Name")} *</Label>
+          <Input value={form.motherName} onChange={e => updateForm('motherName', e.target.value)} placeholder={t('bmet.mother_name_ph', "Mother's full name")} />
         </div>
         <div>
-          <Label className="mb-1.5 block">Gender *</Label>
+          <Label className="mb-1.5 block">{t('probashi.gender', 'Gender')} *</Label>
           <Select value={form.gender} onValueChange={v => updateForm('gender', v)}>
-            <SelectTrigger><SelectValue placeholder="Select Gender" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder={t('bmet.select_gender', 'Select Gender')} /></SelectTrigger>
             <SelectContent>{GENDER_OPTIONS.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <div>
-          <Label className="mb-1.5 block">Date of Birth *</Label>
+          <Label className="mb-1.5 block">{t('probashi.date_of_birth', 'Date of Birth')} *</Label>
           <Input type="date" value={form.dateOfBirth} onChange={e => updateForm('dateOfBirth', e.target.value)} />
         </div>
         <div>
-          <Label className="mb-1.5 block">Marital Status *</Label>
+          <Label className="mb-1.5 block">{t('bmet.marital_status', 'Marital Status')} *</Label>
           <Select value={form.maritalStatus} onValueChange={v => updateForm('maritalStatus', v)}>
-            <SelectTrigger><SelectValue placeholder="Select Status" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder={t('bmet.select_status', 'Select Status')} /></SelectTrigger>
             <SelectContent>{MARITAL_OPTIONS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <div>
-          <Label className="mb-1.5 block">Nationality</Label>
+          <Label className="mb-1.5 block">{t('probashi.nationality', 'Nationality')}</Label>
           <Select value={form.nationality} onValueChange={v => updateForm('nationality', v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>{NATIONALITY_OPTIONS.map(n => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <div>
-          <Label className="mb-1.5 block">Religion *</Label>
+          <Label className="mb-1.5 block">{t('bmet.religion', 'Religion')} *</Label>
           <Select value={form.religion} onValueChange={v => updateForm('religion', v)}>
-            <SelectTrigger><SelectValue placeholder="Select Religion" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder={t('bmet.select_religion', 'Select Religion')} /></SelectTrigger>
             <SelectContent>{RELIGION_OPTIONS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <div>
-          <Label className="mb-1.5 block">NID Number *</Label>
-          <Input value={form.nidNumber} onChange={e => updateForm('nidNumber', e.target.value)} placeholder="National ID Number" />
+          <Label className="mb-1.5 block">{t('probashi.nid', 'NID Number')} *</Label>
+          <Input value={form.nidNumber} onChange={e => updateForm('nidNumber', e.target.value)} placeholder={t('bmet.nid_ph', 'National ID Number')} />
         </div>
         <div>
-          <Label className="mb-1.5 block">Birth Registration Number</Label>
-          <Input value={form.birthRegNumber} onChange={e => updateForm('birthRegNumber', e.target.value)} placeholder="Optional" />
+          <Label className="mb-1.5 block">{t('bmet.birth_reg_number', 'Birth Registration Number')}</Label>
+          <Input value={form.birthRegNumber} onChange={e => updateForm('birthRegNumber', e.target.value)} placeholder={t('bmet.optional', 'Optional')} />
         </div>
       </div>
     </div>
@@ -366,19 +371,20 @@ function PersonalInfoStep({ form, updateForm }: { form: any; updateForm: (f: str
 }
 
 function PassportInfoStep({ form, updateForm }: { form: any; updateForm: (f: string, v: any) => void }) {
+  const { t } = useI18n();
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold mb-1">Passport Information</h3>
-        <p className="text-sm text-gray-500">Enter your passport details exactly as they appear on your passport.</p>
+        <h3 className="text-lg font-semibold mb-1">{t('bmet.passport_info', 'Passport Information')}</h3>
+        <p className="text-sm text-gray-500">{t('bmet.passport_info_desc', 'Enter your passport details exactly as they appear on your passport.')}</p>
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2">
-          <Label className="mb-1.5 block">Passport Number *</Label>
+          <Label className="mb-1.5 block">{t('probashi.passport_no', 'Passport Number')} *</Label>
           <Input value={form.passportNumber} onChange={e => updateForm('passportNumber', e.target.value.toUpperCase())} placeholder="e.g., AB1234567" className="uppercase" />
         </div>
         <div>
-          <Label className="mb-1.5 block">Passport Type</Label>
+          <Label className="mb-1.5 block">{t('bmet.passport_type', 'Passport Type')}</Label>
           <Select value={form.passportType} onValueChange={v => updateForm('passportType', v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>{PASSPORT_TYPES.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
@@ -386,11 +392,11 @@ function PassportInfoStep({ form, updateForm }: { form: any; updateForm: (f: str
         </div>
         <div />
         <div>
-          <Label className="mb-1.5 block">Date of Issue *</Label>
+          <Label className="mb-1.5 block">{t('bmet.date_of_issue', 'Date of Issue')} *</Label>
           <Input type="date" value={form.passportIssueDate} onChange={e => updateForm('passportIssueDate', e.target.value)} />
         </div>
         <div>
-          <Label className="mb-1.5 block">Date of Expiry *</Label>
+          <Label className="mb-1.5 block">{t('bmet.date_of_expiry', 'Date of Expiry')} *</Label>
           <Input type="date" value={form.passportExpiryDate} onChange={e => updateForm('passportExpiryDate', e.target.value)} />
         </div>
       </div>
@@ -399,46 +405,47 @@ function PassportInfoStep({ form, updateForm }: { form: any; updateForm: (f: str
 }
 
 function SkillInfoStep({ form, updateForm }: { form: any; updateForm: (f: string, v: any) => void }) {
+  const { t } = useI18n();
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold mb-1">Skill Information</h3>
-        <p className="text-sm text-gray-500">Provide details about your occupation and skills for overseas employment.</p>
+        <h3 className="text-lg font-semibold mb-1">{t('bmet.skill_info', 'Skill Information')}</h3>
+        <p className="text-sm text-gray-500">{t('bmet.skill_info_desc', 'Provide details about your occupation and skills for overseas employment.')}</p>
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <Label className="mb-1.5 block">Occupation Category *</Label>
+          <Label className="mb-1.5 block">{t('bmet.occupation_category', 'Occupation Category')} *</Label>
           <Select value={form.occupationCategory} onValueChange={v => updateForm('occupationCategory', v)}>
-            <SelectTrigger><SelectValue placeholder="Select Category" /></SelectTrigger>
-            <SelectContent>{OCCUPATION_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+            <SelectTrigger><SelectValue placeholder={t('bmet.select_category', 'Select Category')} /></SelectTrigger>
+            <SelectContent>{OCCUPATION_CATEGORIES.map(c => <SelectItem key={c} value={c}>{translateText(c, t)}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <div>
-          <Label className="mb-1.5 block">Skill Type</Label>
+          <Label className="mb-1.5 block">{t('bmet.skill_type', 'Skill Type')}</Label>
           <Select value={form.skillType} onValueChange={v => updateForm('skillType', v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>{SKILL_TYPES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <div>
-          <Label className="mb-1.5 block">Years of Experience *</Label>
+          <Label className="mb-1.5 block">{t('bmet.years_experience', 'Years of Experience')} *</Label>
           <Input type="number" min={0} max={50} value={form.yearsOfExperience} onChange={e => updateForm('yearsOfExperience', parseInt(e.target.value) || 0)} />
         </div>
         <div>
-          <Label className="mb-1.5 block">Previous Overseas Experience</Label>
+          <Label className="mb-1.5 block">{t('bmet.previous_overseas', 'Previous Overseas Experience')}</Label>
           <Select value={form.previousOverseasExperience ? 'yes' : 'no'} onValueChange={v => updateForm('previousOverseasExperience', v === 'yes')}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="yes">Yes</SelectItem>
-              <SelectItem value="no">No</SelectItem>
+              <SelectItem value="yes">{t('common.yes', 'Yes')}</SelectItem>
+              <SelectItem value="no">{t('common.no', 'No')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="sm:col-span-2">
-          <Label className="mb-1.5 block">Preferred Country *</Label>
+          <Label className="mb-1.5 block">{t('bmet.preferred_country', 'Preferred Country')} *</Label>
           <Select value={form.preferredCountry} onValueChange={v => updateForm('preferredCountry', v)}>
-            <SelectTrigger><SelectValue placeholder="Select Preferred Country" /></SelectTrigger>
-            <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{countryFlagsMap[c] || ''} {c}</SelectItem>)}</SelectContent>
+            <SelectTrigger><SelectValue placeholder={t('bmet.select_preferred_country', 'Select Preferred Country')} /></SelectTrigger>
+            <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{countryFlagsMap[c] || ''} {translateText(c, t)}</SelectItem>)}</SelectContent>
           </Select>
         </div>
       </div>
@@ -447,19 +454,20 @@ function SkillInfoStep({ form, updateForm }: { form: any; updateForm: (f: string
 }
 
 function DocumentUploadStep({ form, updateForm }: { form: any; updateForm: (f: string, v: any) => void }) {
+  const { t } = useI18n();
   const docs = [
-    { key: 'passportCopy', label: 'Passport Copy', mandatory: true },
-    { key: 'nidCopy', label: 'NID Copy', mandatory: true },
-    { key: 'passportPhoto', label: 'Passport Size Photo', mandatory: true },
-    { key: 'trainingCertificate', label: 'Training Certificate', mandatory: false },
-    { key: 'experienceCertificate', label: 'Experience Certificate', mandatory: false },
+    { key: 'passportCopy', label: t('bmet.passport_copy', 'Passport Copy'), mandatory: true },
+    { key: 'nidCopy', label: t('bmet.nid_copy', 'NID Copy'), mandatory: true },
+    { key: 'passportPhoto', label: t('bmet.photo', 'Passport Size Photo'), mandatory: true },
+    { key: 'trainingCertificate', label: t('bmet.training_certificate', 'Training Certificate'), mandatory: false },
+    { key: 'experienceCertificate', label: t('bmet.experience_certificate', 'Experience Certificate'), mandatory: false },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold mb-1">Document Upload</h3>
-        <p className="text-sm text-gray-500">Upload required documents for your BMET registration. Click &quot;Upload&quot; to simulate file upload.</p>
+        <h3 className="text-lg font-semibold mb-1">{t('probashi.upload_documents', 'Document Upload')}</h3>
+        <p className="text-sm text-gray-500">{t('bmet.upload_desc', 'Upload required documents for your BMET registration. Click "Upload" to simulate file upload.')}</p>
       </div>
       <div className="space-y-3">
         {docs.map(doc => (
@@ -470,11 +478,11 @@ function DocumentUploadStep({ form, updateForm }: { form: any; updateForm: (f: s
               </div>
               <div>
                 <p className="font-medium text-sm">{doc.label}</p>
-                <p className="text-xs text-gray-500">{doc.mandatory ? 'Mandatory' : 'Optional'}</p>
+                <p className="text-xs text-gray-500">{doc.mandatory ? t('bmet.mandatory', 'Mandatory') : t('bmet.optional_field', 'Optional')}</p>
               </div>
             </div>
             <Button size="sm" variant={form[doc.key] ? 'ghost' : 'outline'} className={form[doc.key] ? 'text-emerald-600' : ''} onClick={() => updateForm(doc.key, !form[doc.key])}>
-              {form[doc.key] ? 'Uploaded ✓' : 'Upload'}
+              {form[doc.key] ? t('bmet.uploaded', 'Uploaded ✓') : t('common.upload', 'Upload')}
             </Button>
           </div>
         ))}
@@ -484,19 +492,20 @@ function DocumentUploadStep({ form, updateForm }: { form: any; updateForm: (f: s
 }
 
 function PaymentStep({ form, updateForm }: { form: any; updateForm: (f: string, v: any) => void }) {
+  const { t } = useI18n();
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold mb-1">Payment</h3>
-        <p className="text-sm text-gray-500">Select your preferred payment method for the BMET registration fee.</p>
+        <h3 className="text-lg font-semibold mb-1">{t('bmet.payment', 'Payment')}</h3>
+        <p className="text-sm text-gray-500">{t('bmet.payment_desc', 'Select your preferred payment method for the BMET registration fee.')}</p>
       </div>
       <div className="bg-blue-50 rounded-xl p-4 border border-blue-200 mb-4">
         <div className="flex justify-between items-center">
           <div>
-            <p className="text-sm text-blue-600">BMET Registration Fee</p>
+            <p className="text-sm text-blue-600">{t('bmet.registration_fee', 'BMET Registration Fee')}</p>
             <p className="text-2xl font-bold text-blue-800">BDT 500</p>
           </div>
-          <Badge className="bg-blue-100 text-blue-700">One-time payment</Badge>
+          <Badge className="bg-blue-100 text-blue-700">{t('bmet.one_time_payment', 'One-time payment')}</Badge>
         </div>
       </div>
       <div className="grid gap-3">
@@ -510,7 +519,7 @@ function PaymentStep({ form, updateForm }: { form: any; updateForm: (f: string, 
             </div>
             <div className="flex-1">
               <p className="font-medium">{pm.name}</p>
-              <p className="text-xs text-gray-500">Pay BDT 500 via {pm.name}</p>
+              <p className="text-xs text-gray-500">{t('bmet.pay_via', 'Pay BDT 500 via')} {pm.name}</p>
             </div>
             <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
               form.paymentMethod === pm.id ? 'border-emerald-500' : 'border-gray-300'
@@ -525,54 +534,55 @@ function PaymentStep({ form, updateForm }: { form: any; updateForm: (f: string, 
 }
 
 function ReviewStep({ form }: { form: any }) {
+  const { t } = useI18n();
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold mb-1">Review Application</h3>
-        <p className="text-sm text-gray-500">Please review all information before submitting your BMET registration.</p>
+        <h3 className="text-lg font-semibold mb-1">{t('bmet.review_application', 'Review Application')}</h3>
+        <p className="text-sm text-gray-500">{t('bmet.review_desc', 'Please review all information before submitting your BMET registration.')}</p>
       </div>
       <div className="space-y-4">
-        <ReviewSection title="Personal Information" items={[
-          { label: 'Full Name', value: form.fullNameEnglish },
-          { label: "Father's Name", value: form.fatherName },
-          { label: "Mother's Name", value: form.motherName },
-          { label: 'Gender', value: form.gender },
-          { label: 'Date of Birth', value: form.dateOfBirth },
-          { label: 'Marital Status', value: form.maritalStatus },
-          { label: 'Nationality', value: form.nationality },
-          { label: 'Religion', value: form.religion },
-          { label: 'NID Number', value: form.nidNumber },
+        <ReviewSection title={t('bmet.personal_info', 'Personal Information')} items={[
+          { label: t('common.name', 'Full Name'), value: form.fullNameEnglish },
+          { label: t('probashi.father_name', "Father's Name"), value: form.fatherName },
+          { label: t('probashi.mother_name', "Mother's Name"), value: form.motherName },
+          { label: t('probashi.gender', 'Gender'), value: form.gender },
+          { label: t('probashi.date_of_birth', 'Date of Birth'), value: form.dateOfBirth },
+          { label: t('bmet.marital_status', 'Marital Status'), value: form.maritalStatus },
+          { label: t('probashi.nationality', 'Nationality'), value: form.nationality },
+          { label: t('bmet.religion', 'Religion'), value: form.religion },
+          { label: t('probashi.nid', 'NID Number'), value: form.nidNumber },
         ]} />
-        <ReviewSection title="Passport Information" items={[
-          { label: 'Passport Number', value: form.passportNumber },
-          { label: 'Passport Type', value: form.passportType },
-          { label: 'Date of Issue', value: form.passportIssueDate },
-          { label: 'Date of Expiry', value: form.passportExpiryDate },
+        <ReviewSection title={t('bmet.passport_info', 'Passport Information')} items={[
+          { label: t('probashi.passport_no', 'Passport Number'), value: form.passportNumber },
+          { label: t('bmet.passport_type', 'Passport Type'), value: form.passportType },
+          { label: t('bmet.date_of_issue', 'Date of Issue'), value: form.passportIssueDate },
+          { label: t('bmet.date_of_expiry', 'Date of Expiry'), value: form.passportExpiryDate },
         ]} />
-        <ReviewSection title="Skill Information" items={[
-          { label: 'Occupation Category', value: form.occupationCategory },
-          { label: 'Skill Type', value: form.skillType },
-          { label: 'Years of Experience', value: String(form.yearsOfExperience) },
-          { label: 'Previous Overseas Experience', value: form.previousOverseasExperience ? 'Yes' : 'No' },
-          { label: 'Preferred Country', value: form.preferredCountry },
+        <ReviewSection title={t('bmet.skill_info', 'Skill Information')} items={[
+          { label: t('bmet.occupation_category', 'Occupation Category'), value: form.occupationCategory },
+          { label: t('bmet.skill_type', 'Skill Type'), value: form.skillType },
+          { label: t('bmet.years_experience', 'Years of Experience'), value: String(form.yearsOfExperience) },
+          { label: t('bmet.previous_overseas', 'Previous Overseas Experience'), value: form.previousOverseasExperience ? t('common.yes', 'Yes') : t('common.no', 'No') },
+          { label: t('bmet.preferred_country', 'Preferred Country'), value: form.preferredCountry },
         ]} />
         <div className="bg-gray-50 rounded-xl p-4">
-          <h4 className="font-semibold text-sm mb-2">Documents</h4>
+          <h4 className="font-semibold text-sm mb-2">{t('probashi.upload_documents', 'Documents')}</h4>
           <div className="flex flex-wrap gap-2">
-            {form.passportCopy && <Badge className="bg-emerald-100 text-emerald-700">Passport Copy ✓</Badge>}
-            {form.nidCopy && <Badge className="bg-emerald-100 text-emerald-700">NID Copy ✓</Badge>}
-            {form.passportPhoto && <Badge className="bg-emerald-100 text-emerald-700">Photo ✓</Badge>}
-            {form.trainingCertificate && <Badge className="bg-blue-100 text-blue-700">Training Certificate ✓</Badge>}
-            {form.experienceCertificate && <Badge className="bg-blue-100 text-blue-700">Experience Certificate ✓</Badge>}
+            {form.passportCopy && <Badge className="bg-emerald-100 text-emerald-700">{t('bmet.passport_copy', 'Passport Copy')} ✓</Badge>}
+            {form.nidCopy && <Badge className="bg-emerald-100 text-emerald-700">{t('bmet.nid_copy', 'NID Copy')} ✓</Badge>}
+            {form.passportPhoto && <Badge className="bg-emerald-100 text-emerald-700">{t('bmet.photo', 'Photo')} ✓</Badge>}
+            {form.trainingCertificate && <Badge className="bg-blue-100 text-blue-700">{t('bmet.training_certificate', 'Training Certificate')} ✓</Badge>}
+            {form.experienceCertificate && <Badge className="bg-blue-100 text-blue-700">{t('bmet.experience_certificate', 'Experience Certificate')} ✓</Badge>}
           </div>
         </div>
         <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
           <div className="flex justify-between items-center">
             <div>
-              <p className="text-sm text-emerald-600">Payment via {PAYMENT_METHODS.find(p => p.id === form.paymentMethod)?.name}</p>
+              <p className="text-sm text-emerald-600">{t('bmet.payment_via', 'Payment via')} {PAYMENT_METHODS.find(p => p.id === form.paymentMethod)?.name}</p>
               <p className="text-xl font-bold text-emerald-800">BDT 500</p>
             </div>
-            <Badge className="bg-emerald-100 text-emerald-700">Ready to Pay</Badge>
+            <Badge className="bg-emerald-100 text-emerald-700">{t('bmet.ready_to_pay', 'Ready to Pay')}</Badge>
           </div>
         </div>
       </div>

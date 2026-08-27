@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "MigrantJobs\nEnglish\nGovernment of Bangladesh Initiative\nYour official government-recognized smart identity card for Bangladeshi expatriates.\nGet fast-track immigration, priority services, and remittance-linked benefits.\nLearn More\nFront Side\nBack Side\nGOLD\nMohammad Rahman\nPC-A3E7F-B209-D4E5-F460\nSaudi Arabia\nWedding\nSCAN TO VERIFY\n8 Key Benefits\nCard Holder Benefits / সুবিধাসমূহ\nThe Probashi Card provides a comprehensive ecosystem of benefits designed for Bangladeshi expatriates and their families.\nFast Immigration\nSeparate fast-track immigration line at all international airports in Bangladesh with reduced processing time and arrival assistance.\nSecurity & Protection\nPersonal security support, land and property protection, prevention of harassment, and special support desks at police stations.\nRemittance Benefits\nTier-based benefits linked to remittance volume: VIP services, investment facilities, and priority government services for higher tiers.\nDigital Identity\nQR code verification, smart chip integration, digital profile, online verification portal, and mobile app integration.\nWelfare & Insurance\nFinancial assistance in case of death, insurance coverage, medical assistance, compensation for family members, and emergency support abroad.\nBanking & Loans\nEasier bank account opening, loans from Probashi Kallyan Bank, low-interest rates, and faster KYC verification.\nEducation Benefits\nScholarships for expatriate children, educational assistance, admission support, and family welfare services.\n24/7 Support\nRound-the-clock helpline, embassy emergency response, one-stop expatriate services, and dedicated support channels.\nRemittance-Based Tiers\nCard Tiers / কার্ড টায়ার\nYour card tier is determined by your monthly remittance amount. Higher remittance unlocks premium benefits.\nStandard\nUnder $500/mo\nBasic Immigration lane\nGovernment services access\nQR code verification\nHelpline support\nSilver\n$500 - $999/mo\nAll Standard benefits\nPriority immigration\nBanking facilitation\nSecurity support desk\nGold\n$1,000 - $1,999/mo\nAll Silver benefits\nFast-track immigration\nInvestment facilities\nInsurance coverage\nEducation scholarships\nPlatinum\n$2,000+/mo\nAll Gold benefits\nVIP immigration service\nLow-interest loans\nPension scheme\nEmbassy emergency response\nNFC smart chip\nEligibility\nWho Can Apply? / যোগ্যতা\nBangladeshi citizens legally employed abroad\nIndividuals who send remittances through legal channels\nBMET-registered workers\nLong-term Bangladeshi expatriates\nRequired Documents\nDocuments / প্রয়োজনীয় নথি\nValid Passport\nVisa / Work Permit\nBMET Registration\nOverseas Employment Certificate\nNational ID (NID)\nPassport-size Photograph\nMobile Number\nBank or Remittance Proof\nEmployment Contract\nSimple Process\nHow to Apply / আবেদনের প্রক্রিয়া\nStep 1\nFill in your personal details\nStep 2\nPassport & job information\nStep 3\nBank & remittance details\nStep 4\nUpload required documents\nStep 5\nReview & submit application\nReady to Get Your Probashi Card?\nApply now and join thousands of Bangladeshi expatriates enjoying government-recognized identity and premium benefits.\nApply Now\nBack to Home\nProbashi Card — Government of the People&apos;s Republic of Bangladesh",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787550869,
+  "id": "2026082413542014a2b2e30e0f4b7a",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "2026082413542014a2b2e30e0f4b7a",
+  "usage": {
+    "completion_tokens": 759,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 6171,
+    "prompt_tokens_details": {
+      "cached_tokens": 2
+    },
+    "total_tokens": 6930
+  }
+}

@@ -1,0 +1,559 @@
+  1201→                </div>
+  1202→              </CardContent>
+  1203→            </Card>
+  1204→
+  1205→            {/* Remittance Category */}
+  1206→            <Card className="border-0 shadow-sm md:col-span-2">
+  1207→              <CardContent className="p-6">
+  1208→                <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+  1209→                  <DollarSign className="h-4 w-4 text-green-600" /> Remittance Category Distribution
+  1210→                </h4>
+  1211→                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+  1212→                  {remittanceStats.map(r => (
+  1213→                    <div key={r.label} className="bg-gray-50 rounded-lg p-3 text-center">
+  1214→                      <p className="text-2xl font-bold text-green-700">{r.count}</p>
+  1215→                      <p className="text-[10px] text-gray-500">{r.label}</p>
+  1216→                    </div>
+  1217→                  ))}
+  1218→                </div>
+  1219→              </CardContent>
+  1220→            </Card>
+  1221→          </div>
+  1222→        </TabsContent>
+  1223→      </Tabs>
+  1224→
+  1225→      {/* Review Dialog */}
+  1226→      <Dialog open={!!selectedApp && !rejectDialogOpen} onOpenChange={open => { if (!open) setSelectedApp(null); }}>
+  1227→        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+  1228→          {selectedApp && (
+  1229→            <>
+  1230→              <DialogHeader>
+  1231→                <DialogTitle className="flex items-center gap-2">
+  1232→                  <Eye className="h-5 w-5 text-green-600" /> Application Review
+  1233→                </DialogTitle>
+  1234→                <DialogDescription>Review Probashi Card application details and take action.</DialogDescription>
+  1235→              </DialogHeader>
+  1236→
+  1237→              <div className="space-y-4 mt-4">
+  1238→                {/* Status Badge */}
+  1239→                <div className="flex items-center justify-between">
+  1240→                  <Badge className={`${STATUS_CONFIG[selectedApp.status].bgColor} ${STATUS_CONFIG[selectedApp.status].color}`}>
+  1241→                    {STATUS_CONFIG[selectedApp.status].label}
+  1242→                  </Badge>
+  1243→                  <Badge variant="outline" className={TIER_CONFIG[selectedApp.cardTier].color}>
+  1244→                    {selectedApp.cardTier}
+  1245→                  </Badge>
+  1246→                </div>
+  1247→
+  1248→                {/* Personal Info */}
+  1249→                <div className="bg-gray-50 rounded-lg p-4">
+  1250→                  <h4 className="text-xs font-semibold text-gray-800 mb-2 flex items-center gap-1"><User className="h-3.5 w-3.5" /> Personal Information</h4>
+  1251→                  <div className="grid grid-cols-2 gap-2 text-xs">
+  1252→                    <div><span className="text-gray-500">Name:</span> {selectedApp.fullName}</div>
+  1253→                    <div><span className="text-gray-500">Father:</span> {selectedApp.fatherName}</div>
+  1254→                    <div><span className="text-gray-500">Mother:</span> {selectedApp.motherName}</div>
+  1255→                    <div><span className="text-gray-500">Gender:</span> {selectedApp.gender}</div>
+  1256→                    <div><span className="text-gray-500">DOB:</span> {formatDate(selectedApp.dateOfBirth)}</div>
+  1257→                    <div><span className="text-gray-500">NID:</span> <span className="font-mono">{selectedApp.nidNumber}</span></div>
+  1258→                    <div><span className="text-gray-500">Mobile:</span> {selectedApp.mobileNumber}</div>
+  1259→                    <div className="col-span-2"><span className="text-gray-500">Address:</span> {selectedApp.overseasAddress}</div>
+  1260→                  </div>
+  1261→                </div>
+  1262→
+  1263→                {/* Employment Info */}
+  1264→                <div className="bg-blue-50 rounded-lg p-4">
+  1265→                  <h4 className="text-xs font-semibold text-blue-800 mb-2 flex items-center gap-1"><Globe className="h-3.5 w-3.5" /> Passport & Employment</h4>
+  1266→                  <div className="grid grid-cols-2 gap-2 text-xs">
+  1267→                    <div><span className="text-gray-500">Passport:</span> <span className="font-mono">{selectedApp.passportNumber}</span></div>
+  1268→                    <div><span className="text-gray-500">Visa/WP:</span> {selectedApp.visaWorkPermitNumber}</div>
+  1269→                    <div><span className="text-gray-500">BMET Reg:</span> {selectedApp.bmetRegistrationNumber || 'N/A'}</div>
+  1270→                    <div><span className="text-gray-500">OEC:</span> {selectedApp.overseasEmploymentCertificate || 'N/A'}</div>
+  1271→                    <div><span className="text-gray-500">Country:</span> {(countryFlagsMap as Record<string, string>)[selectedApp.currentCountry] || ''} {selectedApp.currentCountry}</div>
+  1272→                    <div><span className="text-gray-500">Employer:</span> {selectedApp.employerName}</div>
+  1273→                    <div><span className="text-gray-500">Category:</span> {selectedApp.jobCategory}</div>
+  1274→                  </div>
+  1275→                </div>
+  1276→
+  1277→                {/* Remittance Info */}
+  1278→                <div className="bg-amber-50 rounded-lg p-4">
+  1279→                  <h4 className="text-xs font-semibold text-amber-800 mb-2 flex items-center gap-1"><DollarSign className="h-3.5 w-3.5" /> Remittance</h4>
+  1280→                  <div className="grid grid-cols-2 gap-2 text-xs">
+  1281→                    <div><span className="text-gray-500">Bank:</span> {selectedApp.bankName}</div>
+  1282→                    <div><span className="text-gray-500">Channel:</span> {PROBASHI_REMITTANCE_CHANNELS.find(c => c.value === selectedApp.remittanceChannel)?.label}</div>
+  1283→                    <div><span className="text-gray-500">Monthly:</span> <span className="font-semibold">${selectedApp.monthlyRemittanceAmount}</span></div>
+  1284→                    <div><span className="text-gray-500">Proof Ref:</span> {selectedApp.remittanceProof}</div>
+  1285→                  </div>
+  1286→                </div>
+  1287→
+  1288→                {/* Documents */}
+  1289→                <div className="bg-gray-50 rounded-lg p-4">
+  1290→                  <h4 className="text-xs font-semibold text-gray-800 mb-2 flex items-center gap-1"><FileCheck className="h-3.5 w-3.5" /> Documents</h4>
+  1291→                  <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 text-xs">
+  1292→                    {[
+  1293→                      { key: 'passportCopy', label: 'Passport' },
+  1294→                      { key: 'visaWorkPermitCopy', label: 'Visa/WP' },
+  1295→                      { key: 'bmetCertificateCopy', label: 'BMET' },
+  1296→                      { key: 'nidCopy', label: 'NID' },
+  1297→                      { key: 'passportSizePhoto', label: 'Photo' },
+  1298→                      { key: 'employmentContract', label: 'Contract' },
+  1299→                      { key: 'remittanceProofCopy', label: 'Rem. Proof' },
+  1300→                    ].map(d => (
+  1301→                      <div key={d.key} className="flex items-center gap-1">
+  1302→                        {(selectedApp as any)[d.key] ? (
+  1303→                          <CheckCircle2 className="h-3 w-3 text-green-500" />
+  1304→                        ) : (
+  1305→                          <AlertCircle className="h-3 w-3 text-gray-300" />
+  1306→                        )}
+  1307→                        <span>{d.label}</span>
+  1308→                      </div>
+  1309→                    ))}
+  1310→                  </div>
+  1311→                </div>
+  1312→
+  1313→                {/* Admin Remarks */}
+  1314→                <div className="space-y-2">
+  1315→                  <Label className="text-xs font-medium">Admin Remarks (optional)</Label>
+  1316→                  <Textarea
+  1317→                    value={adminRemarks}
+  1318→                    onChange={e => setAdminRemarks(e.target.value)}
+  1319→                    placeholder="Add review remarks..."
+  1320→                    className="text-sm"
+  1321→                    rows={2}
+  1322→                  />
+  1323→                </div>
+  1324→              </div>
+  1325→
+  1326→              <DialogFooter className="flex gap-2">
+  1327→                {['submitted', 'under_review'].includes(selectedApp.status) && (
+  1328→                  <>
+  1329→                    <Button variant="destructive" className="gap-1" onClick={() => setRejectDialogOpen(true)}>
+  1330→                      <XCircle className="h-4 w-4" /> Reject
+  1331→                    </Button>
+  1332→                    <Button className="bg-green-600 hover:bg-green-700 gap-1" onClick={() => handleApprove(selectedApp)}>
+  1333→                      <CheckCircle2 className="h-4 w-4" /> Approve & Generate Card
+  1334→                    </Button>
+  1335→                  </>
+  1336→                )}
+  1337→                {selectedApp.status === 'approved' && (
+  1338→                  <Button className="bg-green-600 hover:bg-green-700 gap-1" onClick={() => handleApprove(selectedApp)}>
+  1339→                    <CreditCard className="h-4 w-4" /> Generate Card
+  1340→                  </Button>
+  1341→                )}
+  1342→                {selectedApp.status === 'rejected' && (
+  1343→                  <div className="bg-red-50 rounded-lg p-3 flex-1">
+  1344→                    <p className="text-xs text-red-600"><span className="font-medium">Rejection Reason:</span> {selectedApp.rejectionReason}</p>
+  1345→                  </div>
+  1346→                )}
+  1347→                {selectedApp.status === 'card_generated' && (
+  1348→                  <div className="bg-green-50 rounded-lg p-3 flex-1 flex items-center justify-between">
+  1349→                    <div>
+  1350→                      <p className="text-xs text-green-700"><span className="font-medium">Card ID:</span> <span className="font-mono">{selectedApp.probashiCardId}</span></p>
+  1351→                      <p className="text-xs text-green-600">Valid until: {formatDate(selectedApp.cardValidity)}</p>
+  1352→                    </div>
+  1353→                    <Button size="sm" className="bg-green-600 hover:bg-green-700 gap-1" onClick={() => handleDownloadCard(selectedApp)}>
+  1354→                      <Download className="h-3.5 w-3.5" /> Download
+  1355→                    </Button>
+  1356→                  </div>
+  1357→                )}
+  1358→              </DialogFooter>
+  1359→            </>
+  1360→          )}
+  1361→        </DialogContent>
+  1362→      </Dialog>
+  1363→
+  1364→      {/* Reject Dialog */}
+  1365→      <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
+  1366→        <DialogContent className="max-w-md">
+  1367→          <DialogHeader>
+  1368→            <DialogTitle className="flex items-center gap-2 text-red-700">
+  1369→              <XCircle className="h-5 w-5" /> Reject Application
+  1370→            </DialogTitle>
+  1371→            <DialogDescription>Provide a reason for rejecting this Probashi Card application.</DialogDescription>
+  1372→          </DialogHeader>
+  1373→          <div className="space-y-3 mt-4">
+  1374→            <div>
+  1375→              <Label className="text-xs font-medium">Rejection Reason <span className="text-red-500">*</span></Label>
+  1376→              <Textarea
+  1377→                value={rejectReason}
+  1378→                onChange={e => setRejectReason(e.target.value)}
+  1379→                placeholder="Enter reason for rejection..."
+  1380→                className="text-sm"
+  1381→                rows={3}
+  1382→              />
+  1383→            </div>
+  1384→          </div>
+  1385→          <DialogFooter className="flex gap-2">
+  1386→            <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>Cancel</Button>
+  1387→            <Button variant="destructive" onClick={handleReject} disabled={!rejectReason.trim()}>
+  1388→              <XCircle className="h-4 w-4 mr-1" /> Reject Application
+  1389→            </Button>
+  1390→          </DialogFooter>
+  1391→        </DialogContent>
+  1392→      </Dialog>
+  1393→    </div>
+  1394→  );
+  1395→}
+  1396→
+  1397→// ============ MAIN COMPONENT ============
+  1398→// ============ PUBLIC PROBASHI CARD LANDING PAGE ============
+  1399→function ProbashiPublicLanding() {
+  1400→  const { currentUser, setShowAuthDialog, setAuthMode, setCurrentView } = useAppStore();
+  1401→  const [previewSide, setPreviewSide] = useState<'front' | 'back'>('front');
+  1402→
+  1403→  const demoCard: ProbashiCardApplication = {
+  1404→    id: 'demo', userId: 'demo',
+  1405→    fullName: 'Mohammad Rahman', fatherName: 'Abdul Rahman', motherName: 'Amina Khatun',
+  1406→    gender: 'Male', dateOfBirth: '1988-05-15', nationality: 'Bangladeshi',
+  1407→    nidNumber: '1990123456', mobileNumber: '+880171234567',
+  1408→    overseasAddress: '123 Al Otaiba St, Riyadh, KSA',
+  1409→    passportNumber: 'AB1234567', visaWorkPermitNumber: 'WP-2025-78901',
+  1410→    bmetRegistrationNumber: 'BMET-2024-001234', overseasEmploymentCertificate: 'EC-2025-456',
+  1411→    currentCountry: 'Saudi Arabia', employerName: 'Al Rajhi Construction Co.',
+  1412→    jobCategory: 'Welding', bankName: 'Islami Bank Bangladesh',
+  1413→    remittanceChannel: 'bank_transfer', monthlyRemittanceAmount: 1200, remittanceProof: 'RP-2025-001',
+  1414→    status: 'card_generated', cardTier: 'Gold',
+  1415→    probashiCardId: 'PC-A3F7-B2C9-D1E5-F4G6',
+  1416→    qrCodeData: 'PC-A3F7-B2C9-D1E5-F4G6|MOHAMMAD RAHMAN|AB1234567|SAUDI ARABIA|WELDING|2029-05-15',
+  1417→    cardGeneratedAt: '2025-06-01T10:00:00Z', cardValidity: '2028-06-01',
+  1418→    cardBenefits: 'Fast-track immigration, Airport assistance, Priority government services, Investment facilities',
+  1419→    submittedAt: '2025-05-20T10:00:00Z', createdAt: '2025-05-20T10:00:00Z', updatedAt: '2025-06-01T10:00:00Z',
+  1420→  };
+  1421→
+  1422→  const handleApply = () => {
+  1423→    if (currentUser) {
+  1424→      setCurrentView('probashi-card');
+  1425→    } else {
+  1426→      setShowAuthDialog(true);
+  1427→      setAuthMode('register');
+  1428→    }
+  1429→  };
+  1430→
+  1431→  return (
+  1432→    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
+  1433→      {/* Hero Section */}
+  1434→      <section className="relative overflow-hidden bg-gradient-to-br from-green-700 via-green-800 to-emerald-900 text-white">
+  1435→        <div className="absolute inset-0 opacity-10">
+  1436→          <div className="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl" />
+  1437→          <div className="absolute bottom-10 right-20 w-96 h-96 bg-yellow-300 rounded-full blur-3xl" />
+  1438→        </div>
+  1439→        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+  1440→          <div className="text-center mb-12">
+  1441→            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-6 border border-white/20">
+  1442→              <CreditCard className="h-4 w-4 text-yellow-300" />
+  1443→              <span className="text-sm text-green-100">Government of Bangladesh Initiative</span>
+  1444→            </div>
+  1445→            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 leading-tight">
+  1446→              প্রবাসী কার্ড<br />
+  1447→              <span className="text-yellow-300">Probashi Card</span>
+  1448→            </h1>
+  1449→            <p className="text-lg md:text-xl text-green-100 max-w-3xl mx-auto mb-8">
+  1450→              Your official government-recognized smart identity card for Bangladeshi expatriates. Get fast-track immigration, priority services, and remittance-linked benefits.
+  1451→            </p>
+  1452→            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+  1453→              <Button size="lg" className="bg-yellow-400 text-green-900 hover:bg-yellow-300 font-semibold text-lg px-8 h-12 shadow-lg" onClick={handleApply}>
+  1454→                <CreditCard className="h-5 w-5 mr-2" /> Apply for Probashi Card
+  1455→              </Button>
+  1456→              <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/30 hover:bg-white/20 font-semibold text-lg px-8 h-12"
+  1457→                onClick={() => document.getElementById('benefits-section')?.scrollIntoView({ behavior: 'smooth' })}>
+  1458→                Learn More <ArrowRight className="ml-2 h-5 w-5" />
+  1459→              </Button>
+  1460→            </div>
+  1461→          </div>
+  1462→
+  1463→          {/* Card Preview */}
+  1464→          <div className="mt-8 max-w-xl mx-auto">
+  1465→            <div className="flex items-center justify-center gap-3 mb-4">
+  1466→              <Button size="sm" variant={previewSide === 'front' ? 'default' : 'outline'}
+  1467→                className={previewSide === 'front' ? 'bg-white text-green-800' : 'bg-white/20 text-white border-white hover:bg-white/30'}
+  1468→                onClick={() => setPreviewSide('front')}>
+  1469→                Front Side
+  1470→              </Button>
+  1471→              <Button size="sm" variant={previewSide === 'back' ? 'default' : 'outline'}
+  1472→                className={previewSide === 'back' ? 'bg-white text-green-800' : 'bg-white/20 text-white border-white hover:bg-white/30'}
+  1473→                onClick={() => setPreviewSide('back')}>
+  1474→                Back Side
+  1475→              </Button>
+  1476→            </div>
+  1477→            {previewSide === 'front' ? (
+  1478→              <div className="w-full max-w-[520px] mx-auto rounded-2xl overflow-hidden shadow-2xl border-2 border-green-700">
+  1479→                <div className="bg-gradient-to-br from-green-700 to-green-900 p-5 text-white">
+  1480→                  <div className="flex items-center justify-between mb-4">
+  1481→                    <div className="flex items-center gap-2">
+  1482→                      <div className="w-8 h-8 rounded-full border-2 border-white/60 bg-gradient-to-br from-red-400 to-yellow-300 flex items-center justify-center">
+  1483→                        <span className="text-[6px] font-bold text-green-900">BD</span>
+  1484→                      </div>
+  1485→                      <div>
+  1486→                        <p className="font-bold text-[11px] tracking-wide">প্রবাসী কার্ড</p>
+  1487→                        <p className="text-[8px] text-green-200">PROBASHI CARD</p>
+  1488→                      </div>
+  1489→                    </div>
+  1490→                    <span className="text-[9px] bg-yellow-400/90 text-green-900 px-2 py-0.5 rounded font-bold">GOLD</span>
+  1491→                  </div>
+  1492→                  <div className="bg-white/10 rounded-xl p-3 mb-3">
+  1493→                    <div className="flex gap-3">
+  1494→                      <div className="w-12 h-14 bg-white/20 rounded flex items-center justify-center">
+  1495→                        <Users className="h-5 w-5 text-white/60" />
+  1496→                      </div>
+  1497→                      <div>
+  1498→                        <p className="text-[8px] text-green-200">Name</p>
+  1499→                        <p className="font-bold text-sm">Mohammad Rahman</p>
+  1500→                        <p className="text-[8px] text-green-200 mt-1">Card No</p>
+  1501→                        <p className="text-xs font-mono text-yellow-300">PC-A3F7-B2C9-D1E5-F4G6</p>
+  1502→                      </div>
+  1503→                    </div>
+  1504→                  </div>
+  1505→                  <div className="flex justify-between items-end">
+  1506→                    <div>
+  1507→                      <p className="text-[8px] text-green-200">Country</p>
+  1508→                      <p className="text-xs">Saudi Arabia</p>
+  1509→                      <p className="text-[8px] text-green-200 mt-1">Occupation</p>
+  1510→                      <p className="text-xs">Welding</p>
+  1511→                    </div>
+  1512→                    <div className="text-center">
+  1513→                      <div className="w-14 h-14 bg-white rounded-lg flex items-center justify-center">
+  1514→                        <div className="grid grid-cols-5 gap-px p-1">
+  1515→                          {[1,0,1,0,1,0,1,1,0,1,0,1,0,0,1,1,0,1,0,1,1,0,0,1,0].map((v, i) => (
+  1516→                            <div key={i} className={`w-1 h-1 rounded-sm ${v ? 'bg-green-900' : 'bg-white'}`} />
+  1517→                          ))}
+  1518→                        </div>
+  1519→                      </div>
+  1520→                      <p className="text-[7px] text-green-200 mt-0.5">SCAN TO VERIFY</p>
+  1521→                    </div>
+  1522→                  </div>
+  1523→                  <div className="mt-3 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 h-1.5 rounded-full flex items-center justify-between px-2">
+  1524→                    <span className="text-[7px] text-amber-900 font-bold">PROBASHI</span>
+  1525→                    <span className="text-[7px] text-amber-900 font-bold italic">PROUD TO BE A PROBASHI</span>
+  1526→                  </div>
+  1527→                </div>
+  1528→              </div>
+  1529→            ) : (
+  1530→              <ProbashiCardVisual app={demoCard} side="back" />
+  1531→            )}
+  1532→          </div>
+  1533→        </div>
+  1534→      </section>
+  1535→
+  1536→      {/* Benefits Section */}
+  1537→      <section id="benefits-section" className="py-16 bg-white">
+  1538→        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  1539→          <div className="text-center mb-12">
+  1540→            <Badge className="mb-3 bg-green-100 text-green-700">8 Key Benefits</Badge>
+  1541→            <h2 className="text-3xl md:text-4xl font-bold mb-3">Card Holder Benefits / সুবিধাদি</h2>
+  1542→            <p className="text-gray-600 text-lg max-w-2xl mx-auto">The Probashi Card provides a comprehensive ecosystem of benefits designed for Bangladeshi expatriates and their families.</p>
+  1543→          </div>
+  1544→          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+  1545→            {[
+  1546→              { icon: Plane, title: 'Fast Immigration', titleBn: 'দ্রুত অভিবাসন', desc: 'Separate fast-track immigration line at all international airports in Bangladesh with reduced processing time and arrival assistance.', color: 'bg-blue-50 text-blue-600' },
+  1547→              { icon: Shield, title: 'Security & Protection', titleBn: 'নিরাপত্তা ও সুরক্ষা', desc: 'Personal security support, land and property protection, prevention of harassment, and special support desks at police stations.', color: 'bg-red-50 text-red-600' },
+  1548→              { icon: DollarSign, title: 'Remittance Benefits', titleBn: 'রেমিট্যান্স সুবিধা', desc: 'Tier-based benefits linked to remittance volume: VIP services, investment facilities, and priority government services for higher tiers.', color: 'bg-amber-50 text-amber-600' },
+  1549→              { icon: QrCode, title: 'Digital Identity', titleBn: 'ডিজিটাল পরিচয়', desc: 'QR code verification, smart chip integration, digital profile, online verification portal, and mobile app integration.', color: 'bg-purple-50 text-purple-600' },
+  1550→              { icon: Heart, title: 'Welfare & Insurance', titleBn: 'কল্যাণ ও বীমা', desc: 'Financial assistance in case of death, insurance coverage, medical assistance, compensation for family members, and emergency support abroad.', color: 'bg-pink-50 text-pink-600' },
+  1551→              { icon: Building2, title: 'Banking & Loans', titleBn: 'ব্যাংকিং ও ঋণ', desc: 'Easier bank account opening, loans from Probashi Kallyan Bank, low-interest rates, and faster KYC verification.', color: 'bg-emerald-50 text-emerald-600' },
+  1552→              { icon: GraduationCap, title: 'Education Benefits', titleBn: 'শিক্ষা সুবিধা', desc: 'Scholarships for expatriate children, educational assistance, admission support, and family welfare services.', color: 'bg-indigo-50 text-indigo-600' },
+  1553→              { icon: Headphones, title: '24/7 Support', titleBn: '২৪/৭ সেবা', desc: 'Round-the-clock helpline, embassy emergency response, one-stop expatriate services, and dedicated support channels.', color: 'bg-teal-50 text-teal-600' },
+  1554→            ].map((b, i) => (
+  1555→              <Card key={i} className="border-0 shadow-md hover:shadow-lg transition-shadow group">
+  1556→                <CardContent className="p-6">
+  1557→                  <div className={`w-12 h-12 rounded-xl ${b.color.split(' ')[0]} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+  1558→                    <b.icon className={`h-6 w-6 ${b.color.split(' ')[1]}`} />
+  1559→                  </div>
+  1560→                  <h3 className="font-semibold text-gray-900 mb-1">{b.title}</h3>
+  1561→                  <p className="text-xs text-green-600 mb-2">{b.titleBn}</p>
+  1562→                  <p className="text-sm text-gray-600">{b.desc}</p>
+  1563→                </CardContent>
+  1564→              </Card>
+  1565→            ))}
+  1566→          </div>
+  1567→        </div>
+  1568→      </section>
+  1569→
+  1570→      {/* Tier System */}
+  1571→      <section className="py-16 bg-gradient-to-b from-amber-50 to-white">
+  1572→        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  1573→          <div className="text-center mb-10">
+  1574→            <Badge className="mb-3 bg-amber-100 text-amber-700">Remittance-Based Tiers</Badge>
+  1575→            <h2 className="text-3xl md:text-4xl font-bold mb-3">Card Tiers / কার্ড স্তর</h2>
+  1576→            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Your card tier is determined by your monthly remittance amount. Higher remittance unlocks premium benefits.</p>
+  1577→          </div>
+  1578→          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+  1579→            {Object.entries(TIER_CONFIG).map(([tier, conf]) => (
+  1580→              <Card key={tier} className={`border-2 ${conf.borderColor} hover:shadow-lg transition-shadow`}>
+  1581→                <CardContent className="p-6 text-center">
+  1582→                  <div className={`w-14 h-14 rounded-full ${conf.bgColor} flex items-center justify-center mx-auto mb-4`}>
+  1583→                    <conf.icon className={`h-7 w-7 ${conf.color}`} />
+  1584→                  </div>
+  1585→                  <h3 className={`text-xl font-bold ${conf.color} mb-1`}>{tier}</h3>
+  1586→                  <p className="text-sm text-gray-500 mb-3">
+  1587→                    {tier === 'Standard' ? 'Under $500/mo' : tier === 'Silver' ? '$500 - $999/mo' : tier === 'Gold' ? '$1,000 - $1,999/mo' : '$2,000+/mo'}
+  1588→                  </p>
+  1589→                  <div className="space-y-1 text-xs text-gray-600 text-left">
+  1590→                    {tier === 'Standard' && (
+  1591→                      <>
+  1592→                        <p>✓ Basic immigration lane</p>
+  1593→                        <p>✓ Government services access</p>
+  1594→                        <p>✓ QR code verification</p>
+  1595→                        <p>✓ Helpline support</p>
+  1596→                      </>
+  1597→                    )}
+  1598→                    {tier === 'Silver' && (
+  1599→                      <>
+  1600→                        <p>✓ All Standard benefits</p>
+  1601→                        <p>✓ Priority immigration</p>
+  1602→                        <p>✓ Banking facilitation</p>
+  1603→                        <p>✓ Security support desk</p>
+  1604→                      </>
+  1605→                    )}
+  1606→                    {tier === 'Gold' && (
+  1607→                      <>
+  1608→                        <p>✓ All Silver benefits</p>
+  1609→                        <p>✓ Fast-track immigration</p>
+  1610→                        <p>✓ Investment facilities</p>
+  1611→                        <p>✓ Insurance coverage</p>
+  1612→                        <p>✓ Education scholarships</p>
+  1613→                      </>
+  1614→                    )}
+  1615→                    {tier === 'Platinum' && (
+  1616→                      <>
+  1617→                        <p>✓ All Gold benefits</p>
+  1618→                        <p>✓ VIP immigration service</p>
+  1619→                        <p>✓ Low-interest loans</p>
+  1620→                        <p>✓ Pension scheme</p>
+  1621→                        <p>✓ Embassy emergency response</p>
+  1622→                        <p>✓ NFC smart chip</p>
+  1623→                      </>
+  1624→                    )}
+  1625→                  </div>
+  1626→                </CardContent>
+  1627→              </Card>
+  1628→            ))}
+  1629→          </div>
+  1630→        </div>
+  1631→      </section>
+  1632→
+  1633→      {/* Eligibility & Required Documents */}
+  1634→      <section className="py-16 bg-white">
+  1635→        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  1636→          <div className="grid md:grid-cols-2 gap-8">
+  1637→            {/* Eligibility */}
+  1638→            <div>
+  1639→              <Badge className="mb-3 bg-green-100 text-green-700">Eligibility</Badge>
+  1640→              <h2 className="text-2xl font-bold mb-4">Who Can Apply? / যোগ্যতা</h2>
+  1641→              <div className="space-y-3">
+  1642→                {[
+  1643→                  { icon: User, text: 'Bangladeshi citizens legally employed abroad' },
+  1644→                  { icon: DollarSign, text: 'Individuals who send remittances through legal channels' },
+  1645→                  { icon: IdCard, text: 'BMET-registered workers' },
+  1646→                  { icon: Globe, text: 'Long-term Bangladeshi expatriates' },
+  1647→                ].map((item, i) => (
+  1648→                  <div key={i} className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
+  1649→                    <item.icon className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
+  1650→                    <p className="text-sm text-gray-700">{item.text}</p>
+  1651→                  </div>
+  1652→                ))}
+  1653→              </div>
+  1654→            </div>
+  1655→            {/* Required Documents */}
+  1656→            <div>
+  1657→              <Badge className="mb-3 bg-blue-100 text-blue-700">Required Documents</Badge>
+  1658→              <h2 className="text-2xl font-bold mb-4">Documents / প্রয়োজনীয় নথি</h2>
+  1659→              <div className="space-y-2">
+  1660→                {[
+  1661→                  { doc: 'Valid Passport', required: true },
+  1662→                  { doc: 'Visa / Work Permit', required: true },
+  1663→                  { doc: 'BMET Registration', required: false },
+  1664→                  { doc: 'Overseas Employment Certificate', required: false },
+  1665→                  { doc: 'National ID (NID)', required: true },
+  1666→                  { doc: 'Passport-size Photograph', required: true },
+  1667→                  { doc: 'Mobile Number', required: true },
+  1668→                  { doc: 'Bank or Remittance Proof', required: true },
+  1669→                  { doc: 'Employment Contract', required: false },
+  1670→                ].map((item, i) => (
+  1671→                  <div key={i} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+  1672→                    <div className="flex items-center gap-2">
+  1673→                      <FileText className="h-4 w-4 text-gray-400" />
+  1674→                      <span className="text-sm text-gray-700">{item.doc}</span>
+  1675→                    </div>
+  1676→                    {item.required ? (
+  1677→                      <Badge className="bg-red-100 text-red-700 text-[10px]">Required</Badge>
+  1678→                    ) : (
+  1679→                      <Badge className="bg-gray-100 text-gray-500 text-[10px]">Optional</Badge>
+  1680→                    )}
+  1681→                  </div>
+  1682→                ))}
+  1683→              </div>
+  1684→            </div>
+  1685→          </div>
+  1686→        </div>
+  1687→      </section>
+  1688→
+  1689→      {/* Application Process */}
+  1690→      <section className="py-16 bg-gradient-to-b from-green-50 to-white">
+  1691→        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  1692→          <div className="text-center mb-10">
+  1693→            <Badge className="mb-3 bg-green-100 text-green-700">Simple Process</Badge>
+  1694→            <h2 className="text-3xl font-bold mb-3">How to Apply / আবেদন প্রক্রিয়া</h2>
+  1695→          </div>
+  1696→          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+  1697→            {[
+  1698→              { step: 1, icon: User, title: 'Personal Info', desc: 'Fill in your personal details' },
+  1699→              { step: 2, icon: Globe, title: 'Employment', desc: 'Passport & job information' },
+  1700→              { step: 3, icon: DollarSign, title: 'Remittance', desc: 'Bank & remittance details' },
+  1701→              { step: 4, icon: Upload, title: 'Documents', desc: 'Upload required documents' },
+  1702→              { step: 5, icon: CheckCircle2, title: 'Submit', desc: 'Review & submit application' },
+  1703→            ].map((s, i) => (
+  1704→              <div key={i} className="text-center">
+  1705→                <div className="w-16 h-16 rounded-full bg-green-600 text-white flex items-center justify-center mx-auto mb-3 shadow-lg">
+  1706→                  <s.icon className="h-7 w-7" />
+  1707→                </div>
+  1708→                <div className="text-xs text-green-600 font-bold mb-1">Step {s.step}</div>
+  1709→                <h4 className="font-semibold text-gray-900 mb-1">{s.title}</h4>
+  1710→                <p className="text-xs text-gray-500">{s.desc}</p>
+  1711→              </div>
+  1712→            ))}
+  1713→          </div>
+  1714→        </div>
+  1715→      </section>
+  1716→
+  1717→      {/* CTA */}
+  1718→      <section className="py-16 bg-gradient-to-r from-green-700 to-emerald-800 text-white">
+  1719→        <div className="max-w-4xl mx-auto text-center px-4">
+  1720→          <h2 className="text-3xl font-bold mb-4">Ready to Get Your Probashi Card?</h2>
+  1721→          <p className="text-green-100 text-lg mb-8">Apply now and join thousands of Bangladeshi expatriates enjoying government-recognized identity and premium benefits.</p>
+  1722→          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+  1723→            <Button size="lg" className="bg-yellow-400 text-green-900 hover:bg-yellow-300 font-bold px-8 h-12 shadow-lg" onClick={handleApply}>
+  1724→              <CreditCard className="h-5 w-5 mr-2" /> Apply Now
+  1725→            </Button>
+  1726→            <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/30 hover:bg-white/20 font-bold px-8 h-12"
+  1727→              onClick={() => { if (currentUser) setCurrentView('landing'); }}>
+  1728→              Back to Home
+  1729→            </Button>
+  1730→          </div>
+  1731→        </div>
+  1732→      </section>
+  1733→
+  1734→      {/* Footer */}
+  1735→      <footer className="bg-gray-900 text-gray-400 py-6">
+  1736→        <div className="max-w-7xl mx-auto px-4 text-center">
+  1737→          <p className="text-sm">Probashi Card — Government of the People&apos;s Republic of Bangladesh</p>
+  1738→          <p className="text-xs mt-1 text-gray-500">প্রবাসী কার্ড — গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</p>
+  1739→        </div>
+  1740→      </footer>
+  1741→    </div>
+  1742→  );
+  1743→}
+  1744→
+  1745→export default function ProbashiCardModule() {
+  1746→  const { currentUser } = useAppStore();
+  1747→
+  1748→  if (!currentUser) {
+  1749→    return <ProbashiPublicLanding />;
+  1750→  }
+  1751→
+  1752→  if (currentUser.role === 'admin') {
+  1753→    return <AdminPanel />;
+  1754→  }
+  1755→
+  1756→  // For candidates and other roles, show the candidate view
+  1757→  return <MyProbashiCard />;
+  1758→}
+  1759→

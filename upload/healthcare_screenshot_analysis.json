@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "MigrantJobs\nEnglish\nHealthcare Platform\nYour Health, Our Priority\nConnect with certified doctors, get prescriptions, order medicines, and book diagnostic tests -\nall from the comfort of your home.\n10+\nSpecialties\n50+\nDoctors\n5,000+\nConsultations\n24/7\nSupport\nSign In to Consult\nCreate Account\nFind a Doctor\nSearch doctors by name or specialty...\nAll Specialties\nSpecialty Categories\nGeneral Medicine\nGynecology\nPediatrics\nDermatology\nCardiology\nPsychiatry\nNeurology\nOrthopedics\nDiabetes\nGastroenterology\nFeatured Doctors\nDr. Anmul Islam\nGeneral Medicine\nMBBS, FCPS (Medicine)\n4.8\n15 yrs exp\n1520 consults\nBDT 500\nper consultation\nBook Consultation\nDr. Nadia Rahman\nGynecology\nMBBS, MS (Gynae)\n4.9\n12 yrs exp\n980 consults\nBDT 800\nper consultation\nBook Consultation\nDr. Suresh Chandra\nCardiology\nMBBS, MD (Cardiology)\n4.7\n20 yrs exp\n2100 consults\nBDT 1200\nper consultation\nBook Consultation\nDr. Farhana Akter\nDermatology\nMBBS, DD (Dermatology)\n4.6\n8 yrs exp\n720 consults\nBDT 600\nper consultation\nBook Consultation\nConsultation Types\nVideo Consultation\nFace-to-face consultation with certified doctors from anywhere\nRecommended\nAudio Consultation\nTalk to a doctor over a secure voice call for quick advice\nQuick\nChat Consultation\nText-based consultation for non-urgent medical queries\nConvenient\nBook an Appointment Today\nSkip the waiting room. Consult with a doctor instantly or schedule at your convenience.\nInstant Consultation\nSchedule Appointment\nHealthcare Services\nE-Prescription\nGet digital prescriptions from certified doctors, accessible anytime from your health portal.\nMedicine Delivery\nOrder prescribed medicines online and get them delivered right to your doorstep.\nDiagnostic Tests\nBook lab tests and diagnostic services with home sample collection available.\nHealth Records\nMaintain your complete health history securely with easy access for future consultations.\nMedicine Delivery at Your Doorstep\nUpload your prescription or search for medicines. We partner with licensed pharmacies to ensure authenticity and fast delivery.\nLicensed Pharmacies\nFast Delivery\nGenuine Medicines\nt('healthcare.order_medicine', 'Order Medicine')s\nt('healthcare.book_diagnostic_test', 'Book Diagnostic Test')s\nChoose from a wide range of lab tests including blood work, imaging, and specialized diagnostics. Home sample collection available.\nBlood Test\nDiabetes Profile\nCOVID Test\nHealth Package\nBook Test\nReady to Get Started?\nSign in or create a free account to access consultations, prescriptions,\nmedicine delivery, and more healthcare services.\nSign In\nCreate Account",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787548608,
+  "id": "202608241316371d98dbcbe23a4600",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "202608241316371d98dbcbe23a4600",
+  "usage": {
+    "completion_tokens": 602,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 6251,
+    "prompt_tokens_details": {
+      "cached_tokens": 2
+    },
+    "total_tokens": 6853
+  }
+}

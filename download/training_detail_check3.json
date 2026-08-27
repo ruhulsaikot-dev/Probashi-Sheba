@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "কোনো ইংরেজি টেক্সট নেই",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787546105,
+  "id": "20260824123434a8f29a0890bb4f70",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "20260824123434a8f29a0890bb4f70",
+  "usage": {
+    "completion_tokens": 31,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 2586,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2617
+  }
+}

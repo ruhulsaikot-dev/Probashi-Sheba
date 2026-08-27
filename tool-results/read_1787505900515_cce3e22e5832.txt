@@ -1,0 +1,688 @@
+   665→              <AlertTriangle className="h-5 w-5 text-amber-500" />
+   666→              {confirmAction?.type === 'start' ? t('training.start_training', 'Start Training') : t('training.mark_training_completed', 'Mark Training Completed')}
+   667→            </DialogTitle>
+   668→            <DialogDescription>
+   669→              {confirmAction?.type === 'start'
+   670→                ? t('training.start_training_confirm', `Are you sure you want to start training for ${confirmAction?.assignmentName}? This will change the status to "In Progress" and notify the candidate and recruiter.`)
+   671→                : t('training.mark_completed_confirm', `Are you sure you want to mark training as completed for ${confirmAction?.assignmentName}? This will change the status to "Completed", notify the candidate and recruiter, and update the application status.`)}
+   672→              }
+   673→            </DialogDescription>
+   674→          </DialogHeader>
+   675→          <DialogFooter className="gap-2 sm:gap-0">
+   676→            <DialogClose asChild>
+   677→              <Button variant="outline">{t('common.cancel', 'Cancel')}</Button>
+   678→            </DialogClose>
+   679→            <Button
+   680→              className={confirmAction?.type === 'start' ? 'bg-purple-600 hover:bg-purple-700' : 'bg-emerald-600 hover:bg-emerald-700'}
+   681→              onClick={() => {
+   682→                if (confirmAction) {
+   683→                  if (confirmAction.type === 'start') {
+   684→                    handleStartTraining(confirmAction.assignmentId);
+   685→                  } else {
+   686→                    handleMarkCompleted(confirmAction.assignmentId);
+   687→                  }
+   688→                }
+   689→              }}
+   690→            >
+   691→              {confirmAction?.type === 'start' ? <><Play className="h-4 w-4 mr-2" /> {t('training.start_training', 'Start Training')}</> : <><CheckCircle className="h-4 w-4 mr-2" /> {t('training.mark_completed', 'Mark Completed')}</>}
+   692→            </Button>
+   693→          </DialogFooter>
+   694→        </DialogContent>
+   695→      </Dialog>
+   696→    </div>
+   697→  );
+   698→}
+   699→
+   700→// ===== Create Course Dialog =====
+   701→function CreateCourseDialog({ open, onClose, agencyId, agencyName }: { open: boolean; onClose: () => void; agencyId: string; agencyName: string }) {
+   702→  const { addTrainingCourse } = useAppStore();
+   703→  const { t } = useI18n();
+   704→  const [title, setTitle] = useState('');
+   705→  const [category, setCategory] = useState('');
+   706→  const [description, setDescription] = useState('');
+   707→  const [skills, setSkills] = useState('');
+   708→  const [qualifications, setQualifications] = useState('');
+   709→  const [duration, setDuration] = useState('');
+   710→  const [durationDays, setDurationDays] = useState('');
+   711→  const [mode, setMode] = useState<'Online' | 'Offline' | 'Hybrid'>('Offline');
+   712→  const [location, setLocation] = useState('');
+   713→  const [seatCapacity, setSeatCapacity] = useState('');
+   714→  const [fees, setFees] = useState('');
+   715→  const [feesAmount, setFeesAmount] = useState('0');
+   716→  const [certification, setCertification] = useState(true);
+   717→  const [certificationDetails, setCertificationDetails] = useState('');
+   718→  const [schedule, setSchedule] = useState('');
+   719→  const [trainerInfo, setTrainerInfo] = useState('');
+   720→  const [level, setLevel] = useState<'Beginner' | 'Intermediate' | 'Advanced'>('Beginner');
+   721→
+   722→  const handleCreate = () => {
+   723→    if (!title || !category || !duration || !seatCapacity) return;
+   724→    const course: TrainingCourse = {
+   725→      id: 'tc' + Date.now(),
+   726→      title, category, agencyId, agencyName,
+   727→      description,
+   728→      skills: skills.split(',').map(s => s.trim()).filter(Boolean),
+   729→      qualifications,
+   730→      duration, durationDays: parseInt(durationDays) || 0,
+   731→      mode, location,
+   732→      seatCapacity: parseInt(seatCapacity), seatsFilled: 0,
+   733→      fees: fees || t('common.free', 'Free'), feesAmount: parseInt(feesAmount) || 0,
+   734→      certification, certificationDetails,
+   735→      schedule, trainerInfo,
+   736→      featured: false, published: false, status: 'open',
+   737→      level,
+   738→      curriculum: [],
+   739→      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+   740→    };
+   741→    addTrainingCourse(course);
+   742→    onClose();
+   743→  };
+   744→
+   745→  return (
+   746→    <Dialog open={open} onOpenChange={onClose}>
+   747→      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+   748→        <DialogHeader>
+   749→          <DialogTitle>{t('training.create_new_course', 'Create New Training Course')}</DialogTitle>
+   750→          <DialogDescription>{t('training.create_course_desc', 'Fill in the details to create a new training program.')}</DialogDescription>
+   751→        </DialogHeader>
+   752→        <div className="space-y-4 mt-2">
+   753→          <div className="grid grid-cols-2 gap-4">
+   754→            <div><Label>{t('training.course_title', 'Course Title')} *</Label><Input value={title} onChange={e => setTitle(e.target.value)} placeholder={t('training.course_title_placeholder', 'e.g. Advanced Welding Certification')} className="mt-1" /></div>
+   755→            <div><Label>{t('training.category_colon', 'Category')} *</Label>
+   756→              <Select value={category} onValueChange={setCategory}>
+   757→                <SelectTrigger className="mt-1"><SelectValue placeholder={t('training.select', 'Select')} /></SelectTrigger>
+   758→                <SelectContent>{TRAINING_CATEGORIES.map(c => <SelectItem key={c} value={c}>{translateText(c, t)}</SelectItem>)}</SelectContent>
+   759→              </Select>
+   760→            </div>
+   761→          </div>
+   762→          <div><Label>{t('training.description', 'Description')}</Label><Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={t('training.detailed_description_placeholder', 'Detailed course description...')} className="mt-1" rows={3} /></div>
+   763→          <div><Label>{t('training.skills_covered', 'Skills Covered (comma-separated)')}</Label><Input value={skills} onChange={e => setSkills(e.target.value)} placeholder={t('training.skills_placeholder', 'TIG Welding, MIG Welding, Safety')} className="mt-1" /></div>
+   764→          <div><Label>{t('training.eligibility_criteria', 'Eligibility Criteria')}</Label><Input value={qualifications} onChange={e => setQualifications(e.target.value)} placeholder={t('training.eligibility_placeholder', 'Minimum SSC, 1 year experience')} className="mt-1" /></div>
+   765→          <div className="grid grid-cols-3 gap-4">
+   766→            <div><Label>{t('training.duration', 'Duration')} *</Label><Input value={duration} onChange={e => setDuration(e.target.value)} placeholder={t('training.duration_placeholder', '30 Days')} className="mt-1" /></div>
+   767→            <div><Label>{t('training.duration_days', 'Duration (days)')}</Label><Input type="number" value={durationDays} onChange={e => setDurationDays(e.target.value)} placeholder="30" className="mt-1" /></div>
+   768→            <div><Label>{t('training.level', 'Level')} *</Label>
+   769→              <Select value={level} onValueChange={v => setLevel(v as any)}>
+   770→                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+   771→                <SelectContent>
+   772→                  <SelectItem value="Beginner">{translateText('Beginner', t)}</SelectItem>
+   773→                  <SelectItem value="Intermediate">{translateText('Intermediate', t)}</SelectItem>
+   774→                  <SelectItem value="Advanced">{translateText('Advanced', t)}</SelectItem>
+   775→                </SelectContent>
+   776→              </Select>
+   777→            </div>
+   778→          </div>
+   779→          <div className="grid grid-cols-3 gap-4">
+   780→            <div><Label>{t('training.mode', 'Mode')} *</Label>
+   781→              <Select value={mode} onValueChange={v => setMode(v as any)}>
+   782→                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+   783→                <SelectContent>
+   784→                  <SelectItem value="Online">{translateText('Online', t)}</SelectItem>
+   785→                  <SelectItem value="Offline">{translateText('Offline', t)}</SelectItem>
+   786→                  <SelectItem value="Hybrid">{translateText('Hybrid', t)}</SelectItem>
+   787→                </SelectContent>
+   788→              </Select>
+   789→            </div>
+   790→            <div><Label>{t('training.location', 'Location')}</Label><Input value={location} onChange={e => setLocation(e.target.value)} placeholder={t('training.location_placeholder', 'Gulshan-2, Dhaka')} className="mt-1" /></div>
+   791→            <div><Label>{t('training.seat_capacity', 'Seat Capacity')} *</Label><Input type="number" value={seatCapacity} onChange={e => setSeatCapacity(e.target.value)} placeholder="20" className="mt-1" /></div>
+   792→          </div>
+   793→          <div className="grid grid-cols-2 gap-4">
+   794→            <div><Label>{t('training.fees_display', 'Fees Display')}</Label><Input value={fees} onChange={e => setFees(e.target.value)} placeholder={t('training.fees_placeholder', 'BDT 5,000 or Free')} className="mt-1" /></div>
+   795→            <div><Label>{t('training.fees_amount', 'Fees Amount (0=Free)')}</Label><Input type="number" value={feesAmount} onChange={e => setFeesAmount(e.target.value)} placeholder="0" className="mt-1" /></div>
+   796→          </div>
+   797→          <div className="grid grid-cols-2 gap-4">
+   798→            <div><Label>{t('training.schedule', 'Schedule')}</Label><Input value={schedule} onChange={e => setSchedule(e.target.value)} placeholder={t('training.schedule_placeholder', 'Mon-Fri, 9AM-5PM')} className="mt-1" /></div>
+   799→            <div><Label>{t('training.trainer_info', 'Trainer Info')}</Label><Input value={trainerInfo} onChange={e => setTrainerInfo(e.target.value)} placeholder={t('training.trainer_info_placeholder', 'Name - Qualification')} className="mt-1" /></div>
+   800→          </div>
+   801→          <div className="grid grid-cols-2 gap-4">
+   802→            <div className="flex items-center gap-2 pt-6">
+   803→              <input type="checkbox" checked={certification} onChange={e => setCertification(e.target.checked)} className="rounded" />
+   804→              <Label>{t('training.certification_available', 'Certification Available')}</Label>
+   805→            </div>
+   806→            {certification && <div><Label>{t('training.certification_details', 'Certification Details')}</Label><Input value={certificationDetails} onChange={e => setCertificationDetails(e.target.value)} placeholder={t('training.certification_details_placeholder', 'Internationally recognized certificate')} className="mt-1" /></div>}
+   807→          </div>
+   808→          <Button className="w-full bg-purple-600 hover:bg-purple-700" onClick={handleCreate}>{t('training.create_course_draft', 'Create Course (Draft)')}</Button>
+   809→        </div>
+   810→      </DialogContent>
+   811→    </Dialog>
+   812→  );
+   813→}
+   814→
+   815→// ===== Manage Course Dialog =====
+   816→function ManageCourseDialog({ course, onClose }: { course: TrainingCourse; onClose: () => void }) {
+   817→  const { getEnrollmentsByCourse } = useAppStore();
+   818→  const { t } = useI18n();
+   819→  const enrollments = getEnrollmentsByCourse(course.id);
+   820→
+   821→  return (
+   822→    <Dialog open={true} onOpenChange={onClose}>
+   823→      <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
+   824→        <DialogHeader>
+   825→          <DialogTitle>{course.title}</DialogTitle>
+   826→          <DialogDescription>{translateText(course.category, t)} • {course.duration} • {translateText(course.mode, t)} • {translateText(course.level, t)}</DialogDescription>
+   827→        </DialogHeader>
+   828→        <div className="space-y-4">
+   829→          <div className="bg-purple-50 rounded-lg p-4">
+   830→            <div className="grid grid-cols-2 gap-3 text-sm">
+   831→              <div><span className="text-gray-500">{t('training.agency_colon', 'Agency')}:</span> <span className="font-medium">{course.agencyName}</span></div>
+   832→              <div><span className="text-gray-500">{t('training.location_colon', 'Location')}:</span> <span className="font-medium">{course.location}</span></div>
+   833→              <div><span className="text-gray-500">{t('training.seats_colon', 'Seats')}:</span> <span className="font-medium">{course.seatsFilled}/{course.seatCapacity}</span></div>
+   834→              <div><span className="text-gray-500">{t('training.fees_colon', 'Fees')}:</span> <span className="font-medium">{course.fees}</span></div>
+   835→              <div><span className="text-gray-500">{t('training.certification_colon', 'Certification')}:</span> <span className="font-medium">{course.certification ? t('common.yes', 'Yes') : t('common.no', 'No')}</span></div>
+   836→              <div><span className="text-gray-500">{t('training.curriculum_colon', 'Curriculum')}:</span> <span className="font-medium">{course.curriculum?.length || 0} {t('training.modules_lower', 'modules')}</span></div>
+   837→            </div>
+   838→          </div>
+   839→          <div>
+   840→            <h4 className="font-semibold text-sm mb-3">{t('training.enrolled_candidates', 'Enrolled Candidates')} ({enrollments.length})</h4>
+   841→            {enrollments.length === 0 ? (
+   842→              <p className="text-sm text-gray-400 text-center py-4">{t('training.no_enrollments_yet', 'No enrollments yet')}</p>
+   843→            ) : (
+   844→              <div className="divide-y border rounded-lg max-h-60 overflow-y-auto">
+   845→                {enrollments.map(e => (
+   846→                  <div key={e.id} className="p-3 flex items-center justify-between">
+   847→                    <div className="flex items-center gap-2">
+   848→                      <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 font-semibold text-xs">
+   849→                        {e.candidate?.name?.charAt(0)}
+   850→                      </div>
+   851→                      <div>
+   852→                        <p className="text-sm font-medium">{e.candidate?.name}</p>
+   853→                        <p className="text-xs text-gray-400">{e.candidate?.passportNo} • {e.enrollmentType === 'self' ? translateText('Self', t) : translateText('Assigned', t)} • {t('training.progress', 'Progress')}: {e.progress}%</p>
+   854→                      </div>
+   855→                    </div>
+   856→                    <Badge className={STATUS_COLORS[e.status] || 'bg-gray-100 text-gray-800'}>{translateText(STATUS_LABELS[e.status] || e.status, t)}</Badge>
+   857→                  </div>
+   858→                ))}
+   859→              </div>
+   860→            )}
+   861→          </div>
+   862→        </div>
+   863→      </DialogContent>
+   864→    </Dialog>
+   865→  );
+   866→}
+   867→
+   868→// ===== Manage Enrollment Dialog =====
+   869→function ManageEnrollmentDialog({ enrollment, onClose }: { enrollment: TrainingEnrollment; onClose: () => void }) {
+   870→  const { updateTrainingEnrollment, addNotification } = useAppStore();
+   871→  const { t } = useI18n();
+   872→  const [batch, setBatch] = useState(enrollment.batch || '');
+   873→  const [remarks, setRemarks] = useState(enrollment.agencyRemarks || '');
+   874→  const [rating, setRating] = useState(enrollment.performanceRating || 0);
+   875→
+   876→  const notify = (userId: string, title: string, message: string, type: 'info' | 'success' | 'warning' = 'info') => {
+   877→    addNotification({ id: 'n' + Date.now() + Math.random(), userId, title, message, type, read: false, createdAt: new Date().toISOString() });
+   878→  };
+   879→
+   880→  const approveEnrollment = () => {
+   881→    updateTrainingEnrollment(enrollment.id, { status: 'approved', batch: batch || undefined });
+   882→    notify(enrollment.candidateId, t('training.enrollment_approved', 'Enrollment Approved'), t('training.enrollment_approved_msg', `Your enrollment for "${enrollment.course?.title}" has been approved.`), 'success');
+   883→    onClose();
+   884→  };
+   885→
+   886→  const rejectEnrollment = () => {
+   887→    updateTrainingEnrollment(enrollment.id, { status: 'rejected' });
+   888→    notify(enrollment.candidateId, t('training.enrollment_rejected', 'Enrollment Rejected'), t('training.enrollment_rejected_msg', `Your enrollment for "${enrollment.course?.title}" has been rejected.`), 'warning');
+   889→    onClose();
+   890→  };
+   891→
+   892→  const startTraining = () => {
+   893→    updateTrainingEnrollment(enrollment.id, { status: 'ongoing', batch: batch || undefined });
+   894→    notify(enrollment.candidateId, t('training.training_started', 'Training Started'), t('training.training_started_msg', `Your training for "${enrollment.course?.title}" has started.`), 'info');
+   895→    onClose();
+   896→  };
+   897→
+   898→  const completeTraining = () => {
+   899→    updateTrainingEnrollment(enrollment.id, { status: 'completed', agencyRemarks: remarks, performanceRating: rating, completedAt: new Date().toISOString(), progress: 100 });
+   900→    notify(enrollment.candidateId, t('training.training_completed', 'Training Completed'), t('training.training_completed_msg', `Your training for "${enrollment.course?.title}" has been marked as completed.`), 'success');
+   901→    // Notify recruiter about training completion
+   902→    const { applications, users } = useAppStore.getState();
+   903→    const relatedApp = applications.find(a => a.candidateId === enrollment.candidateId && a.trainingAgencyId === enrollment.agencyId);
+   904→    if (relatedApp) {
+   905→      const job = useAppStore.getState().jobs.find(j => j.id === relatedApp.jobId);
+   906→      const recruiter = users.find(u => u.id === job?.postedBy);
+   907→      if (recruiter) {
+   908→        notify(recruiter.id, t('training.training_completed', 'Training Completed'), `${enrollment.candidate?.name} ${t('training.candidate_training_completed_msg', `has completed training for "${enrollment.course?.title}". You can now proceed with visa processing.`)}`, 'success');
+   909→      }
+   910→      // Update application status to training_completed
+   911→      useAppStore.getState().updateApplication(relatedApp.id, { status: 'training_completed', trainingStatus: 'completed', updatedAt: new Date().toISOString() });
+   912→    }
+   913→    onClose();
+   914→  };
+   915→
+   916→  const certifyCandidate = () => {
+   917→    updateTrainingEnrollment(enrollment.id, { status: 'certified', agencyRemarks: remarks, performanceRating: rating, certificateUrl: '#', certificateGeneratedAt: new Date().toISOString() });
+   918→    notify(enrollment.candidateId, t('training.certification_issued', 'Certification Issued'), t('training.certification_issued_msg', `Your certification for "${enrollment.course?.title}" has been issued!`), 'success');
+   919→    // Notify recruiter about certification
+   920→    const { applications, users } = useAppStore.getState();
+   921→    const relatedApp = applications.find(a => a.candidateId === enrollment.candidateId && a.trainingAgencyId === enrollment.agencyId);
+   922→    if (relatedApp) {
+   923→      const job = useAppStore.getState().jobs.find(j => j.id === relatedApp.jobId);
+   924→      const recruiter = users.find(u => u.id === job?.postedBy);
+   925→      if (recruiter) {
+   926→        notify(recruiter.id, t('training.certificate_issued', 'Certificate Issued'), `${enrollment.candidate?.name} ${t('training.certificate_issued_msg', `has been certified for "${enrollment.course?.title}". VISA process can now be activated.`)}`, 'success');
+   927→      }
+   928→    }
+   929→    onClose();
+   930→  };
+   931→
+   932→  return (
+   933→    <Dialog open={true} onOpenChange={onClose}>
+   934→      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+   935→        <DialogHeader>
+   936→          <DialogTitle>{t('training.manage_enrollment', 'Manage Enrollment')}</DialogTitle>
+   937→          <DialogDescription>{enrollment.candidate?.name} — {enrollment.course?.title}</DialogDescription>
+   938→        </DialogHeader>
+   939→        <div className="space-y-4 mt-2">
+   940→          <div className="bg-gray-50 rounded-lg p-4">
+   941→            <div className="grid grid-cols-2 gap-2 text-sm">
+   942→              <div><span className="text-gray-500">{t('common.name', 'Name')}:</span> <span className="font-medium">{enrollment.candidate?.name}</span></div>
+   943→              <div><span className="text-gray-500">{t('training.passport', 'Passport')}:</span> <span className="font-medium">{enrollment.candidate?.passportNo}</span></div>
+   944→              <div><span className="text-gray-500">{t('common.status', 'Status')}:</span> <Badge className={STATUS_COLORS[enrollment.status]}>{translateText(STATUS_LABELS[enrollment.status], t)}</Badge></div>
+   945→              <div><span className="text-gray-500">{t('training.progress', 'Progress')}:</span> <span className="font-medium">{enrollment.progress}%</span></div>
+   946→              {enrollment.assessmentScore !== undefined && <div><span className="text-gray-500">{t('training.score', 'Score')}:</span> <span className="font-medium">{enrollment.assessmentScore}%</span></div>}
+   947→              <div><span className="text-gray-500">{t('training.enrolled_colon', 'Enrolled')}:</span> <span className="font-medium">{new Date(enrollment.enrolledAt).toLocaleDateString()}</span></div>
+   948→            </div>
+   949→          </div>
+   950→          <div className="space-y-3">
+   951→            <h4 className="font-medium text-sm text-gray-700">{t('common.actions', 'Actions')}:</h4>
+   952→            {enrollment.status === 'pending' && (
+   953→              <div className="space-y-3">
+   954→                <div><Label>{t('training.assign_batch', 'Assign Batch')}</Label><Input value={batch} onChange={e => setBatch(e.target.value)} placeholder={t('training.batch_placeholder', 'e.g. WEL-2025-B2')} className="mt-1" /></div>
+   955→                <div className="flex gap-2">
+   956→                  <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={approveEnrollment}><CheckCircle className="h-4 w-4 mr-2" /> {t('common.approved', 'Approve')}</Button>
+   957→                  <Button variant="destructive" className="flex-1" onClick={rejectEnrollment}>{t('common.rejected', 'Reject')}</Button>
+   958→                </div>
+   959→              </div>
+   960→            )}
+   961→            {enrollment.status === 'approved' && (
+   962→              <Button className="w-full bg-purple-600 hover:bg-purple-700" onClick={startTraining}><GraduationCap className="h-4 w-4 mr-2" /> {t('training.start_training', 'Start Training')}</Button>
+   963→            )}
+   964→            {enrollment.status === 'ongoing' && (
+   965→              <div className="space-y-3">
+   966→                <div><Label>{t('training.agency_remarks', 'Agency Remarks')}</Label><Textarea value={remarks} onChange={e => setRemarks(e.target.value)} placeholder={t('training.performance_notes_placeholder', 'Performance notes...')} className="mt-1" rows={2} /></div>
+   967→                <div><Label>{t('training.performance_rating', 'Performance Rating')}</Label>
+   968→                  <div className="flex gap-1 mt-1">
+   969→                    {Array.from({ length: 5 }).map((_, i) => (
+   970→                      <button key={i} onClick={() => setRating(i + 1)}>
+   971→                        <Star className={`h-6 w-6 ${i < rating ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'} hover:text-yellow-400 transition-colors`} />
+   972→                      </button>
+   973→                    ))}
+   974→                  </div>
+   975→                </div>
+   976→                <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={completeTraining}><CheckCircle className="h-4 w-4 mr-2" /> {t('training.mark_as_completed', 'Mark as Completed')}</Button>
+   977→              </div>
+   978→            )}
+   979→            {enrollment.status === 'completed' && (
+   980→              <div className="space-y-3">
+   981→                <div><Label>{t('training.remarks_optional', 'Remarks (optional)')}</Label><Input value={remarks} onChange={e => setRemarks(e.target.value)} className="mt-1" /></div>
+   982→                <div><Label>{t('training.performance_rating', 'Performance Rating')}</Label>
+   983→                  <div className="flex gap-1 mt-1">
+   984→                    {Array.from({ length: 5 }).map((_, i) => (
+   985→                      <button key={i} onClick={() => setRating(i + 1)}>
+   986→                        <Star className={`h-6 w-6 ${i < rating ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} />
+   987→                      </button>
+   988→                    ))}
+   989→                  </div>
+   990→                </div>
+   991→                <Button className="w-full bg-amber-600 hover:bg-amber-700" onClick={certifyCandidate}><Award className="h-4 w-4 mr-2" /> {t('training.generate_certificate', 'Generate Certificate')}</Button>
+   992→              </div>
+   993→            )}
+   994→            {enrollment.status === 'certified' && (
+   995→              <div className="bg-emerald-50 rounded-lg p-4 text-center">
+   996→                <Award className="h-8 w-8 text-emerald-600 mx-auto mb-2" />
+   997→                <p className="font-medium text-emerald-700">{t('training.certification_issued', 'Certification Issued')}</p>
+   998→                {enrollment.candidateFeedback && (
+   999→                  <div className="mt-3 text-left bg-white rounded-lg p-3">
+  1000→                    <p className="text-xs font-medium text-gray-600 mb-1">{t('training.candidate_feedback', 'Candidate Feedback')}:</p>
+  1001→                    <p className="text-sm text-gray-700">{enrollment.candidateFeedback}</p>
+  1002→                  </div>
+  1003→                )}
+  1004→              </div>
+  1005→            )}
+  1006→            {enrollment.status === 'rejected' && (
+  1007→              <div className="bg-red-50 rounded-lg p-4 text-center"><p className="font-medium text-red-700">{t('training.enrollment_rejected', 'Enrollment Rejected')}</p></div>
+  1008→            )}
+  1009→          </div>
+  1010→        </div>
+  1011→      </DialogContent>
+  1012→    </Dialog>
+  1013→  );
+  1014→}
+  1015→
+  1016→// ===== Edit Course Content & Assessment Dialog =====
+  1017→function EditCourseDialog({ course, onClose }: { course: TrainingCourse; onClose: () => void }) {
+  1018→  const { updateTrainingCourse } = useAppStore();
+  1019→  const { t } = useI18n();
+  1020→  const [modules, setModules] = useState<CourseModule[]>(course.curriculum || []);
+  1021→  const [assessment, setAssessment] = useState<CourseAssessment | null>(course.assessment || null);
+  1022→  const [activeTab, setActiveTab] = useState<'curriculum' | 'assessment'>('curriculum');
+  1023→
+  1024→  const addModule = () => {
+  1025→    const newModule: CourseModule = {
+  1026→      id: 'm' + Date.now(),
+  1027→      title: '',
+  1028→      description: '',
+  1029→      order: modules.length + 1,
+  1030→      lessons: [],
+  1031→    };
+  1032→    setModules([...modules, newModule]);
+  1033→  };
+  1034→
+  1035→  const updateModule = (idx: number, updates: Partial<CourseModule>) => {
+  1036→    const newModules = [...modules];
+  1037→    newModules[idx] = { ...newModules[idx], ...updates };
+  1038→    setModules(newModules);
+  1039→  };
+  1040→
+  1041→  const removeModule = (idx: number) => {
+  1042→    setModules(modules.filter((_, i) => i !== idx));
+  1043→  };
+  1044→
+  1045→  const addLesson = (moduleIdx: number, type: 'video' | 'pdf' | 'assignment') => {
+  1046→    const newLesson: CourseLesson = {
+  1047→      id: 'l' + Date.now(),
+  1048→      title: '',
+  1049→      type,
+  1050→      duration: type === 'video' ? '30 min' : type === 'pdf' ? '15 min' : '60 min',
+  1051→    };
+  1052→    const newModules = [...modules];
+  1053→    newModules[moduleIdx] = {
+  1054→      ...newModules[moduleIdx],
+  1055→      lessons: [...newModules[moduleIdx].lessons, newLesson],
+  1056→    };
+  1057→    setModules(newModules);
+  1058→  };
+  1059→
+  1060→  const updateLesson = (moduleIdx: number, lessonIdx: number, updates: Partial<CourseLesson>) => {
+  1061→    const newModules = [...modules];
+  1062→    newModules[moduleIdx].lessons[lessonIdx] = { ...newModules[moduleIdx].lessons[lessonIdx], ...updates };
+  1063→    setModules(newModules);
+  1064→  };
+  1065→
+  1066→  const removeLesson = (moduleIdx: number, lessonIdx: number) => {
+  1067→    const newModules = [...modules];
+  1068→    newModules[moduleIdx] = { ...newModules[moduleIdx], lessons: newModules[moduleIdx].lessons.filter((_, i) => i !== lessonIdx) };
+  1069→    setModules(newModules);
+  1070→  };
+  1071→
+  1072→  const addQuestion = () => {
+  1073→    const newQ: AssessmentQuestion = {
+  1074→      id: 'q' + Date.now(),
+  1075→      question: '',
+  1076→      options: ['', '', '', ''],
+  1077→      correctAnswer: 0,
+  1078→      marks: 20,
+  1079→    };
+  1080→    setAssessment(prev => prev ? {
+  1081→      ...prev,
+  1082→      questions: [...prev.questions, newQ],
+  1083→    } : {
+  1084→      id: 'as' + Date.now(),
+  1085→      title: `${course.title} Assessment`,
+  1086→      description: t('training.final_assessment', 'Final assessment'),
+  1087→      passMark: 60,
+  1088→      totalMarks: 100,
+  1089→      duration: '60 minutes',
+  1090→      questions: [newQ],
+  1091→    });
+  1092→  };
+  1093→
+  1094→  const updateQuestion = (qIdx: number, updates: Partial<AssessmentQuestion>) => {
+  1095→    if (!assessment) return;
+  1096→    const newQuestions = [...assessment.questions];
+  1097→    newQuestions[qIdx] = { ...newQuestions[qIdx], ...updates };
+  1098→    setAssessment({ ...assessment, questions: newQuestions });
+  1099→  };
+  1100→
+  1101→  const removeQuestion = (qIdx: number) => {
+  1102→    if (!assessment) return;
+  1103→    setAssessment({ ...assessment, questions: assessment.questions.filter((_, i) => i !== qIdx) });
+  1104→  };
+  1105→
+  1106→  const handleSave = () => {
+  1107→    updateTrainingCourse(course.id, { curriculum: modules, assessment: assessment || undefined, updatedAt: new Date().toISOString() });
+  1108→    onClose();
+  1109→  };
+  1110→
+  1111→  return (
+  1112→    <Dialog open={true} onOpenChange={onClose}>
+  1113→      <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
+  1114→        <DialogHeader>
+  1115→          <DialogTitle>{t('training.edit', 'Edit')}: {course.title}</DialogTitle>
+  1116→          <DialogDescription>{t('training.manage_curriculum_assessment', 'Manage curriculum content and assessment')}</DialogDescription>
+  1117→        </DialogHeader>
+  1118→
+  1119→        <div className="flex gap-2 mb-4">
+  1120→          <Button variant={activeTab === 'curriculum' ? 'default' : 'outline'} size="sm" onClick={() => setActiveTab('curriculum')}>
+  1121→            <BookOpen className="h-4 w-4 mr-1" /> {t('training.curriculum', 'Curriculum')}
+  1122→          </Button>
+  1123→          <Button variant={activeTab === 'assessment' ? 'default' : 'outline'} size="sm" onClick={() => setActiveTab('assessment')}>
+  1124→            <ClipboardList className="h-4 w-4 mr-1" /> {t('training.assessment', 'Assessment')}
+  1125→          </Button>
+  1126→        </div>
+  1127→
+  1128→        {activeTab === 'curriculum' && (
+  1129→          <div className="space-y-4">
+  1130→            {modules.map((mod, mi) => (
+  1131→              <div key={mod.id} className="border rounded-xl p-4 space-y-3">
+  1132→                <div className="flex items-center justify-between">
+  1133→                  <Badge variant="outline" className="text-xs">{t('training.module', 'Module')} {mi + 1}</Badge>
+  1134→                  <Button variant="ghost" size="sm" className="text-red-500 h-7" onClick={() => removeModule(mi)}><Trash2 className="h-3 w-3" /></Button>
+  1135→                </div>
+  1136→                <div className="grid grid-cols-2 gap-3">
+  1137→                  <div><Label>{t('training.module_title', 'Module Title')}</Label><Input value={mod.title} onChange={e => updateModule(mi, { title: e.target.value })} placeholder={t('training.module_title_placeholder', 'Module title')} className="mt-1" /></div>
+  1138→                  <div><Label>{t('training.duration', 'Duration')}</Label><Input value={mod.duration || ''} onChange={e => updateModule(mi, { duration: e.target.value })} placeholder={t('training.duration_example', 'e.g. 4 hours')} className="mt-1" /></div>
+  1139→                </div>
+  1140→                <div><Label>{t('training.description', 'Description')}</Label><Input value={mod.description} onChange={e => updateModule(mi, { description: e.target.value })} placeholder={t('training.module_description_placeholder', 'Module description')} className="mt-1" /></div>
+  1141→                
+  1142→                <div className="space-y-2">
+  1143→                  <div className="flex items-center justify-between">
+  1144→                    <Label className="text-sm">{t('training.lessons', 'Lessons')} ({mod.lessons.length})</Label>
+  1145→                    <div className="flex gap-1">
+  1146→                      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => addLesson(mi, 'video')}><Play className="h-3 w-3 mr-1" /> {t('training.video', 'Video')}</Button>
+  1147→                      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => addLesson(mi, 'pdf')}><FileText className="h-3 w-3 mr-1" /> PDF</Button>
+  1148→                      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => addLesson(mi, 'assignment')}><ClipboardList className="h-3 w-3 mr-1" /> {t('training.assignment', 'Assignment')}</Button>
+  1149→                    </div>
+  1150→                  </div>
+  1151→                  {mod.lessons.map((lesson, li) => (
+  1152→                    <div key={lesson.id} className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
+  1153→                      {lesson.type === 'video' && <Play className="h-4 w-4 text-purple-500 shrink-0" />}
+  1154→                      {lesson.type === 'pdf' && <FileText className="h-4 w-4 text-orange-500 shrink-0" />}
+  1155→                      {lesson.type === 'assignment' && <ClipboardList className="h-4 w-4 text-emerald-500 shrink-0" />}
+  1156→                      <Input value={lesson.title} onChange={e => updateLesson(mi, li, { title: e.target.value })} placeholder={t('training.lesson_title_placeholder', 'Lesson title')} className="h-8 text-sm flex-1" />
+  1157→                      {lesson.type === 'video' && <Input value={lesson.url || ''} onChange={e => updateLesson(mi, li, { url: e.target.value })} placeholder={t('training.video_url_placeholder', 'Video URL')} className="h-8 text-sm w-32" />}
+  1158→                      <Input value={lesson.duration || ''} onChange={e => updateLesson(mi, li, { duration: e.target.value })} placeholder={t('training.duration', 'Duration')} className="h-8 text-sm w-20" />
+  1159→                      <Button variant="ghost" size="sm" className="text-red-500 h-7 w-7 p-0" onClick={() => removeLesson(mi, li)}><Trash2 className="h-3 w-3" /></Button>
+  1160→                    </div>
+  1161→                  ))}
+  1162→                </div>
+  1163→              </div>
+  1164→            ))}
+  1165→            <Button variant="outline" className="w-full" onClick={addModule}><PlusCircle className="h-4 w-4 mr-2" /> {t('training.add_module', 'Add Module')}</Button>
+  1166→          </div>
+  1167→        )}
+  1168→
+  1169→        {activeTab === 'assessment' && (
+  1170→          <div className="space-y-4">
+  1171→            {assessment ? (
+  1172→              <>
+  1173→                <div className="grid grid-cols-3 gap-3">
+  1174→                  <div><Label>{t('training.title', 'Title')}</Label><Input value={assessment.title} onChange={e => setAssessment({ ...assessment, title: e.target.value })} className="mt-1" /></div>
+  1175→                  <div><Label>{t('training.pass_mark_percent', 'Pass Mark (%)')}</Label><Input type="number" value={assessment.passMark} onChange={e => setAssessment({ ...assessment, passMark: parseInt(e.target.value) || 0 })} className="mt-1" /></div>
+  1176→                  <div><Label>{t('training.duration', 'Duration')}</Label><Input value={assessment.duration || ''} onChange={e => setAssessment({ ...assessment, duration: e.target.value })} placeholder={t('training.duration_placeholder_assessment', '60 minutes')} className="mt-1" /></div>
+  1177→                </div>
+  1178→                <div><Label>{t('training.description', 'Description')}</Label><Textarea value={assessment.description} onChange={e => setAssessment({ ...assessment, description: e.target.value })} className="mt-1" rows={2} /></div>
+  1179→                
+  1180→                <Separator />
+  1181→                <div className="flex items-center justify-between">
+  1182→                  <Label className="font-semibold">{t('training.questions', 'Questions')} ({assessment.questions.length})</Label>
+  1183→                  <Button size="sm" variant="outline" onClick={addQuestion}><PlusCircle className="h-3 w-3 mr-1" /> {t('training.add_question', 'Add Question')}</Button>
+  1184→                </div>
+  1185→                
+  1186→                {assessment.questions.map((q, qi) => (
+  1187→                  <div key={q.id} className="border rounded-xl p-4 space-y-3">
+  1188→                    <div className="flex items-center justify-between">
+  1189→                      <Badge variant="outline">Q{qi + 1}</Badge>
+  1190→                      <Button variant="ghost" size="sm" className="text-red-500 h-7" onClick={() => removeQuestion(qi)}><Trash2 className="h-3 w-3" /></Button>
+  1191→                    </div>
+  1192→                    <div className="grid grid-cols-4 gap-3">
+  1193→                      <div className="col-span-3"><Label>{t('training.question', 'Question')}</Label><Input value={q.question} onChange={e => updateQuestion(qi, { question: e.target.value })} className="mt-1" placeholder={t('training.enter_question', 'Enter question')} /></div>
+  1194→                      <div><Label>{t('training.marks', 'Marks')}</Label><Input type="number" value={q.marks} onChange={e => updateQuestion(qi, { marks: parseInt(e.target.value) || 0 })} className="mt-1" /></div>
+  1195→                    </div>
+  1196→                    {q.options.map((opt, oi) => (
+  1197→                      <div key={oi} className="flex items-center gap-2">
+  1198→                        <input type="radio" name={`correct-${q.id}`} checked={q.correctAnswer === oi} onChange={() => updateQuestion(qi, { correctAnswer: oi })} className="shrink-0" />
+  1199→                        <Input value={opt} onChange={e => {
+  1200→                          const newOpts = [...q.options];
+  1201→                          newOpts[oi] = e.target.value;
+  1202→                          updateQuestion(qi, { options: newOpts });
+  1203→                        }} placeholder={t('training.option_n', `Option ${oi + 1}`)} className="h-8 text-sm" />
+  1204→                      </div>
+  1205→                    ))}
+  1206→                  </div>
+  1207→                ))}
+  1208→              </>
+  1209→            ) : (
+  1210→              <div className="text-center py-8">
+  1211→                <ClipboardList className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+  1212→                <p className="text-gray-500 mb-4">{t('training.no_assessment_configured_yet', 'No assessment configured yet.')}</p>
+  1213→                <Button onClick={addQuestion}><PlusCircle className="h-4 w-4 mr-2" /> {t('training.create_assessment', 'Create Assessment')}</Button>
+  1214→              </div>
+  1215→            )}
+  1216→          </div>
+  1217→        )}
+  1218→
+  1219→        <div className="flex gap-3 mt-4">
+  1220→          <Button variant="outline" className="flex-1" onClick={onClose}>{t('common.cancel', 'Cancel')}</Button>
+  1221→          <Button className="flex-1 bg-purple-600 hover:bg-purple-700" onClick={handleSave}>{t('training.save_changes', 'Save Changes')}</Button>
+  1222→        </div>
+  1223→      </DialogContent>
+  1224→    </Dialog>
+  1225→  );
+  1226→}
+  1227→
+  1228→// ===== Assign Course Dialog =====
+  1229→function AssignCourseDialog({ assignment, onClose, agencyId, agencyName }: { assignment: TrainingAssignment; onClose: () => void; agencyId: string; agencyName: string }) {
+  1230→  const { getCoursesByAgency, updateTrainingAssignment, addTrainingEnrollment, addNotification } = useAppStore();
+  1231→  const { t } = useI18n();
+  1232→  const courses = getCoursesByAgency(agencyId);
+  1233→  const [selectedCourseId, setSelectedCourseId] = useState('');
+  1234→  const [batch, setBatch] = useState('');
+  1235→  const [startDate, setStartDate] = useState('');
+  1236→  const [endDate, setEndDate] = useState('');
+  1237→
+  1238→  const notify = (userId: string, title: string, message: string, type: 'info' | 'success' | 'warning' = 'info') => {
+  1239→    addNotification({ id: 'n' + Date.now() + Math.random(), userId, title, message, type, read: false, createdAt: new Date().toISOString() });
+  1240→  };
+  1241→
+  1242→  const handleAssign = () => {
+  1243→    if (!selectedCourseId || !batch) return;
+  1244→    const now = new Date().toISOString();
+  1245→    const selectedCourse = courses.find(c => c.id === selectedCourseId);
+  1246→
+  1247→    // 1. Update the TrainingAssignment
+  1248→    updateTrainingAssignment(assignment.id, {
+  1249→      status: 'course_assigned',
+  1250→      assignedCourseId: selectedCourseId,
+  1251→      assignedBatch: batch,
+  1252→      startDate: startDate || undefined,
+  1253→      endDate: endDate || undefined,
+  1254→      updatedAt: now,
+  1255→    });
+  1256→
+  1257→    // 2. Create a TrainingEnrollment
+  1258→    addTrainingEnrollment({
+  1259→      id: 'te' + Date.now(),
+  1260→      courseId: selectedCourseId,
+  1261→      candidateId: assignment.candidateId,
+  1262→      agencyId,
+  1263→      status: 'pending',
+  1264→      enrollmentType: 'recruiter_assigned',
+  1265→      batch,
+  1266→      applicationId: assignment.id,
+  1267→      enrolledAt: now,
+  1268→      progress: 0,
+  1269→      completedLessons: [],
+  1270→      completedModules: [],
+  1271→    });
+  1272→
+  1273→    // 3. Notify candidate
+  1274→    notify(
+  1275→      assignment.candidateId,
+  1276→      t('training.course_assigned', 'Course Assigned'),
+  1277→      t('training.course_assigned_msg', `You have been assigned ${selectedCourse?.title || 'a course'} by ${agencyName}`),
+  1278→      'info'
+  1279→    );
+  1280→
+  1281→    // 4. Notify recruiter
+  1282→    notify(
+  1283→      assignment.recruiterId,
+  1284→      t('training.candidate_assigned_course', 'Candidate Assigned Course'),
+  1285→      t('training.candidate_assigned_course_msg', `${assignment.candidate?.name || 'Candidate'} has been assigned course ${selectedCourse?.title || ''} at ${agencyName}`),
+  1286→      'info'
+  1287→    );
+  1288→
+  1289→    onClose();
+  1290→  };
+  1291→
+  1292→  return (
+  1293→    <Dialog open={true} onOpenChange={onClose}>
+  1294→      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+  1295→        <DialogHeader>
+  1296→          <DialogTitle>{t('training.assign_training_course', 'Assign Training Course')}</DialogTitle>
+  1297→          <DialogDescription>{t('training.assign_course_desc', `Assign a course to ${assignment.candidate?.name || 'this candidate'}`)}</DialogDescription>
+  1298→        </DialogHeader>
+  1299→        <div className="space-y-4 mt-2">
+  1300→          {/* Candidate Info (read-only) */}
+  1301→          <div className="bg-amber-50 rounded-lg p-4">
+  1302→            <div className="grid grid-cols-2 gap-2 text-sm">
+  1303→              <div><span className="text-gray-500">{t('common.name', 'Name')}:</span> <span className="font-medium">{assignment.candidate?.name}</span></div>
+  1304→              <div><span className="text-gray-500">{t('training.passport', 'Passport')}:</span> <span className="font-medium">{assignment.candidate?.passportNo}</span></div>
+  1305→              <div><span className="text-gray-500">{t('training.required_skill', 'Required Skill')}:</span> <span className="font-medium">{assignment.requiredSkill}</span></div>
+  1306→              <div><span className="text-gray-500">{t('training.recruiter', 'Recruiter')}:</span> <span className="font-medium">{assignment.recruiter?.agency || assignment.recruiter?.name}</span></div>
+  1307→              {assignment.deadline && <div className="col-span-2"><span className="text-gray-500">{t('training.deadline', 'Deadline')}:</span> <span className="font-medium">{new Date(assignment.deadline).toLocaleDateString()}</span></div>}
+  1308→            </div>
+  1309→          </div>
+  1310→
+  1311→          <div className="space-y-3">
+  1312→            <div>
+  1313→              <Label>{t('training.select_training_course', 'Select Training Course')} *</Label>
+  1314→              <Select value={selectedCourseId} onValueChange={setSelectedCourseId}>
+  1315→                <SelectTrigger className="mt-1"><SelectValue placeholder={t('training.choose_course', 'Choose a course...')} /></SelectTrigger>
+  1316→                <SelectContent>
+  1317→                  {courses.map(c => (
+  1318→                    <SelectItem key={c.id} value={c.id}>{c.title} ({translateText(c.category, t)} • {translateText(c.level, t)})</SelectItem>
+  1319→                  ))}
+  1320→                </SelectContent>
+  1321→              </Select>
+  1322→              {courses.length === 0 && <p className="text-xs text-yellow-600 mt-1">{t('training.no_courses_available', 'No courses available. Create a course first.')}</p>}
+  1323→            </div>
+  1324→            <div>
+  1325→              <Label>{t('training.assign_batch', 'Assign Batch')} *</Label>
+  1326→              <Input value={batch} onChange={e => setBatch(e.target.value)} placeholder={t('training.batch_placeholder', 'e.g. WEL-2025-B3')} className="mt-1" />
+  1327→            </div>
+  1328→            <div className="grid grid-cols-2 gap-4">
+  1329→              <div>
+  1330→                <Label>{t('training.start_date', 'Start Date')}</Label>
+  1331→                <Input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="mt-1" />
+  1332→              </div>
+  1333→              <div>
+  1334→                <Label>{t('training.end_date', 'End Date')}</Label>
+  1335→                <Input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="mt-1" />
+  1336→              </div>
+  1337→            </div>
+  1338→          </div>
+  1339→
+  1340→          <Button
+  1341→            className="w-full bg-purple-600 hover:bg-purple-700"
+  1342→            onClick={handleAssign}
+  1343→            disabled={!selectedCourseId || !batch}
+  1344→          >
+  1345→            <BookOpen className="h-4 w-4 mr-2" /> {t('training.assign_course', 'Assign Course')}
+  1346→          </Button>
+  1347→        </div>
+  1348→      </DialogContent>
+  1349→    </Dialog>
+  1350→  );
+  1351→}
+  1352→

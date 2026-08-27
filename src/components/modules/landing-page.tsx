@@ -11,12 +11,14 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search, MapPin, Briefcase, Users, ChevronRight, Globe, ArrowRight, TrendingUp, Shield, Zap, GraduationCap, Award, Clock, Building2, Star, Calendar, X, IdCard, Send, Sparkles, ArrowRightLeft, Wallet, Heart, Stethoscope, Video, Pill, FlaskConical, Phone, CreditCard, Plane, DollarSign } from 'lucide-react';
 import type { Job } from '@/lib/types';
+import { useI18n, translateText } from '@/lib/i18n';
 
 export default function LandingPage() {
   const { getFilteredJobs, setCurrentView, setSelectedJobId, setShowAuthDialog, setAuthMode,
           searchQuery, setSearchQuery, filterCategory, setFilterCategory, filterCountry, setFilterCountry,
           filterAgeRange, setFilterAgeRange, currentUser,
           trainingCourses, setSelectedTrainingId } = useAppStore();
+  const { t } = useI18n();
 
   const filteredJobs = getFilteredJobs();
 
@@ -36,16 +38,16 @@ export default function LandingPage() {
   };
 
   const stats = [
-    { label: 'Active Jobs', value: '2,450+', icon: Briefcase },
-    { label: 'Countries', value: '15+', icon: Globe },
-    { label: 'Placed Workers', value: '12,800+', icon: Users },
-    { label: 'Success Rate', value: '94%', icon: TrendingUp },
+    { label: t('landing.stat_active_jobs'), value: '2,450+', icon: Briefcase },
+    { label: t('landing.stat_countries'), value: '15+', icon: Globe },
+    { label: t('landing.stat_placed'), value: '12,800+', icon: Users },
+    { label: t('landing.stat_success_rate'), value: '94%', icon: TrendingUp },
   ];
 
   const features = [
-    { icon: Search, title: 'Smart Job Discovery', desc: 'Find jobs by category, country, and skills with intelligent matching' },
-    { icon: Shield, title: 'Verified Process', desc: 'End-to-end tracking with training validation and certification' },
-    { icon: Zap, title: 'Fast Processing', desc: 'Streamlined workflow from application to deployment' },
+    { icon: Search, title: t('landing.feature_smart_title'), desc: t('landing.feature_smart_desc') },
+    { icon: Shield, title: t('landing.feature_verified_title'), desc: t('landing.feature_verified_desc') },
+    { icon: Zap, title: t('landing.feature_fast_title'), desc: t('landing.feature_fast_desc') },
   ];
 
   return (
@@ -59,23 +61,23 @@ export default function LandingPage() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
           <div className="text-center mb-12">
             <Badge className="mb-4 bg-emerald-500/30 text-emerald-100 border-emerald-400/30 hover:bg-emerald-500/40">
-              Trusted by 12,800+ Workers
+              {t('landing.hero_badge')}
             </Badge>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-              Your Gateway to<br />
-              <span className="text-yellow-300">Global Opportunities</span>
+              {t('landing.hero_title_1')}<br />
+              <span className="text-yellow-300">{t('landing.hero_title_2')}</span>
             </h1>
             <p className="text-lg md:text-xl text-emerald-100 max-w-3xl mx-auto mb-8">
-              Connect with verified overseas employers, get skill-validated training, and manage your entire migration journey — all in one platform.
+              {t('landing.hero_subtitle')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-yellow-400 text-emerald-900 hover:bg-yellow-300 font-semibold text-lg px-8 h-12 shadow-lg"
                 onClick={() => { document.getElementById('jobs-section')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                Browse Jobs <ArrowRight className="ml-2 h-5 w-5" />
+                {t('landing.browse_jobs')} <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
               <Button size="lg" className="bg-white text-emerald-700 hover:bg-gray-100 font-semibold text-lg px-8 h-12 shadow-lg border-2 border-white"
                 onClick={() => { setShowAuthDialog(true); setAuthMode('register'); }}>
-                Register Now
+                {t('landing.register_now')}
               </Button>
             </div>
           </div>
@@ -116,9 +118,9 @@ export default function LandingPage() {
       <section className="py-12 md:py-16 bg-gradient-to-b from-purple-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <Badge className="mb-3 bg-purple-100 text-purple-700">Get Certified, Get Hired</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">Training & Skill Development</h2>
-            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Professional training programs to prepare you for overseas employment. Get certified and boost your job prospects.</p>
+            <Badge className="mb-3 bg-purple-100 text-purple-700">{t('landing.training_badge')}</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">{t('landing.training_title')}</h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">{t('landing.training_subtitle')}</p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -127,18 +129,18 @@ export default function LandingPage() {
                 onClick={() => { setSelectedTrainingId(course.id); setCurrentView('training-detail'); }}>
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary" className="bg-purple-50 text-purple-700 text-xs">{course.category}</Badge>
-                    {course.feesAmount === 0 && <Badge className="bg-emerald-100 text-emerald-700 text-xs">Free</Badge>}
+                    <Badge variant="secondary" className="bg-purple-50 text-purple-700 text-xs">{translateText(course.category, t)}</Badge>
+                    {course.feesAmount === 0 && <Badge className="bg-emerald-100 text-emerald-700 text-xs">{t('common.free')}</Badge>}
                   </div>
                   <h4 className="font-semibold text-sm mb-2 group-hover:text-purple-700 transition-colors line-clamp-2">{course.title}</h4>
                   <div className="space-y-1 text-xs text-gray-500">
                     <div className="flex items-center gap-1"><Building2 className="h-3 w-3" /> {course.agencyName}</div>
                     <div className="flex items-center gap-1"><Clock className="h-3 w-3" /> {course.duration}</div>
-                    <div className="flex items-center gap-1"><Award className="h-3 w-3 text-emerald-500" /> {course.certification ? 'Certified' : 'No Certificate'}</div>
+                    <div className="flex items-center gap-1"><Award className="h-3 w-3 text-emerald-500" /> {course.certification ? t('common.certified') : t('landing.no_certificate')}</div>
                   </div>
                   <div className="mt-3 flex items-center justify-between">
                     <span className={`text-sm font-semibold ${course.feesAmount === 0 ? 'text-emerald-600' : 'text-gray-800'}`}>{course.fees}</span>
-                    <Button size="sm" variant="ghost" className="text-purple-600 h-7 text-xs">Enroll →</Button>
+                    <Button size="sm" variant="ghost" className="text-purple-600 h-7 text-xs">{t('landing.enroll')} →</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -148,7 +150,7 @@ export default function LandingPage() {
           <div className="text-center">
             <Button size="lg" className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-8 h-12"
               onClick={() => setCurrentView('training-listing')}>
-              <GraduationCap className="h-5 w-5 mr-2" /> View All Training Programs
+              <GraduationCap className="h-5 w-5 mr-2" /> {t('landing.view_all_training')}
             </Button>
           </div>
         </div>
@@ -158,8 +160,8 @@ export default function LandingPage() {
       <section id="jobs-section" className="py-12 md:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">Find Your Next Opportunity</h2>
-            <p className="text-gray-600 text-lg">Browse verified overseas jobs across multiple countries and categories</p>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">{t('landing.jobs_title')}</h2>
+            <p className="text-gray-600 text-lg">{t('landing.jobs_subtitle')}</p>
           </div>
 
           {/* Search & Filters */}
@@ -168,7 +170,7 @@ export default function LandingPage() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder="Search jobs by title, description..."
+                  placeholder={t('landing.search_placeholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10 h-11"
@@ -177,52 +179,53 @@ export default function LandingPage() {
               <Select value={filterCategory} onValueChange={setFilterCategory}>
                 <SelectTrigger className="h-11">
                   <Briefcase className="h-4 w-4 mr-2 text-gray-400" />
-                  <SelectValue placeholder="All Categories" />
+                  <SelectValue placeholder={t('landing.all_categories')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem value="all">{t('landing.all_categories')}</SelectItem>
                   {JOB_CATEGORIES.map((cat) => (
-                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                    <SelectItem key={cat} value={cat}>{translateText(cat, t)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <Select value={filterCountry} onValueChange={setFilterCountry}>
                 <SelectTrigger className="h-11">
                   <MapPin className="h-4 w-4 mr-2 text-gray-400" />
-                  <SelectValue placeholder="All Countries" />
+                  <SelectValue placeholder={t('landing.all_countries')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Countries</SelectItem>
+                  <SelectItem value="all">{t('landing.all_countries')}</SelectItem>
                   {COUNTRIES.map((c) => (
-                    <SelectItem key={c} value={c}>{countryFlagsMap[c] || ''} {c}</SelectItem>
+                    <SelectItem key={c} value={c}>{countryFlagsMap[c] || ''} {translateText(c, t)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              <div></div>
             </div>
             <div className="mt-4">
               <AgeRangeFilter value={filterAgeRange} onChange={setFilterAgeRange} />
             </div>
             {(filterCategory || filterCountry || searchQuery || filterAgeRange) && (
               <div className="mt-3 flex items-center gap-2">
-                <span className="text-sm text-gray-500">Filters:</span>
+                <span className="text-sm text-gray-500">{t('landing.filters')}</span>
                 {filterCategory && filterCategory !== 'all' && (
                   <Badge variant="secondary" className="cursor-pointer" onClick={() => setFilterCategory('')}>
-                    {filterCategory} ×
+                    {translateText(filterCategory, t)} ×
                   </Badge>
                 )}
                 {filterCountry && filterCountry !== 'all' && (
                   <Badge variant="secondary" className="cursor-pointer" onClick={() => setFilterCountry('')}>
-                    {filterCountry} ×
+                    {translateText(filterCountry, t)} ×
                   </Badge>
                 )}
                 {filterAgeRange && filterAgeRange !== 'all' && (
                   <Badge variant="secondary" className="cursor-pointer" onClick={() => setFilterAgeRange('')}>
-                    Age: {filterAgeRange} ×
+                    {t('job.age_range')}: {filterAgeRange} ×
                   </Badge>
                 )}
                 <Button variant="ghost" size="sm" className="text-gray-500"
                   onClick={() => { setSearchQuery(''); setFilterCategory(''); setFilterCountry(''); setFilterAgeRange(''); }}>
-                  Clear All
+                  {t('landing.clear_filters')}
                 </Button>
               </div>
             )}
@@ -238,8 +241,8 @@ export default function LandingPage() {
           {filteredJobs.length === 0 && (
             <div className="text-center py-16">
               <Search className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-600">No jobs found</h3>
-              <p className="text-gray-400">Try adjusting your search or filters</p>
+              <h3 className="text-lg font-semibold text-gray-600">{t('landing.no_jobs_found')}</h3>
+              <p className="text-gray-400">{t('landing.try_adjusting')}</p>
             </div>
           )}
         </div>
@@ -250,29 +253,29 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8 items-center">
             <div>
-              <Badge className="mb-3 bg-blue-100 text-blue-700">AI-Optimized Remittance</Badge>
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">Remittance Center</h2>
-              <p className="text-gray-600 text-lg mb-6">Send money home with the best exchange rates. Our AI automatically compares bank rates and selects the optimal channel for maximum savings. Plus, get 2.5% government incentive on inbound transfers.</p>
+              <Badge className="mb-3 bg-blue-100 text-blue-700">{t('landing.remit_ai_badge')}</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">{t('remittance.title')}</h2>
+              <p className="text-gray-600 text-lg mb-6">{t('landing.remit_ai_subtitle')}</p>
               <div className="space-y-3 mb-6">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center"><Sparkles className="h-4 w-4 text-blue-600" /></div>
-                  <span className="text-gray-700">AI Auto-Selects Best Bank Rate</span>
+                  <span className="text-gray-700">{t('landing.remit_ai_feature1')}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center"><Wallet className="h-4 w-4 text-emerald-600" /></div>
-                  <span className="text-gray-700">2.5% Bangladesh Govt Incentive on Inbound</span>
+                  <span className="text-gray-700">{t('landing.remit_ai_feature2')}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center"><Globe className="h-4 w-4 text-purple-600" /></div>
-                  <span className="text-gray-700">International Transfer to Any Country</span>
+                  <span className="text-gray-700">{t('landing.remit_ai_feature3')}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center"><ArrowRightLeft className="h-4 w-4 text-amber-600" /></div>
-                  <span className="text-gray-700">Sender Account & Beneficiary Selection</span>
+                  <span className="text-gray-700">{t('landing.remit_ai_feature4')}</span>
                 </div>
               </div>
               <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 h-12" onClick={() => setCurrentView('remittance-dashboard')}>
-                <Send className="h-5 w-5 mr-2" /> Go to Remittance Center
+                <Send className="h-5 w-5 mr-2" /> {t('landing.go_to_remittance')}
               </Button>
             </div>
             <div className="flex justify-center">
@@ -280,17 +283,17 @@ export default function LandingPage() {
                 <Card className="border-0 shadow-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
                   <CardContent className="p-5">
                     <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2"><Send className="h-6 w-6" /><div><p className="font-bold text-sm">MigrantJobs</p><p className="text-[10px] text-blue-200">Remittance Preview</p></div></div>
-                      <Badge className="bg-white/20 text-white text-[10px]">AI-OPTIMIZED</Badge>
+                      <div className="flex items-center gap-2"><Send className="h-6 w-6" /><div><p className="font-bold text-sm">{t('common.app_name', 'প্রবাসী সেবা')}</p><p className="text-[10px] text-blue-200">{t('landing.remit_preview')}</p></div></div>
+                      <Badge className="bg-white/20 text-white text-[10px]">{t('landing.ai_optimized')}</Badge>
                     </div>
                     <div className="bg-white/10 rounded-xl p-4 space-y-3">
-                      <div className="flex justify-between text-sm"><span className="text-blue-200">Send:</span><span className="font-bold">1,500 SAR</span></div>
-                      <div className="flex justify-between text-sm"><span className="text-blue-200">Rate (AI Best):</span><span className="font-medium">1 SAR = 31.55 BDT</span></div>
-                      <div className="flex justify-between text-sm"><span className="text-blue-200">BDT Amount:</span><span className="font-bold">47,325 BDT</span></div>
-                      <div className="flex justify-between text-sm items-center"><span className="text-blue-200 flex items-center gap-1"><Sparkles className="h-3 w-3 text-yellow-300" />2.5% Incentive:</span><span className="font-bold text-yellow-300">+1,183 BDT</span></div>
-                      <div className="border-t border-white/20 pt-2 flex justify-between"><span className="font-medium">Total Credited:</span><span className="text-lg font-bold text-yellow-300">48,508 BDT</span></div>
+                      <div className="flex justify-between text-sm"><span className="text-blue-200">{t('landing.remit_send')}</span><span className="font-bold">1,500 SAR</span></div>
+                      <div className="flex justify-between text-sm"><span className="text-blue-200">{t('landing.remit_ai_rate')}</span><span className="font-medium">1 SAR = 31.55 BDT</span></div>
+                      <div className="flex justify-between text-sm"><span className="text-blue-200">{t('landing.remit_bdt_amount')}</span><span className="font-bold">47,325 BDT</span></div>
+                      <div className="flex justify-between text-sm items-center"><span className="text-blue-200 flex items-center gap-1"><Sparkles className="h-3 w-3 text-yellow-300" />{t('landing.remit_incentive')}</span><span className="font-bold text-yellow-300">+1,183 BDT</span></div>
+                      <div className="border-t border-white/20 pt-2 flex justify-between"><span className="font-medium">{t('landing.remit_total_credited')}</span><span className="text-lg font-bold text-yellow-300">48,508 BDT</span></div>
                     </div>
-                    <div className="mt-3 text-[10px] text-blue-200 text-center">via Islami Bank Bangladesh (AI Recommended)</div>
+                    <div className="mt-3 text-[10px] text-blue-200 text-center">{t('landing.remit_via_ai')}</div>
                   </CardContent>
                 </Card>
               </div>
@@ -304,25 +307,25 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8 items-center">
             <div>
-              <Badge className="mb-3 bg-emerald-100 text-emerald-700">Official Government Registration</Badge>
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">BMET Registration & Smart Card</h2>
-              <p className="text-gray-600 text-lg mb-6">Apply for your official BMET (Bureau of Manpower, Employment & Training) registration. Get a digital Smart Card with QR code verification — mandatory for overseas employment from Bangladesh.</p>
+              <Badge className="mb-3 bg-emerald-100 text-emerald-700">{t('landing.bmet_badge')}</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">{t('landing.bmet_title')}</h2>
+              <p className="text-gray-600 text-lg mb-6">{t('landing.bmet_subtitle')}</p>
               <div className="space-y-3 mb-6">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center"><IdCard className="h-4 w-4 text-emerald-600" /></div>
-                  <span className="text-gray-700">Digital BMET Smart Card with QR Code</span>
+                  <span className="text-gray-700">{t('landing.bmet_feature1')}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center"><Shield className="h-4 w-4 text-emerald-600" /></div>
-                  <span className="text-gray-700">Admin Verified & Approved Registration</span>
+                  <span className="text-gray-700">{t('landing.bmet_feature2')}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center"><Zap className="h-4 w-4 text-emerald-600" /></div>
-                  <span className="text-gray-700">Online Payment via bKash, Nagad, Rocket, Bank</span>
+                  <span className="text-gray-700">{t('landing.bmet_feature3')}</span>
                 </div>
               </div>
               <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 font-semibold px-8 h-12" onClick={() => setCurrentView('bmet-registration')}>
-                <IdCard className="h-5 w-5 mr-2" /> Apply for BMET Registration
+                <IdCard className="h-5 w-5 mr-2" /> {t('landing.apply_bmet')}
               </Button>
             </div>
             <div className="flex justify-center">
@@ -333,10 +336,10 @@ export default function LandingPage() {
                       <Shield className="h-6 w-6" />
                       <div>
                         <p className="font-bold text-sm">BMET</p>
-                        <p className="text-[10px] text-emerald-200">Smart Card Preview</p>
+                        <p className="text-[10px] text-emerald-200">{t('landing.smart_card_preview')}</p>
                       </div>
                     </div>
-                    <span className="text-[10px] bg-white/20 px-2 py-1 rounded">SMART CARD</span>
+                    <span className="text-[10px] bg-white/20 px-2 py-1 rounded">{t('landing.smart_card')}</span>
                   </div>
                   <div className="bg-white/10 rounded-xl p-4 mb-3">
                     <div className="flex gap-3">
@@ -344,19 +347,19 @@ export default function LandingPage() {
                         <Users className="h-6 w-6 text-white/60" />
                       </div>
                       <div>
-                        <p className="text-xs text-emerald-200">Full Name</p>
+                        <p className="text-xs text-emerald-200">{t('landing.full_name')}</p>
                         <p className="font-bold">Rahim Uddin</p>
-                        <p className="text-xs text-emerald-200 mt-1">Registration ID</p>
+                        <p className="text-xs text-emerald-200 mt-1">{t('landing.registration_id')}</p>
                         <p className="text-sm font-semibold text-yellow-300">BMET-2025-001234</p>
                       </div>
                     </div>
                   </div>
                   <div className="flex justify-between items-end">
                     <div>
-                      <p className="text-[10px] text-emerald-200">Passport</p>
+                      <p className="text-[10px] text-emerald-200">{t('landing.passport_label')}</p>
                       <p className="text-xs font-mono">AB1234567</p>
-                      <p className="text-[10px] text-emerald-200 mt-1">Occupation</p>
-                      <p className="text-xs">Welding</p>
+                      <p className="text-[10px] text-emerald-200 mt-1">{t('landing.occupation_label')}</p>
+                      <p className="text-xs">{translateText('Welding', t)}</p>
                     </div>
                     <div className="text-center">
                       <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center">
@@ -366,7 +369,7 @@ export default function LandingPage() {
                           ))}
                         </div>
                       </div>
-                      <p className="text-[8px] text-emerald-200 mt-1">Scan to Verify</p>
+                      <p className="text-[8px] text-emerald-200 mt-1">{t('landing.scan_to_verify')}</p>
                     </div>
                   </div>
                 </div>
@@ -381,30 +384,30 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8 items-center">
             <div>
-              <Badge className="mb-3 bg-green-100 text-green-700">Government Expatriate Identity</Badge>
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">Probashi Card / প্রবাসী কার্ড</h2>
-              <p className="text-gray-600 text-lg mb-6">Apply for the official Probashi Card — a government-recognized smart identity card for Bangladeshi expatriates. Enjoy fast-track immigration, priority government services, remittance-based benefits, and digital QR code verification.</p>
+              <Badge className="mb-3 bg-green-100 text-green-700">{t('landing.probashi_govt_badge')}</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">{t('landing.probashi_full_title')}</h2>
+              <p className="text-gray-600 text-lg mb-6">{t('landing.probashi_full_subtitle')}</p>
               <div className="space-y-3 mb-6">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><CreditCard className="h-4 w-4 text-green-600" /></div>
-                  <span className="text-gray-700">Smart Digital Card with QR Verification</span>
+                  <span className="text-gray-700">{t('landing.probashi_smart_qr')}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><Plane className="h-4 w-4 text-green-600" /></div>
-                  <span className="text-gray-700">Fast-track Immigration at Airports</span>
+                  <span className="text-gray-700">{t('landing.probashi_fast_track')}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><DollarSign className="h-4 w-4 text-green-600" /></div>
-                  <span className="text-gray-700">Remittance-based Tier Benefits (Standard/Silver/Gold/Platinum)</span>
+                  <span className="text-gray-700">{t('landing.probashi_tier_benefits')}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><Shield className="h-4 w-4 text-green-600" /></div>
-                  <span className="text-gray-700">Security, Welfare & Investment Facilities</span>
+                  <span className="text-gray-700">{t('landing.probashi_security')}</span>
                 </div>
               </div>
               <div className="flex gap-3 flex-wrap">
                 <Button size="lg" className="bg-green-600 hover:bg-green-700 font-semibold px-8 h-12" onClick={() => setCurrentView('probashi-card')}>
-                  <CreditCard className="h-5 w-5 mr-2" /> Apply for Probashi Card
+                  <CreditCard className="h-5 w-5 mr-2" /> {t('probashi.apply')}
                 </Button>
               </div>
             </div>
@@ -429,19 +432,19 @@ export default function LandingPage() {
                         <Users className="h-5 w-5 text-white/60" />
                       </div>
                       <div>
-                        <p className="text-[8px] text-green-200">Name</p>
+                        <p className="text-[8px] text-green-200">{t('landing.probashi_name')}</p>
                         <p className="font-bold text-sm">Rahim Uddin</p>
-                        <p className="text-[8px] text-green-200 mt-1">Card No</p>
+                        <p className="text-[8px] text-green-200 mt-1">{t('landing.probashi_card_no')}</p>
                         <p className="text-xs font-mono text-yellow-300">PC-A3F7-B2C9-D1E5-F4G6</p>
                       </div>
                     </div>
                   </div>
                   <div className="flex justify-between items-end">
                     <div>
-                      <p className="text-[8px] text-green-200">Country</p>
-                      <p className="text-xs">Saudi Arabia</p>
-                      <p className="text-[8px] text-green-200 mt-1">Occupation</p>
-                      <p className="text-xs">Welding</p>
+                      <p className="text-[8px] text-green-200">{t('landing.probashi_country')}</p>
+                      <p className="text-xs">{translateText('Saudi Arabia', t)}</p>
+                      <p className="text-[8px] text-green-200 mt-1">{t('landing.probashi_occupation')}</p>
+                      <p className="text-xs">{translateText('Welding', t)}</p>
                     </div>
                     <div className="text-center">
                       <div className="w-14 h-14 bg-white rounded-lg flex items-center justify-center">
@@ -451,7 +454,7 @@ export default function LandingPage() {
                           ))}
                         </div>
                       </div>
-                      <p className="text-[7px] text-green-200 mt-0.5">SCAN TO VERIFY</p>
+                      <p className="text-[7px] text-green-200 mt-0.5">{t('landing.probashi_scan')}</p>
                     </div>
                   </div>
                   <div className="mt-3 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 h-1.5 rounded-full flex items-center justify-between px-2">
@@ -469,9 +472,9 @@ export default function LandingPage() {
       <section className="py-12 md:py-16 bg-gradient-to-b from-teal-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <Badge className="mb-3 bg-teal-100 text-teal-700 border-teal-200">Digital Healthcare for Migrants</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Healthcare & Telemedicine</h2>
-            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Access quality healthcare from anywhere. Consult verified doctors online, get e-prescriptions, order medicines, and book diagnostic tests — all from your phone.</p>
+            <Badge className="mb-3 bg-teal-100 text-teal-700 border-teal-200">{t('landing.healthcare_digital_badge')}</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">{t('landing.healthcare_title')}</h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">{t('landing.healthcare_subtitle')}</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <Card className="border-teal-100 hover:shadow-lg transition-shadow">
@@ -479,8 +482,8 @@ export default function LandingPage() {
                 <div className="w-14 h-14 bg-teal-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <Video className="h-7 w-7 text-teal-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-2">Video Consultation</h3>
-                <p className="text-sm text-gray-500">Connect with BMDC-verified doctors via video, audio, or chat from anywhere in the world</p>
+                <h3 className="font-semibold text-gray-900 mb-2">{t('landing.healthcare_feature1')}</h3>
+                <p className="text-sm text-gray-500">{t('landing.healthcare_video_desc')}</p>
               </CardContent>
             </Card>
             <Card className="border-teal-100 hover:shadow-lg transition-shadow">
@@ -488,8 +491,8 @@ export default function LandingPage() {
                 <div className="w-14 h-14 bg-cyan-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <Stethoscope className="h-7 w-7 text-cyan-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-2">E-Prescription</h3>
-                <p className="text-sm text-gray-500">Get digital prescriptions with diagnosis, medicine details, dosage instructions, and follow-up schedules</p>
+                <h3 className="font-semibold text-gray-900 mb-2">{t('landing.healthcare_feature2')}</h3>
+                <p className="text-sm text-gray-500">{t('landing.healthcare_presc_desc')}</p>
               </CardContent>
             </Card>
             <Card className="border-teal-100 hover:shadow-lg transition-shadow">
@@ -497,8 +500,8 @@ export default function LandingPage() {
                 <div className="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <Pill className="h-7 w-7 text-emerald-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-2">Medicine Delivery</h3>
-                <p className="text-sm text-gray-500">Order medicines from your prescription and get them delivered to your doorstep with real-time tracking</p>
+                <h3 className="font-semibold text-gray-900 mb-2">{t('landing.healthcare_feature3')}</h3>
+                <p className="text-sm text-gray-500">{t('landing.healthcare_med_desc')}</p>
               </CardContent>
             </Card>
             <Card className="border-teal-100 hover:shadow-lg transition-shadow">
@@ -506,40 +509,40 @@ export default function LandingPage() {
                 <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <FlaskConical className="h-7 w-7 text-blue-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-2">Diagnostic Tests</h3>
-                <p className="text-sm text-gray-500">Book lab tests with home sample collection and receive digital reports — blood tests, diabetes profile, and more</p>
+                <h3 className="font-semibold text-gray-900 mb-2">{t('landing.healthcare_feature4')}</h3>
+                <p className="text-sm text-gray-500">{t('landing.healthcare_diag_desc')}</p>
               </CardContent>
             </Card>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
             <Card className="bg-gradient-to-r from-teal-50 to-cyan-50 border-teal-200">
               <CardContent className="p-6">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Heart className="h-5 w-5 text-teal-600" /> Patient Portal</h3>
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Heart className="h-5 w-5 text-teal-600" /> {t('landing.patient_portal')}</h3>
                 <ul className="space-y-2 text-sm text-gray-600">
-                  <li className="flex items-center gap-2"><Shield className="h-4 w-4 text-teal-500" /> Create health profile with medical history</li>
-                  <li className="flex items-center gap-2"><Users className="h-4 w-4 text-teal-500" /> Add family members and manage their records</li>
-                  <li className="flex items-center gap-2"><Phone className="h-4 w-4 text-teal-500" /> Search doctors by specialty, gender, and availability</li>
-                  <li className="flex items-center gap-2"><Clock className="h-4 w-4 text-teal-500" /> Instant or scheduled consultation booking</li>
-                  <li className="flex items-center gap-2"><Wallet className="h-4 w-4 text-teal-500" /> Pay via bKash, Nagad, Rocket, Card</li>
+                  <li className="flex items-center gap-2"><Shield className="h-4 w-4 text-teal-500" /> {t('landing.patient_benefit1')}</li>
+                  <li className="flex items-center gap-2"><Users className="h-4 w-4 text-teal-500" /> {t('landing.patient_benefit2')}</li>
+                  <li className="flex items-center gap-2"><Phone className="h-4 w-4 text-teal-500" /> {t('landing.patient_benefit3')}</li>
+                  <li className="flex items-center gap-2"><Clock className="h-4 w-4 text-teal-500" /> {t('landing.patient_benefit4')}</li>
+                  <li className="flex items-center gap-2"><Wallet className="h-4 w-4 text-teal-500" /> {t('landing.patient_benefit5')}</li>
                 </ul>
               </CardContent>
             </Card>
             <Card className="bg-gradient-to-r from-cyan-50 to-teal-50 border-teal-200">
               <CardContent className="p-6">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Shield className="h-5 w-5 text-teal-600" /> Doctor & Admin Portal</h3>
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Shield className="h-5 w-5 text-teal-600" /> {t('landing.doctor_admin_portal')}</h3>
                 <ul className="space-y-2 text-sm text-gray-600">
-                  <li className="flex items-center gap-2"><Award className="h-4 w-4 text-teal-500" /> BMDC verification for all registered doctors</li>
-                  <li className="flex items-center gap-2"><Building2 className="h-4 w-4 text-teal-500" /> Doctor approval workflow by platform admin</li>
-                  <li className="flex items-center gap-2"><Zap className="h-4 w-4 text-teal-500" /> Real-time consultation monitoring</li>
-                  <li className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-teal-500" /> Prescription audit and analytics</li>
-                  <li className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-teal-500" /> Revenue analytics and specialty insights</li>
+                  <li className="flex items-center gap-2"><Award className="h-4 w-4 text-teal-500" /> {t('landing.doctor_benefit1')}</li>
+                  <li className="flex items-center gap-2"><Building2 className="h-4 w-4 text-teal-500" /> {t('landing.doctor_benefit2')}</li>
+                  <li className="flex items-center gap-2"><Zap className="h-4 w-4 text-teal-500" /> {t('landing.doctor_benefit3')}</li>
+                  <li className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-teal-500" /> {t('landing.doctor_benefit4')}</li>
+                  <li className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-teal-500" /> {t('landing.doctor_benefit5')}</li>
                 </ul>
               </CardContent>
             </Card>
           </div>
           <div className="text-center mt-8">
             <Button size="lg" className="bg-teal-600 hover:bg-teal-700 font-semibold px-8 h-12" onClick={() => setCurrentView('healthcare-dashboard')}>
-              <Heart className="h-5 w-5 mr-2" /> Access Healthcare Services
+              <Heart className="h-5 w-5 mr-2" /> {t('landing.access_healthcare')}
             </Button>
           </div>
         </div>
@@ -548,16 +551,16 @@ export default function LandingPage() {
       {/* CTA */}
       <section className="py-16 bg-gradient-to-r from-emerald-700 to-teal-800 text-white">
         <div className="max-w-4xl mx-auto text-center px-4">
-          <h2 className="text-3xl font-bold mb-4">Ready to Start Your Journey?</h2>
-          <p className="text-emerald-100 text-lg mb-8">Register today and get matched with verified overseas employers. Your dream job is just a few clicks away.</p>
+          <h2 className="text-3xl font-bold mb-4">{t('landing.cta_title')}</h2>
+          <p className="text-emerald-100 text-lg mb-8">{t('landing.cta_subtitle')}</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" className="bg-yellow-400 text-emerald-900 hover:bg-yellow-300 font-bold px-8 h-12 shadow-lg"
               onClick={() => { setShowAuthDialog(true); setAuthMode('register'); }}>
-              Register as Job Seeker
+              {t('landing.register_seeker')}
             </Button>
             <Button size="lg" className="bg-white text-emerald-700 hover:bg-gray-100 font-bold px-8 h-12 shadow-lg border-2 border-white"
               onClick={() => { setShowAuthDialog(true); setAuthMode('login'); }}>
-              Agency Login
+              {t('landing.agency_login')}
             </Button>
           </div>
         </div>
@@ -566,7 +569,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="bg-gray-900 text-gray-400 py-8">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-sm">Migrant Workforce Management Platform — Empowering Global Employment</p>
+          <p className="text-sm">{t('landing.footer_text')}</p>
         </div>
       </footer>
     </div>
@@ -574,6 +577,7 @@ export default function LandingPage() {
 }
 
 function AgeRangeFilter({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { t } = useI18n();
   const [sliderValue, setSliderValue] = useState<[number, number]>([18, 65]);
 
   const handleSliderChange = (vals: number[]) => {
@@ -602,7 +606,7 @@ function AgeRangeFilter({ value, onChange }: { value: string; onChange: (v: stri
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <Calendar className="h-4 w-4 text-gray-400" />
-        <span className="text-sm text-gray-500">Age Range:</span>
+        <span className="text-sm text-gray-500">{t('job.age_range')}:</span>
         <div className="flex gap-1 flex-wrap">
           {AGE_RANGES.map(ar => (
             <button
@@ -644,6 +648,7 @@ function AgeRangeFilter({ value, onChange }: { value: string; onChange: (v: stri
 }
 
 function JobCard({ job, onApply, onClick }: { job: Job; onApply: (id: string) => void; onClick: (id: string) => void }) {
+  const { t } = useI18n();
   const flag = countryFlagsMap[job.country] || '';
   const filledPercent = Math.round((job.filledCount / job.requiredCount) * 100);
 
@@ -653,7 +658,7 @@ function JobCard({ job, onApply, onClick }: { job: Job; onApply: (id: string) =>
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <Badge variant="secondary" className="bg-emerald-50 text-emerald-700 text-xs">{job.category}</Badge>
+              <Badge variant="secondary" className="bg-emerald-50 text-emerald-700 text-xs">{translateText(job.category, t)}</Badge>
               <span className="text-xs text-gray-500" suppressHydrationWarning>{new Date(job.createdAt).toLocaleDateString()}</span>
             </div>
             <h3 className="font-semibold text-gray-900 group-hover:text-emerald-700 transition-colors line-clamp-1">{job.title}</h3>
@@ -664,7 +669,7 @@ function JobCard({ job, onApply, onClick }: { job: Job; onApply: (id: string) =>
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-sm text-gray-600">
             <MapPin className="h-4 w-4 text-emerald-500" />
-            <span>{flag} {job.country}</span>
+            <span>{flag} {translateText(job.country, t)}</span>
           </div>
           {job.salary && (
             <div className="flex items-center gap-2 text-sm font-medium text-gray-800">
@@ -673,12 +678,12 @@ function JobCard({ job, onApply, onClick }: { job: Job; onApply: (id: string) =>
           )}
           <div className="flex items-center gap-2 text-sm text-gray-600">
             <Users className="h-4 w-4 text-gray-400" />
-            <span>{job.filledCount}/{job.requiredCount} filled</span>
+            <span>{job.filledCount}/{job.requiredCount} {t('landing.filled')}</span>
           </div>
           {(job.ageMin || job.ageMax) && (
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <Calendar className="h-4 w-4 text-gray-400" />
-              <span>Age: {job.ageMin || '18'}-{job.ageMax || '65'}</span>
+              <span>{t('job.age_range')}: {job.ageMin || '18'}-{job.ageMax || '65'}</span>
             </div>
           )}
           <div className="w-full bg-gray-100 rounded-full h-2">
@@ -689,7 +694,7 @@ function JobCard({ job, onApply, onClick }: { job: Job; onApply: (id: string) =>
       <CardFooter className="pt-0">
         <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white" size="sm"
           onClick={(e) => { e.stopPropagation(); onApply(job.id); }}>
-          View & Apply <ChevronRight className="ml-1 h-4 w-4" />
+          {t('landing.view_apply')} <ChevronRight className="ml-1 h-4 w-4" />
         </Button>
       </CardFooter>
     </Card>

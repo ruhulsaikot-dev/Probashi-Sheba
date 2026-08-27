@@ -16,10 +16,12 @@ import {
 } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { useI18n, translateText } from '@/lib/i18n';
 
 export default function TrainingDetailPage() {
   const { selectedTrainingId, getTrainingCourseById, currentUser, setShowAuthDialog, setAuthMode, setCurrentView,
           addTrainingEnrollment, addNotification, updateTrainingCourse, trainingEnrollments, updateTrainingEnrollment } = useAppStore();
+  const { t } = useI18n();
   const [showEnrollConfirm, setShowEnrollConfirm] = useState(false);
   const [expandedModules, setExpandedModules] = useState<string[]>([]);
   const [activeLesson, setActiveLesson] = useState<{ moduleId: string; lessonId: string } | null>(null);
@@ -74,8 +76,8 @@ export default function TrainingDetailPage() {
     addNotification({
       id: 'n' + Date.now(),
       userId: currentUser.id,
-      title: 'Enrollment Confirmed',
-      message: `You have been enrolled in "${course.title}". Your enrollment is pending approval.`,
+      title: t('training.enrollment_confirmed', 'Enrollment Confirmed'),
+      message: t('training.enrollment_confirmed_msg', `You have been enrolled in "${course.title}". Your enrollment is pending approval.`),
       type: 'success',
       read: false,
       createdAt: new Date().toISOString(),
@@ -83,8 +85,8 @@ export default function TrainingDetailPage() {
     addNotification({
       id: 'na' + Date.now(),
       userId: course.agencyId,
-      title: 'New Enrollment',
-      message: `${currentUser.name} has enrolled in your course "${course.title}".`,
+      title: t('training.new_enrollment', 'New Enrollment'),
+      message: `${currentUser.name} ${t('training.has_enrolled_in', 'has enrolled in your course')} "${course.title}".`,
       type: 'info',
       read: false,
       createdAt: new Date().toISOString(),
@@ -134,8 +136,8 @@ export default function TrainingDetailPage() {
       addNotification({
         id: 'n' + Date.now(),
         userId: currentUser!.id,
-        title: 'Assessment Passed!',
-        message: `Congratulations! You passed the assessment for "${course.title}" with ${scorePercent}%.`,
+        title: t('training.assessment_passed', 'Assessment Passed!'),
+        message: t('training.assessment_passed_msg', `Congratulations! You passed the assessment for "${course.title}" with ${scorePercent}%.`),
         type: 'success',
         read: false,
         createdAt: new Date().toISOString(),
@@ -156,8 +158,8 @@ export default function TrainingDetailPage() {
     addNotification({
       id: 'n' + Date.now(),
       userId: currentUser!.id,
-      title: 'Certificate Generated',
-      message: `Your certificate for "${course.title}" has been generated!`,
+      title: t('training.certificate_generated', 'Certificate Generated'),
+      message: t('training.certificate_generated_msg', `Your certificate for "${course.title}" has been generated!`),
       type: 'success',
       read: false,
       createdAt: now.toISOString(),
@@ -173,16 +175,16 @@ export default function TrainingDetailPage() {
   return (
     <div className="max-w-6xl mx-auto">
       <Button variant="ghost" className="mb-4" onClick={() => setCurrentView('training-listing')}>
-        <ArrowLeft className="h-4 w-4 mr-2" /> Back to Training
+        <ArrowLeft className="h-4 w-4 mr-2" /> {t('training.back_to_training', 'Back to Training')}
       </Button>
 
       {/* ===== A. Header Section ===== */}
       <div className="bg-gradient-to-r from-purple-700 to-violet-800 rounded-2xl p-6 md:p-8 text-white mb-6">
         <div className="flex items-start gap-3 mb-3 flex-wrap">
-          <Badge className="bg-white/20 text-white border-white/30">{course.category}</Badge>
+          <Badge className="bg-white/20 text-white border-white/30">{translateText(course.category, t)}</Badge>
           <ModeBadge mode={course.mode} light />
-          <Badge className={levelClass}>{course.level}</Badge>
-          {course.featured && <Badge className="bg-yellow-400 text-yellow-900">⭐ Featured</Badge>}
+          <Badge className={levelClass}>{translateText(course.level, t)}</Badge>
+          {course.featured && <Badge className="bg-yellow-400 text-yellow-900">{t('training.featured_badge', '⭐ Featured')}</Badge>}
         </div>
         <h1 className="text-2xl md:text-3xl font-bold mb-3">{course.title}</h1>
         <div className="flex flex-wrap items-center gap-4 text-purple-100 text-sm mb-4">
@@ -201,16 +203,16 @@ export default function TrainingDetailPage() {
         </div>
         {isEnrolledActive ? (
           <Button className="bg-white text-purple-800 hover:bg-purple-50 font-semibold" onClick={() => setActiveLesson(null)}>
-            Continue Learning ({enrollment.progress}% Complete)
+            {t('training.continue_learning', 'Continue Learning')} ({enrollment.progress}% {t('training.complete', 'Complete')})
           </Button>
         ) : alreadyEnrolled ? (
           <div className="bg-white/20 rounded-lg px-4 py-2 inline-block">
             <CheckCircle2 className="h-5 w-5 inline mr-2" />
-            <span className="font-medium">Enrolled - Status: {enrollment.status}</span>
+            <span className="font-medium">{t('training.enrolled_status', 'Enrolled - Status')}: {translateText(enrollment.status, t)}</span>
           </div>
         ) : (
           <Button className="bg-white text-purple-800 hover:bg-purple-50 font-semibold text-lg px-8 h-12" onClick={handleEnrollClick}>
-            Enroll Now
+            {t('training.enroll_now', 'Enroll Now')}
           </Button>
         )}
       </div>
@@ -229,7 +231,7 @@ export default function TrainingDetailPage() {
                 <CardContent className="p-6">
                   <div className="flex items-center gap-2 mb-4">
                     <Button variant="ghost" size="sm" onClick={() => setActiveLesson(null)}>
-                      <ArrowLeft className="h-4 w-4 mr-1" /> Back to Curriculum
+                      <ArrowLeft className="h-4 w-4 mr-1" /> {t('training.back_to_curriculum', 'Back to Curriculum')}
                     </Button>
                     <Badge variant="outline" className="text-xs">{modData.title}</Badge>
                   </div>
@@ -245,8 +247,8 @@ export default function TrainingDetailPage() {
                       <div className="bg-gray-900 rounded-xl aspect-video flex items-center justify-center">
                         <div className="text-center text-white">
                           <Play className="h-16 w-16 mx-auto mb-3 text-white/60" />
-                          <p className="text-white/80">Video: {lesson.title}</p>
-                          <p className="text-white/50 text-sm mt-1">Duration: {lesson.duration}</p>
+                          <p className="text-white/80">{t('training.video', 'Video')}: {lesson.title}</p>
+                          <p className="text-white/50 text-sm mt-1">{t('training.duration', 'Duration')}: {lesson.duration}</p>
                           {lesson.url && <p className="text-purple-400 text-xs mt-2">URL: {lesson.url}</p>}
                         </div>
                       </div>
@@ -255,9 +257,9 @@ export default function TrainingDetailPage() {
                       <div className="bg-orange-50 border border-orange-200 rounded-xl p-8 text-center">
                         <FileText className="h-12 w-12 text-orange-400 mx-auto mb-3" />
                         <h4 className="font-semibold text-orange-800">{lesson.title}</h4>
-                        <p className="text-orange-600 text-sm mt-1">PDF Material • {lesson.duration}</p>
+                        <p className="text-orange-600 text-sm mt-1">{t('training.pdf_material', 'PDF Material')} • {lesson.duration}</p>
                         <Button variant="outline" className="mt-3 border-orange-300 text-orange-700 hover:bg-orange-100">
-                          <Download className="h-4 w-4 mr-2" /> Download PDF
+                          <Download className="h-4 w-4 mr-2" /> {t('training.download_pdf', 'Download PDF')}
                         </Button>
                       </div>
                     )}
@@ -265,23 +267,23 @@ export default function TrainingDetailPage() {
                       <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-8">
                         <ClipboardList className="h-12 w-12 text-emerald-400 mx-auto mb-3" />
                         <h4 className="font-semibold text-emerald-800 text-center">{lesson.title}</h4>
-                        <p className="text-emerald-600 text-sm mt-2 text-center">Assignment • Estimated: {lesson.duration}</p>
+                        <p className="text-emerald-600 text-sm mt-2 text-center">{t('training.assignment', 'Assignment')} • {t('training.estimated', 'Estimated')}: {lesson.duration}</p>
                         <div className="mt-4 bg-white rounded-lg p-4">
-                          <p className="text-sm text-gray-600">Complete the assignment for this lesson. Take your time and ensure quality work.</p>
+                          <p className="text-sm text-gray-600">{t('training.assignment_instruction', 'Complete the assignment for this lesson. Take your time and ensure quality work.')}</p>
                         </div>
-                        <Button className="mt-4 bg-emerald-600 hover:bg-emerald-700 w-full">Submit Assignment</Button>
+                        <Button className="mt-4 bg-emerald-600 hover:bg-emerald-700 w-full">{t('training.submit_assignment', 'Submit Assignment')}</Button>
                       </div>
                     )}
                   </div>
                   {!isCompleted && (
                     <Button className="w-full bg-purple-600 hover:bg-purple-700" onClick={() => markLessonComplete(lesson.id, modData.id)}>
-                      <CheckCircle2 className="h-4 w-4 mr-2" /> Mark as Complete
+                      <CheckCircle2 className="h-4 w-4 mr-2" /> {t('training.mark_as_complete', 'Mark as Complete')}
                     </Button>
                   )}
                   {isCompleted && (
                     <div className="bg-emerald-50 rounded-lg p-4 text-center">
                       <CheckCircle2 className="h-6 w-6 text-emerald-600 mx-auto mb-2" />
-                      <p className="font-medium text-emerald-700">Lesson Completed</p>
+                      <p className="font-medium text-emerald-700">{t('training.lesson_completed', 'Lesson Completed')}</p>
                     </div>
                   )}
                 </CardContent>
@@ -298,12 +300,12 @@ export default function TrainingDetailPage() {
                   <h3 className="text-lg font-semibold">{course.assessment.title}</h3>
                 </div>
                 <p className="text-sm text-gray-500 mb-1">{course.assessment.description}</p>
-                <p className="text-xs text-gray-400 mb-4">Pass Mark: {course.assessment.passMark}% • Duration: {course.assessment.duration} • Total: {course.assessment.totalMarks} marks</p>
+                <p className="text-xs text-gray-400 mb-4">{t('training.pass_mark', 'Pass Mark')}: {course.assessment.passMark}% • {t('training.duration', 'Duration')}: {course.assessment.duration} • {t('training.total', 'Total')}: {course.assessment.totalMarks} {t('training.marks', 'marks')}</p>
                 <Separator className="mb-4" />
                 <div className="space-y-6">
                   {course.assessment.questions.map((q, idx) => (
                     <div key={q.id} className="space-y-3">
-                      <p className="font-medium"><span className="text-purple-600">Q{idx + 1}.</span> {q.question} <span className="text-xs text-gray-400">({q.marks} marks)</span></p>
+                      <p className="font-medium"><span className="text-purple-600">Q{idx + 1}.</span> {q.question} <span className="text-xs text-gray-400">({q.marks} {t('training.marks', 'marks')})</span></p>
                       <RadioGroup value={assessmentAnswers[q.id]?.toString()} onValueChange={(v) => setAssessmentAnswers(prev => ({ ...prev, [q.id]: parseInt(v) }))}>
                         {q.options.map((opt, oi) => (
                           <div key={oi} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50">
@@ -318,7 +320,7 @@ export default function TrainingDetailPage() {
                 <Button className="w-full mt-6 bg-amber-600 hover:bg-amber-700"
                   onClick={submitAssessment}
                   disabled={Object.keys(assessmentAnswers).length < course.assessment.questions.length}>
-                  Submit Assessment ({Object.keys(assessmentAnswers).length}/{course.assessment.questions.length} answered)
+                  {t('training.submit_assessment', 'Submit Assessment')} ({Object.keys(assessmentAnswers).length}/{course.assessment.questions.length} {t('training.answered', 'answered')})
                 </Button>
               </CardContent>
             </Card>
@@ -331,23 +333,23 @@ export default function TrainingDetailPage() {
                 {assessmentResult.passed ? (
                   <>
                     <Trophy className="h-16 w-16 text-emerald-500 mx-auto mb-4" />
-                    <h3 className="text-2xl font-bold text-emerald-700 mb-2">Congratulations! You Passed!</h3>
-                    <p className="text-lg text-gray-600">Your Score: <span className="font-bold text-emerald-600">{assessmentResult.score}%</span></p>
-                    <p className="text-sm text-gray-500 mt-2">You have successfully completed all modules and passed the assessment.</p>
+                    <h3 className="text-2xl font-bold text-emerald-700 mb-2">{t('training.congratulations_passed', 'Congratulations! You Passed!')}</h3>
+                    <p className="text-lg text-gray-600">{t('training.your_score', 'Your Score')}: <span className="font-bold text-emerald-600">{assessmentResult.score}%</span></p>
+                    <p className="text-sm text-gray-500 mt-2">{t('training.all_modules_passed', 'You have successfully completed all modules and passed the assessment.')}</p>
                     {enrollment?.status !== 'certified' && (
                       <Button className="mt-4 bg-purple-600 hover:bg-purple-700" onClick={generateCertificate}>
-                        <Award className="h-4 w-4 mr-2" /> Generate Certificate
+                        <Award className="h-4 w-4 mr-2" /> {t('training.generate_certificate', 'Generate Certificate')}
                       </Button>
                     )}
                   </>
                 ) : (
                   <>
                     <AlertCircle className="h-16 w-16 text-red-400 mx-auto mb-4" />
-                    <h3 className="text-2xl font-bold text-red-600 mb-2">You did not pass</h3>
-                    <p className="text-lg text-gray-600">Your Score: <span className="font-bold text-red-600">{assessmentResult.score}%</span></p>
-                    <p className="text-sm text-gray-500 mt-2">Pass mark: {course.assessment?.passMark}%. Try again after reviewing the materials.</p>
+                    <h3 className="text-2xl font-bold text-red-600 mb-2">{t('training.did_not_pass', 'You did not pass')}</h3>
+                    <p className="text-lg text-gray-600">{t('training.your_score', 'Your Score')}: <span className="font-bold text-red-600">{assessmentResult.score}%</span></p>
+                    <p className="text-sm text-gray-500 mt-2">{t('training.pass_mark', 'Pass mark')}: {course.assessment?.passMark}%. {t('training.try_again', 'Try again after reviewing the materials.')}</p>
                     <Button variant="outline" className="mt-4" onClick={() => { setAssessmentResult(null); setAssessmentAnswers({}); setShowAssessment(false); }}>
-                      Back to Curriculum
+                      {t('training.back_to_curriculum', 'Back to Curriculum')}
                     </Button>
                   </>
                 )}
@@ -359,7 +361,7 @@ export default function TrainingDetailPage() {
           {!activeLesson && !showAssessment && (
             <Card className="border-0 shadow-sm">
               <CardContent className="p-6">
-                <h3 className="font-semibold text-lg mb-4 flex items-center gap-2"><BookOpen className="h-5 w-5 text-purple-500" /> Curriculum</h3>
+                <h3 className="font-semibold text-lg mb-4 flex items-center gap-2"><BookOpen className="h-5 w-5 text-purple-500" /> {t('training.curriculum', 'Curriculum')}</h3>
                 <div className="space-y-2">
                   {course.curriculum.map((module, mi) => {
                     const isExpanded = expandedModules.includes(module.id);
@@ -379,7 +381,7 @@ export default function TrainingDetailPage() {
                             </div>
                             <div>
                               <p className="font-medium text-gray-900">{module.title}</p>
-                              <p className="text-xs text-gray-500">{module.lessons.length} lessons • {module.duration || ''}</p>
+                              <p className="text-xs text-gray-500">{module.lessons.length} {t('training.lessons', 'lessons')} • {module.duration || ''}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
@@ -429,10 +431,10 @@ export default function TrainingDetailPage() {
                 {isEnrolledActive && allModulesComplete && hasAssessment && !assessmentResult && (
                   <div className="mt-6 p-4 bg-amber-50 rounded-xl border border-amber-200 text-center">
                     <Trophy className="h-8 w-8 text-amber-500 mx-auto mb-2" />
-                    <h4 className="font-semibold text-amber-800">Ready for Assessment!</h4>
-                    <p className="text-sm text-amber-600 mb-3">You have completed all modules. Take the assessment to earn your certification.</p>
+                    <h4 className="font-semibold text-amber-800">{t('training.ready_for_assessment', 'Ready for Assessment!')}</h4>
+                    <p className="text-sm text-amber-600 mb-3">{t('training.all_modules_complete_desc', 'You have completed all modules. Take the assessment to earn your certification.')}</p>
                     <Button className="bg-amber-600 hover:bg-amber-700" onClick={() => setShowAssessment(true)}>
-                      Start Assessment
+                      {t('training.start_assessment', 'Start Assessment')}
                     </Button>
                   </div>
                 )}
@@ -441,8 +443,8 @@ export default function TrainingDetailPage() {
                 {enrollment?.status === 'certified' && (
                   <div className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200 text-center">
                     <Award className="h-8 w-8 text-emerald-500 mx-auto mb-2" />
-                    <h4 className="font-semibold text-emerald-800">Certified!</h4>
-                    <p className="text-sm text-emerald-600 mb-3">You have earned your certification for this course.</p>
+                    <h4 className="font-semibold text-emerald-800">{t('training.certified', 'Certified!')}</h4>
+                    <p className="text-sm text-emerald-600 mb-3">{t('training.certification_earned', 'You have earned your certification for this course.')}</p>
                     <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => {
                       if (!certificateId) {
                         setCertificateId(`CERT-${course.id.replace('tc', '')}-${enrollment?.id.replace('te', '') || '000'}-${new Date().getFullYear()}`);
@@ -450,7 +452,7 @@ export default function TrainingDetailPage() {
                       }
                       setShowCertificate(true);
                     }}>
-                      <Download className="h-4 w-4 mr-2" /> View Certificate
+                      <Download className="h-4 w-4 mr-2" /> {t('training.view_certificate', 'View Certificate')}
                     </Button>
                   </div>
                 )}
@@ -463,14 +465,14 @@ export default function TrainingDetailPage() {
             <>
               <Card className="border-0 shadow-sm">
                 <CardContent className="p-6">
-                  <h3 className="font-semibold text-lg mb-3 flex items-center gap-2"><BookOpen className="h-5 w-5 text-purple-500" /> Course Description</h3>
+                  <h3 className="font-semibold text-lg mb-3 flex items-center gap-2"><BookOpen className="h-5 w-5 text-purple-500" /> {t('training.course_description', 'Course Description')}</h3>
                   <p className="text-gray-600 leading-relaxed">{course.description}</p>
                 </CardContent>
               </Card>
 
               <Card className="border-0 shadow-sm">
                 <CardContent className="p-6">
-                  <h3 className="font-semibold text-lg mb-3">Skills You Will Learn</h3>
+                  <h3 className="font-semibold text-lg mb-3">{t('training.skills_you_will_learn', 'Skills You Will Learn')}</h3>
                   <div className="flex flex-wrap gap-2">
                     {course.skills.map((s: string) => (
                       <Badge key={s} variant="secondary" className="bg-purple-50 text-purple-700">{s}</Badge>
@@ -481,18 +483,18 @@ export default function TrainingDetailPage() {
 
               <Card className="border-0 shadow-sm">
                 <CardContent className="p-6">
-                  <h3 className="font-semibold text-lg mb-4">Schedule & Trainer</h3>
+                  <h3 className="font-semibold text-lg mb-4">{t('training.schedule_and_trainer', 'Schedule & Trainer')}</h3>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {course.schedule && (
                       <div className="flex items-start gap-3">
                         <Calendar className="h-5 w-5 text-purple-500 mt-0.5" />
-                        <div><p className="font-medium text-sm">Schedule</p><p className="text-sm text-gray-600">{course.schedule}</p></div>
+                        <div><p className="font-medium text-sm">{t('training.schedule', 'Schedule')}</p><p className="text-sm text-gray-600">{course.schedule}</p></div>
                       </div>
                     )}
                     {course.trainerInfo && (
                       <div className="flex items-start gap-3">
                         <User className="h-5 w-5 text-purple-500 mt-0.5" />
-                        <div><p className="font-medium text-sm">Trainer</p><p className="text-sm text-gray-600">{course.trainerInfo}</p></div>
+                        <div><p className="font-medium text-sm">{t('training.trainer', 'Trainer')}</p><p className="text-sm text-gray-600">{course.trainerInfo}</p></div>
                       </div>
                     )}
                   </div>
@@ -506,23 +508,23 @@ export default function TrainingDetailPage() {
         <div className="space-y-4">
           <Card className="border-0 shadow-sm sticky top-20">
             <CardContent className="p-6 space-y-4">
-              <h3 className="font-semibold text-lg">Course Details</h3>
+              <h3 className="font-semibold text-lg">{t('training.course_details', 'Course Details')}</h3>
               <Separator />
               <div className="space-y-3">
-                <DetailRow icon={Clock} label="Duration" value={course.duration} />
-                <DetailRow icon={modeIcon} label="Mode" value={course.mode} />
-                <DetailRow icon={MapPin} label="Location" value={course.location} />
-                <DetailRow icon={Users} label="Seats Left" value={`${seatsLeft} of ${course.seatCapacity}`} highlight={seatsLeft < 5} />
-                <DetailRow icon={CreditCard} label="Fees" value={course.fees} highlight={course.feesAmount === 0} />
-                {course.certification && <DetailRow icon={Award} label="Certification" value={course.certificationDetails || 'Yes'} />}
-                <DetailRow icon={BookOpen} label="Eligibility" value={course.qualifications} />
-                {course.destinationCountry && <DetailRow icon={Globe} label="Target Country" value={`${countryFlagsMap[course.destinationCountry]} ${course.destinationCountry}`} />}
-                <DetailRow icon={Star} label="Level" value={course.level} />
+                <DetailRow icon={Clock} label={t('training.duration', 'Duration')} value={course.duration} />
+                <DetailRow icon={modeIcon} label={t('training.mode', 'Mode')} value={translateText(course.mode, t)} />
+                <DetailRow icon={MapPin} label={t('training.location', 'Location')} value={course.location} />
+                <DetailRow icon={Users} label={t('training.seats_left', 'Seats Left')} value={`${seatsLeft} ${t('training.of', 'of')} ${course.seatCapacity}`} highlight={seatsLeft < 5} />
+                <DetailRow icon={CreditCard} label={t('training.fees', 'Fees')} value={course.fees} highlight={course.feesAmount === 0} />
+                {course.certification && <DetailRow icon={Award} label={t('training.certification', 'Certification')} value={course.certificationDetails || t('common.yes', 'Yes')} />}
+                <DetailRow icon={BookOpen} label={t('training.eligibility', 'Eligibility')} value={course.qualifications} />
+                {course.destinationCountry && <DetailRow icon={Globe} label={t('training.target_country', 'Target Country')} value={`${countryFlagsMap[course.destinationCountry]} ${course.destinationCountry}`} />}
+                <DetailRow icon={Star} label={t('training.level', 'Level')} value={translateText(course.level, t)} />
               </div>
 
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-gray-500">
-                  <span>Seats Filled</span>
+                  <span>{t('training.seats_filled', 'Seats Filled')}</span>
                   <span>{course.seatsFilled}/{course.seatCapacity}</span>
                 </div>
                 <div className="w-full bg-gray-100 rounded-full h-2.5">
@@ -537,30 +539,30 @@ export default function TrainingDetailPage() {
               {isEnrolledActive ? (
                 <div className="space-y-3">
                   <div className="bg-purple-50 rounded-lg p-3 text-center">
-                    <p className="text-sm font-medium text-purple-700">Your Progress</p>
+                    <p className="text-sm font-medium text-purple-700">{t('training.your_progress', 'Your Progress')}</p>
                     <p className="text-2xl font-bold text-purple-800">{enrollment.progress}%</p>
                   </div>
                   <Progress value={enrollment.progress} className="h-2" />
-                  <p className="text-xs text-gray-500 text-center">{enrollment.completedLessons.length} of {course.curriculum.reduce((a, m) => a + m.lessons.length, 0)} lessons completed</p>
+                  <p className="text-xs text-gray-500 text-center">{enrollment.completedLessons.length} {t('training.of', 'of')} {course.curriculum.reduce((a, m) => a + m.lessons.length, 0)} {t('training.lessons_completed', 'lessons completed')}</p>
                 </div>
               ) : alreadyEnrolled ? (
                 <div className="bg-purple-50 rounded-lg p-4 text-center">
                   <CheckCircle2 className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                  <p className="font-medium text-purple-700">Already Enrolled</p>
-                  <p className="text-sm text-purple-600">Status: {enrollment.status}</p>
+                  <p className="font-medium text-purple-700">{t('training.already_enrolled', 'Already Enrolled')}</p>
+                  <p className="text-sm text-purple-600">{t('common.status', 'Status')}: {translateText(enrollment.status, t)}</p>
                 </div>
               ) : seatsLeft <= 0 ? (
                 <div className="bg-red-50 rounded-lg p-4 text-center">
-                  <p className="font-medium text-red-700">No Seats Available</p>
+                  <p className="font-medium text-red-700">{t('training.no_seats_available', 'No Seats Available')}</p>
                 </div>
               ) : (
                 <Button className="w-full bg-purple-600 hover:bg-purple-700 h-12 text-lg" onClick={handleEnrollClick}>
-                  Enroll Now
+                  {t('training.enroll_now', 'Enroll Now')}
                 </Button>
               )}
 
               {!currentUser && (
-                <p className="text-xs text-center text-gray-400">You need to register or login before enrolling</p>
+                <p className="text-xs text-center text-gray-400">{t('training.login_to_enroll', 'You need to register or login before enrolling')}</p>
               )}
             </CardContent>
           </Card>
@@ -571,17 +573,17 @@ export default function TrainingDetailPage() {
       <Dialog open={showEnrollConfirm} onOpenChange={setShowEnrollConfirm}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Confirm Enrollment</DialogTitle>
-            <DialogDescription>You are about to enroll in the following training program.</DialogDescription>
+            <DialogTitle>{t('training.confirm_enrollment', 'Confirm Enrollment')}</DialogTitle>
+            <DialogDescription>{t('training.confirm_enrollment_desc', 'You are about to enroll in the following training program.')}</DialogDescription>
           </DialogHeader>
           <div className="bg-purple-50 rounded-lg p-4 mb-4">
             <h4 className="font-semibold text-purple-900">{course.title}</h4>
-            <p className="text-sm text-purple-700 mt-1">{course.agencyName} • {course.duration} • {course.mode}</p>
-            <p className="text-sm text-purple-600 mt-1">Fees: <span className="font-semibold">{course.fees}</span></p>
+            <p className="text-sm text-purple-700 mt-1">{course.agencyName} • {course.duration} • {translateText(course.mode, t)}</p>
+            <p className="text-sm text-purple-600 mt-1">{t('training.fees', 'Fees')}: <span className="font-semibold">{course.fees}</span></p>
           </div>
           <div className="flex gap-3">
-            <Button variant="outline" className="flex-1" onClick={() => setShowEnrollConfirm(false)}>Cancel</Button>
-            <Button className="flex-1 bg-purple-600 hover:bg-purple-700" onClick={confirmEnrollment}>Confirm Enrollment</Button>
+            <Button variant="outline" className="flex-1" onClick={() => setShowEnrollConfirm(false)}>{t('common.cancel', 'Cancel')}</Button>
+            <Button className="flex-1 bg-purple-600 hover:bg-purple-700" onClick={confirmEnrollment}>{t('training.confirm_enrollment_btn', 'Confirm Enrollment')}</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -590,33 +592,33 @@ export default function TrainingDetailPage() {
       <Dialog open={showCertificate} onOpenChange={setShowCertificate}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Certificate of Completion</DialogTitle>
-            <DialogDescription>Your verified certificate for this course.</DialogDescription>
+            <DialogTitle>{t('training.certificate_of_completion', 'Certificate of Completion')}</DialogTitle>
+            <DialogDescription>{t('training.certificate_desc', 'Your verified certificate for this course.')}</DialogDescription>
           </DialogHeader>
           <div className="border-4 border-double border-purple-300 rounded-xl p-8 text-center bg-gradient-to-b from-purple-50 to-white">
             <div className="mb-4">
               <Award className="h-12 w-12 text-purple-500 mx-auto" />
             </div>
-            <p className="text-sm text-gray-500 uppercase tracking-widest mb-2">Certificate of Completion</p>
+            <p className="text-sm text-gray-500 uppercase tracking-widest mb-2">{t('training.certificate_of_completion', 'Certificate of Completion')}</p>
             <h3 className="text-2xl font-bold text-gray-900 mb-1">{course.title}</h3>
             <p className="text-purple-600 font-medium mb-4">{course.agencyName}</p>
             <Separator className="my-4" />
-            <p className="text-sm text-gray-500 mb-1">This is to certify that</p>
-            <p className="text-xl font-bold text-gray-900 mb-1">{currentUser?.name || 'Candidate'}</p>
-            <p className="text-sm text-gray-500 mb-4">has successfully completed the course</p>
+            <p className="text-sm text-gray-500 mb-1">{t('training.certify_that', 'This is to certify that')}</p>
+            <p className="text-xl font-bold text-gray-900 mb-1">{currentUser?.name || t('training.candidate', 'Candidate')}</p>
+            <p className="text-sm text-gray-500 mb-4">{t('training.has_completed_course', 'has successfully completed the course')}</p>
             <div className="flex justify-center gap-8 text-sm text-gray-500">
-              <div><span className="font-medium text-gray-700">Score:</span> {enrollment?.assessmentScore || 100}%</div>
-              <div><span className="font-medium text-gray-700">Date:</span> {certificateDate}</div>
+              <div><span className="font-medium text-gray-700">{t('training.score', 'Score')}:</span> {enrollment?.assessmentScore || 100}%</div>
+              <div><span className="font-medium text-gray-700">{t('common.date', 'Date')}:</span> {certificateDate}</div>
             </div>
             <div className="mt-3">
-              <p className="text-xs text-gray-400">Certificate ID: {certificateId}</p>
+              <p className="text-xs text-gray-400">{t('training.certificate_id', 'Certificate ID')}: {certificateId}</p>
             </div>
             <div className="mt-6 flex gap-3 justify-center">
               <Button variant="outline" className="border-purple-300 text-purple-700">
-                <Download className="h-4 w-4 mr-2" /> Download Certificate
+                <Download className="h-4 w-4 mr-2" /> {t('training.download_certificate', 'Download Certificate')}
               </Button>
               <Button variant="outline" className="border-gray-300 text-gray-600">
-                Share Certificate
+                {t('training.share_certificate', 'Share Certificate')}
               </Button>
             </div>
           </div>
@@ -639,6 +641,7 @@ function DetailRow({ icon: Icon, label, value, highlight }: { icon: any; label: 
 }
 
 function ModeBadge({ mode, light }: { mode: string; light?: boolean }) {
+  const { t } = useI18n();
   const config: Record<string, { bg: string; text: string; icon: any }> = {
     Online: { bg: light ? 'bg-blue-500/20' : 'bg-blue-50', text: light ? 'text-blue-100' : 'text-blue-700', icon: Wifi },
     Offline: { bg: light ? 'bg-orange-500/20' : 'bg-orange-50', text: light ? 'text-orange-100' : 'text-orange-700', icon: Building2 },
@@ -646,5 +649,5 @@ function ModeBadge({ mode, light }: { mode: string; light?: boolean }) {
   };
   const c = config[mode] || config.Offline;
   const Icon = c.icon;
-  return <Badge variant="secondary" className={`${c.bg} ${c.text} text-xs`}><Icon className="h-3 w-3 mr-1" /> {mode}</Badge>;
+  return <Badge variant="secondary" className={`${c.bg} ${c.text} text-xs`}><Icon className="h-3 w-3 mr-1" /> {translateText(mode, t)}</Badge>;
 }

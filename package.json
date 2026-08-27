@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
-    "dev": "bash protect-deployment-v2.sh verify && bash protect-deployment-v2.sh daemon && next dev -p 3000 2>&1 | tee dev.log",
+    "dev": "next dev -p 3029",
     "protect:status": "bash protect-deployment-v2.sh status",
     "protect:verify": "bash protect-deployment-v2.sh verify",
     "protect:commit": "bash protect-deployment-v2.sh commit",

@@ -1,0 +1,502 @@
+     1→  1001→      <div className="flex items-center justify-between">
+     2→  1002→        <h3 className="font-semibold text-gray-900">Pending Doctor Approvals</h3>
+     3→  1003→        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">{pendingDoctors.length} pending</Badge>
+     4→  1004→      </div>
+     5→  1005→
+     6→  1006→      {pendingDoctors.length === 0 ? (
+     7→  1007→        <Card>
+     8→  1008→          <CardContent className="flex flex-col items-center py-12 text-gray-400">
+     9→  1009→            <CheckCircle2 className="h-10 w-10 mb-3 opacity-50" />
+    10→  1010→            <p className="font-medium">No pending approvals</p>
+    11→  1011→            <p className="text-sm">All doctor applications have been reviewed</p>
+    12→  1012→          </CardContent>
+    13→  1013→        </Card>
+    14→  1014→      ) : (
+    15→  1015→        <div className="space-y-3">
+    16→  1016→          {pendingDoctors.map(d => (
+    17→  1017→            <Card key={d.id} className="hover:shadow-sm transition-shadow">
+    18→  1018→              <CardContent className="p-4">
+    19→  1019→                <div className="flex items-start justify-between">
+    20→  1020→                  <div className="flex items-start gap-3">
+    21→  1021→                    <div className="p-2.5 bg-gray-100 rounded-xl">
+    22→  1022→                      <Stethoscope className="h-5 w-5 text-gray-600" />
+    23→  1023→                    </div>
+    24→  1024→                    <div>
+    25→  1025→                      <div className="flex items-center gap-2">
+    26→  1026→                        <p className="font-medium text-sm">{d.name}</p>
+    27→  1027→                        <Badge variant="outline" className={`text-[9px] px-1.5 py-0 ${d.status === 'bmdc_verified' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-yellow-100 text-yellow-700 border-yellow-200'}`}>
+    28→  1028→                          {d.status === 'bmdc_verified' ? 'BMDC Verified' : 'Pending Verification'}
+    29→  1029→                        </Badge>
+    30→  1030→                      </div>
+    31→  1031→                      <p className="text-xs text-gray-500">{d.specialty}</p>
+    32→  1032→                      <p className="text-xs text-gray-400">{d.qualifications}</p>
+    33→  1033→                      <div className="flex items-center gap-3 mt-1 text-xs text-gray-400">
+    34→  1034→                        <span className="flex items-center gap-1"><Award className="h-3 w-3" /> BMDC: {d.bmdcNumber}</span>
+    35→  1035→                        <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {d.experience} yrs</span>
+    36→  1036→                        <span className="flex items-center gap-1"><CreditCard className="h-3 w-3" /> BDT {d.consultationFee}</span>
+    37→  1037→                      </div>
+    38→  1038→                      <div className="flex items-center gap-2 mt-1 text-xs text-gray-400">
+    39→  1039→                        <span className="flex items-center gap-1"><Globe className="h-3 w-3" /> {d.email}</span>
+    40→  1040→                        <span className="flex items-center gap-1"><PhoneCall className="h-3 w-3" /> {d.phone}</span>
+    41→  1041→                      </div>
+    42→  1042→                      {d.verifiedAt && (
+    43→  1043→                        <p className="text-[10px] text-green-600 mt-1 flex items-center gap-1">
+    44→  1044→                          <Shield className="h-3 w-3" /> BMDC verified on {new Date(d.verifiedAt).toLocaleDateString()}
+    45→  1045→                        </p>
+    46→  1046→                      )}
+    47→  1047→                    </div>
+    48→  1048→                  </div>
+    49→  1049→                  <div className="flex gap-2 shrink-0">
+    50→  1050→                    <Button size="sm" className="bg-teal-600 hover:bg-teal-700 h-8" onClick={() => handleApprove(d)}>
+    51→  1051→                      <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Approve
+    52→  1052→                    </Button>
+    53→  1053→                    <Button size="sm" variant="outline" className="h-8 border-red-200 text-red-600 hover:bg-red-50" onClick={() => handleReject(d)}>
+    54→  1054→                      <XCircle className="h-3.5 w-3.5 mr-1" /> Reject
+    55→  1055→                    </Button>
+    56→  1056→                  </div>
+    57→  1057→                </div>
+    58→  1058→              </CardContent>
+    59→  1059→            </Card>
+    60→  1060→          ))}
+    61→  1061→        </div>
+    62→  1062→      )}
+    63→  1063→
+    64→  1064→      {/* Active Doctors Summary */}
+    65→  1065→      <Separator />
+    66→  1066→      <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+    67→  1067→        <CheckCircle2 className="h-4 w-4 text-green-500" /> Active Doctors
+    68→  1068→        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">{doctors.filter(d => d.status === 'active').length}</Badge>
+    69→  1069→      </h3>
+    70→  1070→      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-64 overflow-y-auto">
+    71→  1071→        {doctors.filter(d => d.status === 'active').map(d => (
+    72→  1072→          <div key={d.id} className="flex items-center gap-3 p-2.5 bg-gray-50 rounded-lg">
+    73→  1073→            <div className="p-1.5 bg-teal-100 rounded"><Stethoscope className="h-3.5 w-3.5 text-teal-600" /></div>
+    74→  1074→            <div className="min-w-0">
+    75→  1075→              <p className="text-sm font-medium truncate">{d.name}</p>
+    76→  1076→              <p className="text-xs text-gray-500">{d.specialty}</p>
+    77→  1077→            </div>
+    78→  1078→            <span className={`ml-auto w-2.5 h-2.5 rounded-full shrink-0 ${doctorOnlineStatus[d.onlineStatus].dot}`} />
+    79→  1079→          </div>
+    80→  1080→        ))}
+    81→  1081→      </div>
+    82→  1082→    </div>
+    83→  1083→  );
+    84→  1084→}
+    85→  1085→
+    86→  1086→function ConsultationMonitoringTab() {
+    87→  1087→  const { consultations } = useAppStore();
+    88→  1088→  const [statusFilter, setStatusFilter] = useState('all');
+    89→  1089→  const [typeFilter, setTypeFilter] = useState('all');
+    90→  1090→  const [doctorFilter, setDoctorFilter] = useState('all');
+    91→  1091→
+    92→  1092→  const doctorNames = useMemo(() => [...new Set(consultations.map(c => c.doctorName))], [consultations]);
+    93→  1093→
+    94→  1094→  const filtered = useMemo(() => {
+    95→  1095→    let result = [...consultations].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    96→  1096→    if (statusFilter !== 'all') result = result.filter(c => c.status === statusFilter);
+    97→  1097→    if (typeFilter !== 'all') result = result.filter(c => c.type === typeFilter);
+    98→  1098→    if (doctorFilter !== 'all') result = result.filter(c => c.doctorName === doctorFilter);
+    99→  1099→    return result;
+   100→  1100→  }, [consultations, statusFilter, typeFilter, doctorFilter]);
+   101→  1101→
+   102→  1102→  return (
+   103→  1103→    <div className="space-y-4">
+   104→  1104→      <div className="flex flex-col sm:flex-row gap-3">
+   105→  1105→        <Select value={statusFilter} onValueChange={setStatusFilter}>
+   106→  1106→          <SelectTrigger className="w-full sm:w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
+   107→  1107→          <SelectContent>
+   108→  1108→            <SelectItem value="all">All Status</SelectItem>
+   109→  1109→            <SelectItem value="queued">Queued</SelectItem>
+   110→  1110→            <SelectItem value="in_progress">In Progress</SelectItem>
+   111→  1111→            <SelectItem value="completed">Completed</SelectItem>
+   112→  1112→            <SelectItem value="cancelled">Cancelled</SelectItem>
+   113→  1113→          </SelectContent>
+   114→  1114→        </Select>
+   115→  1115→        <Select value={typeFilter} onValueChange={setTypeFilter}>
+   116→  1116→          <SelectTrigger className="w-full sm:w-[140px]"><SelectValue placeholder="Type" /></SelectTrigger>
+   117→  1117→          <SelectContent>
+   118→  1118→            <SelectItem value="all">All Types</SelectItem>
+   119→  1119→            <SelectItem value="video">Video</SelectItem>
+   120→  1120→            <SelectItem value="audio">Audio</SelectItem>
+   121→  1121→            <SelectItem value="chat">Chat</SelectItem>
+   122→  1122→          </SelectContent>
+   123→  1123→        </Select>
+   124→  1124→        <Select value={doctorFilter} onValueChange={setDoctorFilter}>
+   125→  1125→          <SelectTrigger className="w-full sm:w-[200px]"><SelectValue placeholder="Doctor" /></SelectTrigger>
+   126→  1126→          <SelectContent>
+   127→  1127→            <SelectItem value="all">All Doctors</SelectItem>
+   128→  1128→            {doctorNames.map(n => <SelectItem key={n} value={n}>{n}</SelectItem>)}
+   129→  1129→          </SelectContent>
+   130→  1130→        </Select>
+   131→  1131→      </div>
+   132→  1132→
+   133→  1133→      {filtered.length === 0 ? (
+   134→  1134→        <Card>
+   135→  1135→          <CardContent className="flex flex-col items-center py-12 text-gray-400">
+   136→  1136→            <Eye className="h-10 w-10 mb-3 opacity-50" />
+   137→  1137→            <p className="font-medium">No consultations match filters</p>
+   138→  1138→          </CardContent>
+   139→  1139→        </Card>
+   140→  1140→      ) : (
+   141→  1141→        <div className="space-y-3 max-h-[500px] overflow-y-auto">
+   142→  1142→          {filtered.map(c => {
+   143→  1143→            const cfg = consultationStatusConfig[c.status];
+   144→  1144→            return (
+   145→  1145→              <Card key={c.id} className="hover:shadow-sm transition-shadow">
+   146→  1146→                <CardContent className="p-4">
+   147→  1147→                  <div className="flex items-start justify-between">
+   148→  1148→                    <div className="flex items-start gap-3">
+   149→  1149→                      <div className="p-2 bg-teal-50 rounded-lg"><ConsultationTypeIcon type={c.type} /></div>
+   150→  1150→                      <div>
+   151→  1151→                        <div className="flex items-center gap-2">
+   152→  1152→                          <p className="font-medium text-sm">{c.patientName}</p>
+   153→  1153→                          {c.familyMemberName && <span className="text-xs text-purple-600">(for {c.familyMemberName})</span>}
+   154→  1154→                        </div>
+   155→  1155→                        <p className="text-xs text-gray-500">{c.doctorName} - {c.doctorSpecialty}</p>
+   156→  1156→                        <p className="text-xs text-gray-400 mt-0.5 max-w-xs truncate">{c.symptoms}</p>
+   157→  1157→                      </div>
+   158→  1158→                    </div>
+   159→  1159→                    <div className="text-right shrink-0">
+   160→  1160→                      <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${cfg.color}`}>{cfg.label}</Badge>
+   161→  1161→                      <p className="text-xs text-gray-500 mt-1">BDT {c.fee}</p>
+   162→  1162→                      <p className="text-[10px] text-gray-400">{c.paymentStatus}</p>
+   163→  1163→                    </div>
+   164→  1164→                  </div>
+   165→  1165→                  <div className="flex items-center gap-3 text-xs text-gray-400 mt-2 pt-2 border-t border-gray-100">
+   166→  1166→                    <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(c.createdAt).toLocaleDateString()}</span>
+   167→  1167→                    <span className="flex items-center gap-1"><CreditCard className="h-3 w-3" /> {c.paymentMethod}</span>
+   168→  1168→                    {c.isInstant && <Badge variant="secondary" className="text-[9px] px-1 py-0">Instant</Badge>}
+   169→  1169→                  </div>
+   170→  1170→                </CardContent>
+   171→  1171→              </Card>
+   172→  1172→            );
+   173→  1173→          })}
+   174→  1174→        </div>
+   175→  1175→      )}
+   176→  1176→    </div>
+   177→  1177→  );
+   178→  1178→}
+   179→  1179→
+   180→  1180→function PrescriptionAuditTab() {
+   181→  1181→  const { prescriptions } = useAppStore();
+   182→  1182→
+   183→  1183→  return (
+   184→  1184→    <div className="space-y-4">
+   185→  1185→      <div className="flex items-center justify-between">
+   186→  1186→        <h3 className="font-semibold text-gray-900">All Prescriptions</h3>
+   187→  1187→        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">{prescriptions.length} total</Badge>
+   188→  1188→      </div>
+   189→  1189→
+   190→  1190→      {prescriptions.length === 0 ? (
+   191→  1191→        <Card>
+   192→  1192→          <CardContent className="flex flex-col items-center py-12 text-gray-400">
+   193→  1193→            <FileText className="h-10 w-10 mb-3 opacity-50" />
+   194→  1194→            <p className="font-medium">No prescriptions</p>
+   195→  1195→          </CardContent>
+   196→  1196→        </Card>
+   197→  1197→      ) : (
+   198→  1198→        <div className="space-y-3 max-h-[500px] overflow-y-auto">
+   199→  1199→          {prescriptions.map(p => (
+   200→  1200→            <Card key={p.id} className="hover:shadow-sm transition-shadow">
+   201→  1201→              <CardContent className="p-4">
+   202→  1202→                <div className="flex items-start justify-between mb-2">
+   203→  1203→                  <div>
+   204→  1204→                    <p className="font-medium text-sm">{p.patientName}</p>
+   205→  1205→                    <p className="text-xs text-gray-500">{p.doctorName} - {p.doctorSpecialty}</p>
+   206→  1206→                  </div>
+   207→  1207→                  <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${p.status === 'active' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-gray-100 text-gray-800 border-gray-200'}`}>
+   208→  1208→                    {p.status}
+   209→  1209→                  </Badge>
+   210→  1210→                </div>
+   211→  1211→                <div className="bg-gray-50 rounded p-2 mb-2">
+   212→  1212→                  <p className="text-xs font-medium text-gray-700">Diagnosis: <span className="font-normal">{p.diagnosis}</span></p>
+   213→  1213→                  <div className="flex flex-wrap gap-1 mt-1">
+   214→  1214→                    {p.medicines.map((m, i) => (
+   215→  1215→                      <Badge key={i} variant="secondary" className="text-[10px] px-1.5 py-0">{m.name} {m.dosage}</Badge>
+   216→  1216→                    ))}
+   217→  1217→                  </div>
+   218→  1218→                </div>
+   219→  1219→                <div className="flex items-center justify-between text-xs text-gray-400">
+   220→  1220→                  <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(p.createdAt).toLocaleDateString()}</span>
+   221→  1221→                  {p.followUpDate && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Follow-up: {p.followUpDate}</span>}
+   222→  1222→                </div>
+   223→  1223→              </CardContent>
+   224→  1224→            </Card>
+   225→  1225→          ))}
+   226→  1226→        </div>
+   227→  1227→      )}
+   228→  1228→    </div>
+   229→  1229→  );
+   230→  1230→}
+   231→  1231→
+   232→  1232→function AnalyticsTab() {
+   233→  1233→  const { consultations, prescriptions, medicineOrders, diagnosticTests, doctors } = useAppStore();
+   234→  1234→
+   235→  1235→  const specialtyConsultationCounts = useMemo(() => {
+   236→  1236→    const map: Record<string, number> = {};
+   237→  1237→    consultations.forEach(c => {
+   238→  1238→      map[c.doctorSpecialty] = (map[c.doctorSpecialty] || 0) + 1;
+   239→  1239→    });
+   240→  1240→    return Object.entries(map).sort((a, b) => b[1] - a[1]);
+   241→  1241→  }, [consultations]);
+   242→  1242→
+   243→  1243→  const revenueBySpecialty = useMemo(() => {
+   244→  1244→    const map: Record<string, number> = {};
+   245→  1245→    consultations.filter(c => c.paymentStatus === 'paid').forEach(c => {
+   246→  1246→      map[c.doctorSpecialty] = (map[c.doctorSpecialty] || 0) + c.fee;
+   247→  1247→    });
+   248→  1248→    return Object.entries(map).sort((a, b) => b[1] - a[1]);
+   249→  1249→  }, [consultations]);
+   250→  1250→
+   251→  1251→  const medicineOrderStats = useMemo(() => ({
+   252→  1252→    total: medicineOrders.length,
+   253→  1253→    totalValue: medicineOrders.reduce((s, o) => s + o.totalAmount, 0),
+   254→  1254→    delivered: medicineOrders.filter(o => o.status === 'delivered').length,
+   255→  1255→    processing: medicineOrders.filter(o => o.status !== 'delivered' && o.status !== 'cancelled').length,
+   256→  1256→  }), [medicineOrders]);
+   257→  1257→
+   258→  1258→  const diagnosticTestStats = useMemo(() => ({
+   259→  1259→    total: diagnosticTests.length,
+   260→  1260→    reportReady: diagnosticTests.filter(t => t.status === 'report_ready').length,
+   261→  1261→    totalRevenue: diagnosticTests.reduce((s, t) => s + t.fee, 0),
+   262→  1262→    byCategory: [...new Set(diagnosticTests.map(t => t.testCategory))].map(cat => ({
+   263→  1263→      category: cat,
+   264→  1264→      count: diagnosticTests.filter(t => t.testCategory === cat).length,
+   265→  1265→    })),
+   266→  1266→  }), [diagnosticTests]);
+   267→  1267→
+   268→  1268→  const totalConsultationRevenue = consultations.filter(c => c.paymentStatus === 'paid').reduce((s, c) => s + c.fee, 0);
+   269→  1269→
+   270→  1270→  return (
+   271→  1271→    <div className="space-y-6">
+   272→  1272→      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+   273→  1273→        <StatCard title="Consultation Revenue" value={`BDT ${totalConsultationRevenue.toLocaleString()}`} subtitle="Total paid" icon={DollarSign} color="bg-teal-100 text-teal-600" />
+   274→  1274→        <StatCard title="Avg Fee" value={`BDT ${consultations.length > 0 ? Math.round(totalConsultationRevenue / consultations.length) : 0}`} subtitle="Per consultation" icon={TrendingUp} color="bg-cyan-100 text-cyan-600" />
+   275→  1275→        <StatCard title="Medicine Revenue" value={`BDT ${medicineOrderStats.totalValue.toLocaleString()}`} subtitle={`${medicineOrderStats.total} orders`} icon={Pill} color="bg-purple-100 text-purple-600" />
+   276→  1276→        <StatCard title="Lab Revenue" value={`BDT ${diagnosticTestStats.totalRevenue.toLocaleString()}`} subtitle={`${diagnosticTestStats.total} tests`} icon={FlaskConical} color="bg-amber-100 text-amber-600" />
+   277→  1277→      </div>
+   278→  1278→
+   279→  1279→      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+   280→  1280→        <Card>
+   281→  1281→          <CardHeader className="pb-3"><CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4 text-teal-600" /> Consultations by Specialty</CardTitle></CardHeader>
+   282→  1282→          <CardContent>
+   283→  1283→            <div className="space-y-2">
+   284→  1284→              {specialtyConsultationCounts.map(([spec, count]) => (
+   285→  1285→                <div key={spec} className="flex items-center justify-between">
+   286→  1286→                  <span className="text-sm text-gray-700">{spec}</span>
+   287→  1287→                  <div className="flex items-center gap-2">
+   288→  1288→                    <div className="w-24 bg-gray-100 rounded-full h-2">
+   289→  1289→                      <div className="bg-teal-500 h-2 rounded-full" style={{ width: `${(count / Math.max(...specialtyConsultationCounts.map(([, c]) => c))) * 100}%` }} />
+   290→  1290→                    </div>
+   291→  1291→                    <span className="text-xs font-medium text-gray-600 w-6">{count}</span>
+   292→  1292→                  </div>
+   293→  1293→                </div>
+   294→  1294→              ))}
+   295→  1295→            </div>
+   296→  1296→          </CardContent>
+   297→  1297→        </Card>
+   298→  1298→
+   299→  1299→        <Card>
+   300→  1300→          <CardHeader className="pb-3"><CardTitle className="text-base flex items-center gap-2"><DollarSign className="h-4 w-4 text-cyan-600" /> Revenue by Specialty</CardTitle></CardHeader>
+   301→  1301→          <CardContent>
+   302→  1302→            <div className="space-y-2">
+   303→  1303→              {revenueBySpecialty.map(([spec, rev]) => (
+   304→  1304→                <div key={spec} className="flex items-center justify-between">
+   305→  1305→                  <span className="text-sm text-gray-700">{spec}</span>
+   306→  1306→                  <div className="flex items-center gap-2">
+   307→  1307→                    <div className="w-24 bg-gray-100 rounded-full h-2">
+   308→  1308→                      <div className="bg-cyan-500 h-2 rounded-full" style={{ width: `${(rev / Math.max(...revenueBySpecialty.map(([, r]) => r))) * 100}%` }} />
+   309→  1309→                    </div>
+   310→  1310→                    <span className="text-xs font-medium text-gray-600 w-20 text-right">BDT {rev.toLocaleString()}</span>
+   311→  1311→                  </div>
+   312→  1312→                </div>
+   313→  1313→              ))}
+   314→  1314→            </div>
+   315→  1315→          </CardContent>
+   316→  1316→        </Card>
+   317→  1317→      </div>
+   318→  1318→
+   319→  1319→      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+   320→  1320→        <Card>
+   321→  1321→          <CardHeader className="pb-3"><CardTitle className="text-base flex items-center gap-2"><Pill className="h-4 w-4 text-purple-600" /> Medicine Order Stats</CardTitle></CardHeader>
+   322→  1322→          <CardContent>
+   323→  1323→            <div className="grid grid-cols-2 gap-3">
+   324→  1324→              <div className="text-center p-3 bg-purple-50 rounded-lg">
+   325→  1325→                <p className="text-lg font-bold text-purple-700">{medicineOrderStats.total}</p>
+   326→  1326→                <p className="text-xs text-purple-600">Total Orders</p>
+   327→  1327→              </div>
+   328→  1328→              <div className="text-center p-3 bg-green-50 rounded-lg">
+   329→  1329→                <p className="text-lg font-bold text-green-700">{medicineOrderStats.delivered}</p>
+   330→  1330→                <p className="text-xs text-green-600">Delivered</p>
+   331→  1331→              </div>
+   332→  1332→              <div className="text-center p-3 bg-blue-50 rounded-lg">
+   333→  1333→                <p className="text-lg font-bold text-blue-700">{medicineOrderStats.processing}</p>
+   334→  1334→                <p className="text-xs text-blue-600">In Progress</p>
+   335→  1335→              </div>
+   336→  1336→              <div className="text-center p-3 bg-amber-50 rounded-lg">
+   337→  1337→                <p className="text-lg font-bold text-amber-700">BDT {medicineOrderStats.totalValue.toLocaleString()}</p>
+   338→  1338→                <p className="text-xs text-amber-600">Total Value</p>
+   339→  1339→              </div>
+   340→  1340→            </div>
+   341→  1341→          </CardContent>
+   342→  1342→        </Card>
+   343→  1343→
+   344→  1344→        <Card>
+   345→  1345→          <CardHeader className="pb-3"><CardTitle className="text-base flex items-center gap-2"><FlaskConical className="h-4 w-4 text-amber-600" /> Diagnostic Test Stats</CardTitle></CardHeader>
+   346→  1346→          <CardContent>
+   347→  1347→            <div className="grid grid-cols-2 gap-3 mb-3">
+   348→  1348→              <div className="text-center p-3 bg-amber-50 rounded-lg">
+   349→  1349→                <p className="text-lg font-bold text-amber-700">{diagnosticTestStats.total}</p>
+   350→  1350→                <p className="text-xs text-amber-600">Total Tests</p>
+   351→  1351→              </div>
+   352→  1352→              <div className="text-center p-3 bg-green-50 rounded-lg">
+   353→  1353→                <p className="text-lg font-bold text-green-700">{diagnosticTestStats.reportReady}</p>
+   354→  1354→                <p className="text-xs text-green-600">Reports Ready</p>
+   355→  1355→              </div>
+   356→  1356→            </div>
+   357→  1357→            <div className="space-y-2">
+   358→  1358→              {diagnosticTestStats.byCategory.map(({ category, count }) => (
+   359→  1359→                <div key={category} className="flex items-center justify-between text-sm">
+   360→  1360→                  <span className="text-gray-700">{category}</span>
+   361→  1361→                  <Badge variant="outline" className="text-[10px] px-1.5 py-0">{count}</Badge>
+   362→  1362→                </div>
+   363→  1363→              ))}
+   364→  1364→            </div>
+   365→  1365→          </CardContent>
+   366→  1366→        </Card>
+   367→  1367→      </div>
+   368→  1368→    </div>
+   369→  1369→  );
+   370→  1370→}
+   371→  1371→
+   372→  1372→// ============ MAIN COMPONENT ============
+   373→  1373→
+   374→  1374→export default function HealthcareDashboard() {
+   375→  1375→  const {
+   376→  1376→    currentUser, doctors, consultations, prescriptions, medicineOrders,
+   377→  1377→    diagnosticTests, healthcareProfiles, familyMembers,
+   378→  1378→    getConsultationsByPatient, getPrescriptionsByPatient,
+   379→  1379→    getMedicineOrdersByPatient, getDiagnosticTestsByPatient,
+   380→  1380→    getHealthcareProfileByUser, getFamilyMembersByUser,
+   381→  1381→    getDoctorsByStatus, addConsultation, addNotification,
+   382→  1382→    setShowAuthDialog, setAuthMode, updateConsultation, addPrescription
+   383→  1383→  } = useAppStore();
+   384→  1384→
+   385→  1385→  const [activeTab, setActiveTab] = useState('overview');
+   386→  1386→  const [publicSearchQuery, setPublicSearchQuery] = useState('');
+   387→  1387→  const [publicSpecialtyFilter, setPublicSpecialtyFilter] = useState('all');
+   388→  1388→  const [doctorActiveTab, setDoctorActiveTab] = useState('overview');
+   389→  1389→  const [rxPatientName, setRxPatientName] = useState('');
+   390→  1390→  const [rxDiagnosis, setRxDiagnosis] = useState('');
+   391→  1391→  const [rxAdvice, setRxAdvice] = useState('');
+   392→  1392→  const [rxFollowUp, setRxFollowUp] = useState('');
+   393→  1393→
+   394→  1394→  const activeDoctors = doctors.filter(d => d.status === 'active');
+   395→  1395→  const featuredDoctors = activeDoctors.slice(0, 4);
+   396→  1396→  const filteredPublicDoctors = useMemo(() => {
+   397→  1397→    let result = [...activeDoctors];
+   398→  1398→    if (publicSpecialtyFilter !== 'all') result = result.filter(d => d.specialty === publicSpecialtyFilter);
+   399→  1399→    if (publicSearchQuery) {
+   400→  1400→      const q = publicSearchQuery.toLowerCase();
+   401→  1401→      result = result.filter(d => d.name.toLowerCase().includes(q) || d.specialty.toLowerCase().includes(q));
+   402→  1402→    }
+   403→  1403→    return result;
+   404→  1404→  }, [activeDoctors, publicSpecialtyFilter, publicSearchQuery]);
+   405→  1405→
+   406→  1406→  // ============ PUBLIC LANDING PAGE ============
+   407→  1407→  if (!currentUser) {
+   408→  1408→
+   409→  1409→    const handleAuthRedirect = () => {
+   410→  1410→      setShowAuthDialog(true);
+   411→  1411→      setAuthMode('login');
+   412→  1412→    };
+   413→  1413→
+   414→  1414→    return (
+   415→  1415→      <div className="space-y-8">
+   416→  1416→        {/* Hero Banner */}
+   417→  1417→        <Card className="bg-gradient-to-r from-teal-600 to-cyan-600 border-0 text-white overflow-hidden">
+   418→  1418→          <CardContent className="p-6 md:p-10">
+   419→  1419→            <div className="max-w-2xl">
+   420→  1420→              <div className="flex items-center gap-2 mb-4">
+   421→  1421→                <Stethoscope className="h-8 w-8" />
+   422→  1422→                <span className="text-sm font-medium bg-white/20 px-3 py-1 rounded-full">Healthcare Platform</span>
+   423→  1423→              </div>
+   424→  1424→              <h1 className="text-2xl md:text-4xl font-bold mb-3">Your Health, Our Priority</h1>
+   425→  1425→              <p className="text-teal-100 mb-6 text-sm md:text-base">Connect with certified doctors, get prescriptions, order medicines, and book diagnostic tests - all from the comfort of your home.</p>
+   426→  1426→              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+   427→  1427→                <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
+   428→  1428→                  <p className="text-xl font-bold">10+</p>
+   429→  1429→                  <p className="text-xs text-teal-100">Specialties</p>
+   430→  1430→                </div>
+   431→  1431→                <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
+   432→  1432→                  <p className="text-xl font-bold">50+</p>
+   433→  1433→                  <p className="text-xs text-teal-100">Doctors</p>
+   434→  1434→                </div>
+   435→  1435→                <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
+   436→  1436→                  <p className="text-xl font-bold">5,000+</p>
+   437→  1437→                  <p className="text-xs text-teal-100">Consultations</p>
+   438→  1438→                </div>
+   439→  1439→                <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
+   440→  1440→                  <p className="text-xl font-bold">24/7</p>
+   441→  1441→                  <p className="text-xs text-teal-100">Support</p>
+   442→  1442→                </div>
+   443→  1443→              </div>
+   444→  1444→              <div className="flex flex-wrap gap-3">
+   445→  1445→                <Button className="bg-white text-teal-700 hover:bg-teal-50 font-medium" onClick={handleAuthRedirect}>
+   446→  1446→                  <LogIn className="h-4 w-4 mr-2" /> Sign In to Consult
+   447→  1447→                </Button>
+   448→  1448→                <Button variant="outline" className="bg-white/20 text-white border-white hover:bg-white/30" onClick={handleAuthRedirect}>
+   449→  1449→                  <UserPlus className="h-4 w-4 mr-2" /> Create Account
+   450→  1450→                </Button>
+   451→  1451→              </div>
+   452→  1452→            </div>
+   453→  1453→          </CardContent>
+   454→  1454→        </Card>
+   455→  1455→
+   456→  1456→        {/* Doctor Search Section */}
+   457→  1457→        <Card>
+   458→  1458→          <CardHeader className="pb-3">
+   459→  1459→            <CardTitle className="text-base flex items-center gap-2">
+   460→  1460→              <Search className="h-4 w-4 text-teal-600" /> Find a Doctor
+   461→  1461→            </CardTitle>
+   462→  1462→          </CardHeader>
+   463→  1463→          <CardContent>
+   464→  1464→            <div className="flex flex-col sm:flex-row gap-3">
+   465→  1465→              <div className="relative flex-1">
+   466→  1466→                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+   467→  1467→                <Input placeholder="Search doctors by name or specialty..." value={publicSearchQuery} onChange={e => setPublicSearchQuery(e.target.value)} className="pl-10" />
+   468→  1468→              </div>
+   469→  1469→              <Select value={publicSpecialtyFilter} onValueChange={setPublicSpecialtyFilter}>
+   470→  1470→                <SelectTrigger className="w-full sm:w-[200px]"><SelectValue placeholder="All Specialties" /></SelectTrigger>
+   471→  1471→                <SelectContent>
+   472→  1472→                  <SelectItem value="all">All Specialties</SelectItem>
+   473→  1473→                  {HEALTHCARE_SPECIALTIES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+   474→  1474→                </SelectContent>
+   475→  1475→              </Select>
+   476→  1476→            </div>
+   477→  1477→          </CardContent>
+   478→  1478→        </Card>
+   479→  1479→
+   480→  1480→        {/* Specialty Categories Grid */}
+   481→  1481→        <div>
+   482→  1482→          <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+   483→  1483→            <Stethoscope className="h-5 w-5 text-teal-600" /> Specialty Categories
+   484→  1484→          </h2>
+   485→  1485→          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+   486→  1486→            {HEALTHCARE_SPECIALTIES.map(specialty => (
+   487→  1487→              <Card key={specialty} className="hover:shadow-md transition-shadow cursor-pointer group" onClick={handleAuthRedirect}>
+   488→  1488→                <CardContent className="p-4 flex flex-col items-center text-center">
+   489→  1489→                  <div className="p-3 bg-teal-50 rounded-xl mb-2 group-hover:bg-teal-100 transition-colors">
+   490→  1490→                    <Stethoscope className="h-6 w-6 text-teal-600" />
+   491→  1491→                  </div>
+   492→  1492→                  <p className="text-xs font-medium text-gray-700">{specialty}</p>
+   493→  1493→                </CardContent>
+   494→  1494→              </Card>
+   495→  1495→            ))}
+   496→  1496→          </div>
+   497→  1497→        </div>
+   498→  1498→
+   499→  1499→        {/* Featured Doctors */}
+   500→  1500→        <div>
+   501→
+   502→[showing lines 1001-1500 of 2343; use offset=1501 with limit to continue reading]

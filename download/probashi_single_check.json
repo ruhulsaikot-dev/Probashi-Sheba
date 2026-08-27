@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "এই স্ক্রিনশটে **প্রবাসী কার্ড** (বা **প্রবাসী কার্ড**) শিরোনামটি **১ বার** দেখাচ্ছে।\n\n**শিরোনামে যা লেখা আছে:**\n- **প্রবাসী কার্ড** (মূল শিরোনাম, সবচেয়ে বড় ফন্টে)\n\nএছাড়াও একই শব্দটি নিচের দুটি জায়গায় আংশিকভাবে/অন্য রূপে রয়েছে:\n- **\"প্রবাসী কার্ডের জন্য আবেদন\"** (হলুদ বাটনে)\n- **\"প্রবাসী কার্ড\"** (উপরের নেভিগেশন মেনুতে)",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787762598,
+  "id": "20260827004313dbb4f5531bc84471",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "20260827004313dbb4f5531bc84471",
+  "usage": {
+    "completion_tokens": 369,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 977,
+    "prompt_tokens_details": {
+      "cached_tokens": 2
+    },
+    "total_tokens": 1346
+  }
+}

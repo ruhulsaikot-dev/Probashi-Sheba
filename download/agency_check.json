@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "এই স্ক্রিনশটে যে সব ইংরেজি টেক্সট আছে যা অনুবাদ করা উচিত ছিল কিন্তু করা হয়নি (ব্র্যান্ড নাম, ভাষা টগল, এবং ব্যক্তির নাম বাদে):\n\n1. **Pending** (প্রথম ও দ্বিতীয় কার্ডের স্ট্যাটাস)\n2. **Course Assigned** (তৃতীয় কার্ডের স্ট্যাটাস)\n3. **Construction** (শ্রেণী/Category)\n4. **Scaffold Builder - Industrial Plant** (পদবি/Designation)\n5. **Global Recruitment Ltd** (প্রতিষ্ঠান/Organization - ৩টি কার্ডেই আছে)\n6. **Scaffolding** (খাত/Sector)\n7. **Chef** (শ্রেণী/Category)\n8. **Head Chef - Luxury Hotel** (পদবি/Designation)\n9. **Hospitality** (খাত/Sector)\n10. **Welding** (শ্রেণী/Category)\n11. **Senior Welder - Oil & Gas Project** (পদবি/Designation)\n12. **Welding** (খাত/Sector)\n13. **WEL-2025-B3** (রেফারেন্স/ID)",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787546175,
+  "id": "202608241236109fa0882fe8284937",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "202608241236109fa0882fe8284937",
+  "usage": {
+    "completion_tokens": 463,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 2426,
+    "prompt_tokens_details": {
+      "cached_tokens": 2
+    },
+    "total_tokens": 2889
+  }
+}

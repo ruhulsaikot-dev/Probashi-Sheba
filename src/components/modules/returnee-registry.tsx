@@ -13,8 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Globe, Search, UserPlus, Briefcase, Award, MapPin, FileText, Clock, CheckCircle2, XCircle } from 'lucide-react';
+import { useI18n, translateText } from '@/lib/i18n';
 
 export default function ReturneeRegistry() {
+  const { t } = useI18n();
   const { returnees, users, addReturnee, currentUser } = useAppStore();
   const [showRegister, setShowRegister] = useState(false);
   const [searchQ, setSearchQ] = useState('');
@@ -39,23 +41,23 @@ export default function ReturneeRegistry() {
 
   const approvalBadge = (status: string) => {
     switch (status) {
-      case 'approved': return <Badge className="bg-emerald-100 text-emerald-700"><CheckCircle2 className="h-3 w-3 mr-1" />Approved</Badge>;
-      case 'pending': return <Badge className="bg-yellow-100 text-yellow-700"><Clock className="h-3 w-3 mr-1" />Pending</Badge>;
-      case 'rejected': return <Badge className="bg-red-100 text-red-700"><XCircle className="h-3 w-3 mr-1" />Rejected</Badge>;
+      case 'approved': return <Badge className="bg-emerald-100 text-emerald-700"><CheckCircle2 className="h-3 w-3 mr-1" />{t('returnee.approved', 'Approved')}</Badge>;
+      case 'pending': return <Badge className="bg-yellow-100 text-yellow-700"><Clock className="h-3 w-3 mr-1" />{t('returnee.pending', 'Pending')}</Badge>;
+      case 'rejected': return <Badge className="bg-red-100 text-red-700"><XCircle className="h-3 w-3 mr-1" />{t('returnee.rejected', 'Rejected')}</Badge>;
       default: return null;
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl p-6 text-white flex-1">
-          <h2 className="text-2xl font-bold mb-1">Returnee Migrant Registry</h2>
-          <p className="text-amber-100">Leverage experienced returnee workers for faster job matching.</p>
+          <h2 className="text-2xl font-bold mb-1">{t('returnee.title', 'Returnee Migrant Registry')}</h2>
+          <p className="text-amber-100">{t('returnee.subtitle', 'Leverage experienced returnee workers for faster job matching.')}</p>
         </div>
         {currentUser?.role === 'candidate' && (
           <Button className="bg-amber-600 hover:bg-amber-700 h-12 px-6" onClick={() => setShowRegister(true)}>
-            <UserPlus className="h-4 w-4 mr-2" /> Register as Returnee
+            <UserPlus className="h-4 w-4 mr-2" /> {t('returnee.register', 'Register as Returnee')}
           </Button>
         )}
       </div>
@@ -65,13 +67,13 @@ export default function ReturneeRegistry() {
         <div className="grid md:grid-cols-4 gap-4">
           <div className="md:col-span-2 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input placeholder="Search by name, skills, job role..." value={searchQ} onChange={e => setSearchQ(e.target.value)} className="pl-10" />
+            <Input placeholder={t('returnee.search', 'Search by name, skills, job role...')} value={searchQ} onChange={e => setSearchQ(e.target.value)} className="pl-10" />
           </div>
           <Select value={filterCountry} onValueChange={setFilterCountry}>
-            <SelectTrigger><MapPin className="h-4 w-4 mr-2 text-gray-400" /><SelectValue placeholder="Filter by Country" /></SelectTrigger>
+            <SelectTrigger><MapPin className="h-4 w-4 mr-2 text-gray-400" /><SelectValue placeholder={t('returnee.filter_country', 'Filter by Country')} /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Countries</SelectItem>
-              {COUNTRIES.map(c => <SelectItem key={c} value={c}>{countryFlagsMap[c]} {c}</SelectItem>)}
+              <SelectItem value="all">{t('landing.all_countries', 'All Countries')}</SelectItem>
+              {COUNTRIES.map(c => <SelectItem key={c} value={c}>{countryFlagsMap[c]} {translateText(c, t)}</SelectItem>)}
             </SelectContent>
           </Select>
           <Button
@@ -79,7 +81,7 @@ export default function ReturneeRegistry() {
             className={showPending ? 'bg-yellow-600 hover:bg-yellow-700' : ''}
             onClick={() => setShowPending(!showPending)}
           >
-            <Clock className="h-4 w-4 mr-2" /> {showPending ? 'Hide Pending' : `Show Pending (${pendingCount})`}
+            <Clock className="h-4 w-4 mr-2" /> {showPending ? t('returnee.hide_pending', 'Hide Pending') : `${t('returnee.show_pending', 'Show Pending')} (${pendingCount})`}
           </Button>
         </div>
       </div>
@@ -89,25 +91,25 @@ export default function ReturneeRegistry() {
         <Card className="border-0 shadow-sm">
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold text-amber-600">{returnees.length}</div>
-            <div className="text-sm text-gray-500">Total Returnees</div>
+            <div className="text-sm text-gray-500">{t('returnee.total_returnees', 'Total Returnees')}</div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-sm">
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold text-emerald-600">{approvedCount}</div>
-            <div className="text-sm text-gray-500">Approved</div>
+            <div className="text-sm text-gray-500">{t('returnee.approved', 'Approved')}</div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-sm">
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold text-blue-600">{new Set(returnees.map(r => r.previousCountry)).size}</div>
-            <div className="text-sm text-gray-500">Countries</div>
+            <div className="text-sm text-gray-500">{t('returnee.countries', 'Countries')}</div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-sm">
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold text-purple-600">{Math.round(returnees.reduce((a, r) => a + r.experienceYears, 0) / Math.max(returnees.length, 1))}</div>
-            <div className="text-sm text-gray-500">Avg. Years Exp.</div>
+            <div className="text-sm text-gray-500">{t('returnee.avg_years_exp', 'Avg. Years Exp.')}</div>
           </CardContent>
         </Card>
       </div>
@@ -123,24 +125,24 @@ export default function ReturneeRegistry() {
                     {r.fullName?.charAt(0) || '?'}
                   </div>
                   <div>
-                    <h4 className="font-semibold text-gray-900">{r.fullName || 'Unknown'}</h4>
+                    <h4 className="font-semibold text-gray-900">{r.fullName || t('returnee.unknown', 'Unknown')}</h4>
                     <div className="flex items-center gap-1 text-sm text-gray-500">
                       <Briefcase className="h-3 w-3" /> {r.previousJobRole}
                     </div>
-                    <div className="text-xs text-gray-400 mt-0.5">Passport: {r.passportNo} • Age: {r.age}</div>
+                    <div className="text-xs text-gray-400 mt-0.5">{t('returnee.passport', 'Passport')}: {r.passportNo} • {t('returnee.age', 'Age')}: {r.age}</div>
                   </div>
                 </div>
                 <div className="flex flex-col gap-1 items-end">
                   {approvalBadge(r.approvalStatus)}
                   {r.available && r.approvalStatus === 'approved' && (
-                    <Badge className="bg-emerald-50 text-emerald-600 text-xs">Available</Badge>
+                    <Badge className="bg-emerald-50 text-emerald-600 text-xs">{t('returnee.available', 'Available')}</Badge>
                   )}
                 </div>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-                <Globe className="h-3 w-3" /> {countryFlagsMap[r.previousCountry]} {r.previousCountry}
+                <Globe className="h-3 w-3" /> {countryFlagsMap[r.previousCountry]} {translateText(r.previousCountry, t)}
                 <span>•</span>
-                <span>{r.experienceYears} years experience</span>
+                <span>{r.experienceYears} {t('returnee.years_experience', 'years experience')}</span>
               </div>
               <p className="text-sm text-gray-500 mb-3 line-clamp-2">{r.experienceDetails}</p>
               <div className="flex flex-wrap gap-1">
@@ -161,8 +163,8 @@ export default function ReturneeRegistry() {
       {filtered.length === 0 && (
         <div className="text-center py-12">
           <Globe className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-gray-600">No returnee migrants found</h3>
-          <p className="text-gray-400">Try adjusting your search criteria</p>
+          <h3 className="text-lg font-semibold text-gray-600">{t('returnee.no_results', 'No returnee migrants found')}</h3>
+          <p className="text-gray-400">{t('returnee.try_adjusting', 'Try adjusting your search criteria')}</p>
         </div>
       )}
 
@@ -173,6 +175,7 @@ export default function ReturneeRegistry() {
 }
 
 function RegisterReturneeDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n();
   const { currentUser, addReturnee } = useAppStore();
   const [passportNo, setPassportNo] = useState('');
   const [fullName, setFullName] = useState('');
@@ -214,35 +217,35 @@ function RegisterReturneeDialog({ open, onClose }: { open: boolean; onClose: () 
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Register as Returnee Migrant</DialogTitle>
-          <DialogDescription>Share your overseas work experience for better job matching. Your registration will be reviewed by an admin.</DialogDescription>
+          <DialogTitle>{t('returnee.register_dialog_title', 'Register as Returnee Migrant')}</DialogTitle>
+          <DialogDescription>{t('returnee.register_dialog_desc', 'Share your overseas work experience for better job matching. Your registration will be reviewed by an admin.')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 mt-2">
           <div className="grid grid-cols-2 gap-4">
-            <div><Label>Passport Number *</Label><Input value={passportNo} onChange={e => setPassportNo(e.target.value)} placeholder="AB1234567" className="mt-1" /></div>
-            <div><Label>Full Name *</Label><Input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Enter your full name" className="mt-1" /></div>
+            <div><Label>{t('returnee.passport_number', 'Passport Number')} *</Label><Input value={passportNo} onChange={e => setPassportNo(e.target.value)} placeholder="AB1234567" className="mt-1" /></div>
+            <div><Label>{t('returnee.name', 'Full Name')} *</Label><Input value={fullName} onChange={e => setFullName(e.target.value)} placeholder={t('returnee.enter_full_name', 'Enter your full name')} className="mt-1" /></div>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div><Label>Age *</Label><Input type="number" value={age} onChange={e => setAge(e.target.value)} placeholder="30" className="mt-1" min={18} max={65} /></div>
-            <div><Label>Previous Country of Employment *</Label>
+            <div><Label>{t('returnee.age', 'Age')} *</Label><Input type="number" value={age} onChange={e => setAge(e.target.value)} placeholder="30" className="mt-1" min={18} max={65} /></div>
+            <div><Label>{t('returnee.previous_country', 'Previous Country of Employment')} *</Label>
               <Select value={country} onValueChange={setCountry}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select country" /></SelectTrigger>
-                <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{countryFlagsMap[c]} {c}</SelectItem>)}</SelectContent>
+                <SelectTrigger className="mt-1"><SelectValue placeholder={t('returnee.select_country', 'Select country')} /></SelectTrigger>
+                <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{countryFlagsMap[c]} {translateText(c, t)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div><Label>Job Role *</Label>
+            <div><Label>{t('returnee.job_role', 'Job Role')} *</Label>
               <Select value={jobRole} onValueChange={setJobRole}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select job role" /></SelectTrigger>
-                <SelectContent>{JOB_ROLE_OPTIONS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+                <SelectTrigger className="mt-1"><SelectValue placeholder={t('returnee.select_job_role', 'Select job role')} /></SelectTrigger>
+                <SelectContent>{JOB_ROLE_OPTIONS.map(r => <SelectItem key={r} value={r}>{translateText(r, t)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div><Label>Years of Experience *</Label><Input type="number" value={years} onChange={e => setYears(e.target.value)} placeholder="5" className="mt-1" /></div>
+            <div><Label>{t('returnee.experience', 'Years of Experience')} *</Label><Input type="number" value={years} onChange={e => setYears(e.target.value)} placeholder="5" className="mt-1" /></div>
           </div>
-          <div><Label>Experience Details</Label><Textarea value={details} onChange={e => setDetails(e.target.value)} placeholder="Describe your overseas work experience..." className="mt-1" rows={3} /></div>
+          <div><Label>{t('returnee.experience_details', 'Experience Details')}</Label><Textarea value={details} onChange={e => setDetails(e.target.value)} placeholder={t('returnee.experience_placeholder', 'Describe your overseas work experience...')} className="mt-1" rows={3} /></div>
           <div>
-            <Label>Skills</Label>
+            <Label>{t('returnee.skills', 'Skills')}</Label>
             <div className="mt-2 grid grid-cols-3 gap-2 max-h-40 overflow-y-auto border rounded-lg p-3">
               {SKILL_OPTIONS.map(skill => (
                 <div key={skill} className="flex items-center gap-2">
@@ -257,17 +260,17 @@ function RegisterReturneeDialog({ open, onClose }: { open: boolean; onClose: () 
               </div>
             )}
           </div>
-          <div><Label>Certification (optional)</Label>
+          <div><Label>{t('returnee.certification_optional', 'Certification (optional)')}</Label>
             <Input type="file" className="mt-1" onChange={e => {
               const file = e.target.files?.[0];
               if (file) setCertFile(file.name);
             }} accept=".pdf,.jpg,.png" />
-            {certFile && <p className="text-xs text-gray-500 mt-1">Selected: {certFile}</p>}
+            {certFile && <p className="text-xs text-gray-500 mt-1">{t('returnee.selected', 'Selected')}: {certFile}</p>}
           </div>
           <div className="bg-yellow-50 rounded-lg p-3 text-sm text-yellow-800">
-            <strong>Note:</strong> Your registration will be submitted for admin approval. You will be notified once it is reviewed.
+            <strong>{t('returnee.note', 'Note')}:</strong> {t('returnee.note_text', 'Your registration will be submitted for admin approval. You will be notified once it is reviewed.')}
           </div>
-          <Button className="w-full bg-amber-600 hover:bg-amber-700" onClick={handleRegister}>Submit Registration</Button>
+          <Button className="w-full bg-amber-600 hover:bg-amber-700" onClick={handleRegister}>{t('returnee.submit_registration', 'Submit Registration')}</Button>
         </div>
       </DialogContent>
     </Dialog>

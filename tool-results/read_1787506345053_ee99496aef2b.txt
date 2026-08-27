@@ -1,0 +1,1012 @@
+     1→'use client';
+     2→
+     3→import { useState } from 'react';
+     4→import { useAppStore, ROLE_LABELS, countryFlagsMap, STATUS_LABELS, STATUS_COLORS } from '@/lib/store';
+     5→import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+     6→import { Badge } from '@/components/ui/badge';
+     7→import { Button } from '@/components/ui/button';
+     8→import { Input } from '@/components/ui/input';
+     9→import { Label } from '@/components/ui/label';
+    10→import { Textarea } from '@/components/ui/textarea';
+    11→import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+    12→import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+    13→import { Users, Briefcase, FileCheck, BarChart3, Shield, Globe, TrendingUp, Activity, CheckCircle2, XCircle, Clock, MessageSquare, IdCard, CreditCard, QrCode } from 'lucide-react';
+    14→import type { BMETRegistration, ProbashiCardApplication } from '@/lib/types';
+    15→
+    16→export default function AdminDashboard() {
+    17→  const { users, jobs, applications, returnees, notifications, updateReturnee, addNotification, currentUser,
+    18→          bmetRegistrations, updateBMETRegistration, probashiCards, updateProbashiCard, getProbashiCardsByStatus } = useAppStore();
+    19→  const [selectedReturnee, setSelectedReturnee] = useState<string | null>(null);
+    20→  const [selectedBMET, setSelectedBMET] = useState<string | null>(null);
+    21→  const [selectedProbashi, setSelectedProbashi] = useState<string | null>(null);
+    22→  const [bmetRejectRemarks, setBmetRejectRemarks] = useState('');
+    23→  const [rejectRemarks, setRejectRemarks] = useState('');
+    24→  const [probashiRejectRemarks, setProbashiRejectRemarks] = useState('');
+    25→
+    26→  const totalCandidates = users.filter(u => u.role === 'candidate').length;
+    27→  const activeJobs = jobs.filter(j => j.status === 'active').length;
+    28→  const totalApps = applications.length;
+    29→  const completedApps = applications.filter(a => a.status === 'completed').length;
+    30→  const successRate = totalApps > 0 ? Math.round((completedApps / totalApps) * 100) : 0;
+    31→
+    32→  const pendingReturnees = returnees.filter(r => r.approvalStatus === 'pending');
+    33→  const approvedReturnees = returnees.filter(r => r.approvalStatus === 'approved');
+    34→  const rejectedReturnees = returnees.filter(r => r.approvalStatus === 'rejected');
+    35→
+    36→  // BMET Registration stats
+    37→  const totalBMETRegistrations = bmetRegistrations.length;
+    38→  const pendingBMETRegistrations = bmetRegistrations.filter(r => r.status === 'under_review' || r.status === 'payment_completed');
+    39→  const approvedBMETRegistrations = bmetRegistrations.filter(r => r.status === 'approved');
+    40→  const rejectedBMETRegistrations = bmetRegistrations.filter(r => r.status === 'rejected');
+    41→
+    42→  // Probashi Card stats
+    43→  const pendingProbashi = probashiCards.filter(c => c.status === 'submitted' || c.status === 'under_review');
+    44→  const approvedProbashi = probashiCards.filter(c => c.status === 'approved' || c.status === 'card_generated');
+    45→  const rejectedProbashi = probashiCards.filter(c => c.status === 'rejected');
+    46→  const totalProbashi = probashiCards.length;
+    47→
+    48→  const handleBMETApprove = (regId: string) => {
+    49→    const reg = bmetRegistrations.find(r => r.id === regId);
+    50→    if (!reg) return;
+    51→    const regIdStr = reg.registrationId || `BMET-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 999999)).padStart(6, '0')}`;
+    52→    updateBMETRegistration(regId, {
+    53→      status: 'approved',
+    54→      reviewedBy: currentUser?.id,
+    55→      reviewedAt: new Date().toISOString(),
+    56→      registrationId: regIdStr,
+    57→      smartCardGenerated: true,
+    58→      smartCardGeneratedAt: new Date().toISOString(),
+    59→      qrCodeData: `${regIdStr}|${reg.fullNameEnglish.toUpperCase()}|${reg.passportNumber}|https://verify.bmet.gov.bd/${regIdStr}`,
+    60→      registrationValidity: new Date(new Date().setFullYear(new Date().getFullYear() + 3)).toISOString().split('T')[0],
+    61→    });
+    62→    addNotification({
+    63→      id: 'n' + Date.now(),
+    64→      userId: reg.userId,
+    65→      title: 'BMET Registration Approved',
+    66→      message: `Your BMET registration (${regIdStr}) has been approved. Your Smart Card is now ready for download.`,
+    67→      type: 'success',
+    68→      read: false,
+    69→      createdAt: new Date().toISOString(),
+    70→    });
+    71→    setSelectedBMET(null);
+    72→  };
+    73→
+    74→  const handleProbashiApprove = (cardId: string) => {
+    75→    const card = probashiCards.find(c => c.id === cardId);
+    76→    if (!card) return;
+    77→    const seg = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+    78→    const probashiCardId = `PC-${seg()}-${seg()}-${seg()}-${seg()}`;
+    79→    const validityDate = new Date(new Date().setFullYear(new Date().getFullYear() + 3)).toISOString().split('T')[0];
+    80→    updateProbashiCard(cardId, {
+    81→      status: 'card_generated',
+    82→      reviewedBy: currentUser?.id,
+    83→      reviewedAt: new Date().toISOString(),
+    84→      probashiCardId,
+    85→      qrCodeData: `${probashiCardId}|${card.fullName.toUpperCase()}|${card.passportNumber}|${card.currentCountry}|${card.jobCategory}|${validityDate}`,
+    86→      cardGeneratedAt: new Date().toISOString(),
+    87→      cardValidity: validityDate,
+    88→      cardBenefits: 'Fast-track immigration, Airport assistance, Priority government services, Investment facilities, Welfare benefits',
+    89→    });
+    90→    addNotification({
+    91→      id: 'n' + Date.now(),
+    92→      userId: card.userId,
+    93→      title: 'Probashi Card Generated!',
+    94→      message: `Your Probashi Card (${probashiCardId}) has been generated. You can now download and print your card.`,
+    95→      type: 'success',
+    96→      read: false,
+    97→      createdAt: new Date().toISOString(),
+    98→    });
+    99→    setSelectedProbashi(null);
+   100→  };
+   101→
+   102→  const handleProbashiReject = (cardId: string) => {
+   103→    const card = probashiCards.find(c => c.id === cardId);
+   104→    if (!card) return;
+   105→    updateProbashiCard(cardId, {
+   106→      status: 'rejected',
+   107→      reviewedBy: currentUser?.id,
+   108→      reviewedAt: new Date().toISOString(),
+   109→      rejectionReason: probashiRejectRemarks || 'Rejected by admin',
+   110→    });
+   111→    addNotification({
+   112→      id: 'n' + Date.now(),
+   113→      userId: card.userId,
+   114→      title: 'Probashi Card Application Rejected',
+   115→      message: `Your Probashi Card application has been rejected. Reason: ${probashiRejectRemarks || 'Did not meet requirements'}`,
+   116→      type: 'warning',
+   117→      read: false,
+   118→      createdAt: new Date().toISOString(),
+   119→    });
+   120→    setSelectedProbashi(null);
+   121→    setProbashiRejectRemarks('');
+   122→  };
+   123→
+   124→  const handleBMETReject = (regId: string) => {
+   125→    const reg = bmetRegistrations.find(r => r.id === regId);
+   126→    if (!reg) return;
+   127→    updateBMETRegistration(regId, {
+   128→      status: 'rejected',
+   129→      reviewedBy: currentUser?.id,
+   130→      reviewedAt: new Date().toISOString(),
+   131→      rejectionReason: bmetRejectRemarks || 'Rejected by admin',
+   132→    });
+   133→    addNotification({
+   134→      id: 'n' + Date.now(),
+   135→      userId: reg.userId,
+   136→      title: 'BMET Registration Rejected',
+   137→      message: `Your BMET registration has been rejected. Reason: ${bmetRejectRemarks || 'Did not meet requirements'}`,
+   138→      type: 'warning',
+   139→      read: false,
+   140→      createdAt: new Date().toISOString(),
+   141→    });
+   142→    setSelectedBMET(null);
+   143→    setBmetRejectRemarks('');
+   144→  };
+   145→
+   146→  const handleApprove = (returneeId: string) => {
+   147→    const returnee = returnees.find(r => r.id === returneeId);
+   148→    if (!returnee) return;
+   149→    updateReturnee(returneeId, {
+   150→      approvalStatus: 'approved',
+   151→      available: true,
+   152→      approvedBy: currentUser?.id,
+   153→      approvedAt: new Date().toISOString(),
+   154→      approvalRemarks: 'Approved by admin'
+   155→    });
+   156→    if (returnee.userId) {
+   157→      addNotification({
+   158→        id: 'n' + Date.now(),
+   159→        userId: returnee.userId,
+   160→        title: 'Returnee Registration Approved',
+   161→        message: `Your returnee registration has been approved. You are now listed as an available returnee migrant.`,
+   162→        type: 'success',
+   163→        read: false,
+   164→        createdAt: new Date().toISOString(),
+   165→      });
+   166→    }
+   167→    setSelectedReturnee(null);
+   168→  };
+   169→
+   170→  const handleReject = (returneeId: string) => {
+   171→    const returnee = returnees.find(r => r.id === returneeId);
+   172→    if (!returnee) return;
+   173→    updateReturnee(returneeId, {
+   174→      approvalStatus: 'rejected',
+   175→      approvedBy: currentUser?.id,
+   176→      approvedAt: new Date().toISOString(),
+   177→      approvalRemarks: rejectRemarks || 'Rejected by admin'
+   178→    });
+   179→    if (returnee.userId) {
+   180→      addNotification({
+   181→        id: 'n' + Date.now(),
+   182→        userId: returnee.userId,
+   183→        title: 'Returnee Registration Rejected',
+   184→        message: `Your returnee registration has been rejected. Reason: ${rejectRemarks || 'Did not meet requirements'}`,
+   185→        type: 'warning',
+   186→        read: false,
+   187→        createdAt: new Date().toISOString(),
+   188→      });
+   189→    }
+   190→    setSelectedReturnee(null);
+   191→    setRejectRemarks('');
+   192→  };
+   193→
+   194→  const overviewStats = [
+   195→    { label: 'Total Users', value: users.length, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+   196→    { label: 'Active Jobs', value: activeJobs, icon: Briefcase, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+   197→    { label: 'Applications', value: totalApps, icon: FileCheck, color: 'text-purple-600', bg: 'bg-purple-50' },
+   198→    { label: 'Success Rate', value: `${successRate}%`, icon: TrendingUp, color: 'text-amber-600', bg: 'bg-amber-50' },
+   199→  ];
+   200→
+   201→  const roleDistribution = users.reduce((acc, u) => {
+   202→    acc[u.role] = (acc[u.role] || 0) + 1;
+   203→    return acc;
+   204→  }, {} as Record<string, number>);
+   205→
+   206→  const pipelineStats = [
+   207→    { stage: 'Applied', count: applications.filter(a => a.status === 'applied').length, color: 'bg-blue-500' },
+   208→    { stage: 'Screening', count: applications.filter(a => a.status === 'screening').length, color: 'bg-yellow-500' },
+   209→    { stage: 'Training', count: applications.filter(a => ['training_required', 'training_assigned', 'training_completed'].includes(a.status)).length, color: 'bg-purple-500' },
+   210→    { stage: 'Visa', count: applications.filter(a => ['visa_assigned', 'visa_completed'].includes(a.status)).length, color: 'bg-indigo-500' },
+   211→    { stage: 'Ticketing', count: applications.filter(a => ['ticket_assigned', 'ticket_completed'].includes(a.status)).length, color: 'bg-cyan-500' },
+   212→    { stage: 'Completed', count: completedApps, color: 'bg-emerald-500' },
+   213→  ];
+   214→
+   215→  const maxPipelineCount = Math.max(...pipelineStats.map(p => p.count), 1);
+   216→
+   217→  return (
+   218→    <div className="space-y-6">
+   219→      <div className="bg-gradient-to-r from-gray-800 to-gray-900 rounded-2xl p-6 text-white">
+   220→        <h2 className="text-2xl font-bold mb-1">System Administration</h2>
+   221→        <p className="text-gray-300">Monitor platform performance and manage all stakeholders.</p>
+   222→      </div>
+   223→
+   224→      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+   225→        {overviewStats.map((s, i) => (
+   226→          <Card key={i} className="border-0 shadow-sm">
+   227→            <CardContent className="p-4">
+   228→              <div className={`w-10 h-10 rounded-lg ${s.bg} flex items-center justify-center mb-3`}>
+   229→                <s.icon className={`h-5 w-5 ${s.color}`} />
+   230→              </div>
+   231→              <div className="text-2xl font-bold">{s.value}</div>
+   232→              <div className="text-sm text-gray-500">{s.label}</div>
+   233→            </CardContent>
+   234→          </Card>
+   235→        ))}
+   236→      </div>
+   237→
+   238→      <Tabs defaultValue="pipeline" className="space-y-4">
+   239→        <TabsList>
+   240→          <TabsTrigger value="pipeline">Pipeline</TabsTrigger>
+   241→          <TabsTrigger value="users">Users</TabsTrigger>
+   242→          <TabsTrigger value="jobs">Jobs</TabsTrigger>
+   243→          <TabsTrigger value="returnees">Returnees</TabsTrigger>
+   244→          <TabsTrigger value="approvals">Approvals {pendingReturnees.length > 0 && <Badge className="ml-1 bg-yellow-100 text-yellow-700 text-xs">{pendingReturnees.length}</Badge>}</TabsTrigger>
+   245→          <TabsTrigger value="bmet">BMET {pendingBMETRegistrations.length > 0 && <Badge className="ml-1 bg-yellow-100 text-yellow-700 text-xs">{pendingBMETRegistrations.length}</Badge>}</TabsTrigger>
+   246→          <TabsTrigger value="probashi">Probashi Card {pendingProbashi.length > 0 && <Badge className="ml-1 bg-green-100 text-green-700 text-xs">{pendingProbashi.length}</Badge>}</TabsTrigger>
+   247→        </TabsList>
+   248→
+   249→        <TabsContent value="pipeline">
+   250→          <div className="grid md:grid-cols-2 gap-6">
+   251→            <Card className="border-0 shadow-sm">
+   252→              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Activity className="h-4 w-4 text-emerald-500" /> Recruitment Pipeline</CardTitle></CardHeader>
+   253→              <CardContent>
+   254→                <div className="space-y-4">
+   255→                  {pipelineStats.map(p => (
+   256→                    <div key={p.stage}>
+   257→                      <div className="flex items-center justify-between text-sm mb-1">
+   258→                        <span className="text-gray-700">{p.stage}</span>
+   259→                        <span className="font-medium">{p.count}</span>
+   260→                      </div>
+   261→                      <div className="w-full bg-gray-100 rounded-full h-3">
+   262→                        <div className={`${p.color} h-3 rounded-full transition-all`} style={{ width: `${(p.count / maxPipelineCount) * 100}%` }}></div>
+   263→                      </div>
+   264→                    </div>
+   265→                  ))}
+   266→                </div>
+   267→              </CardContent>
+   268→            </Card>
+   269→
+   270→            <Card className="border-0 shadow-sm">
+   271→              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Shield className="h-4 w-4 text-blue-500" /> User Roles</CardTitle></CardHeader>
+   272→              <CardContent>
+   273→                <div className="space-y-3">
+   274→                  {Object.entries(roleDistribution).map(([role, count]) => (
+   275→                    <div key={role} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+   276→                      <div className="flex items-center gap-2">
+   277→                        <Badge variant="outline" className="text-xs">{(ROLE_LABELS as any)[role] || role}</Badge>
+   278→                      </div>
+   279→                      <span className="font-semibold">{count}</span>
+   280→                    </div>
+   281→                  ))}
+   282→                </div>
+   283→              </CardContent>
+   284→            </Card>
+   285→          </div>
+   286→        </TabsContent>
+   287→
+   288→        <TabsContent value="users">
+   289→          <Card className="border-0 shadow-sm">
+   290→            <CardContent className="p-0">
+   291→              <div className="overflow-x-auto">
+   292→                <table className="w-full text-sm">
+   293→                  <thead className="bg-gray-50">
+   294→                    <tr>
+   295→                      <th className="text-left p-3 font-medium text-gray-600">Name</th>
+   296→                      <th className="text-left p-3 font-medium text-gray-600">Email</th>
+   297→                      <th className="text-left p-3 font-medium text-gray-600">Role</th>
+   298→                      <th className="text-left p-3 font-medium text-gray-600">Agency</th>
+   299→                    </tr>
+   300→                  </thead>
+   301→                  <tbody className="divide-y">
+   302→                    {users.map(u => (
+   303→                      <tr key={u.id} className="hover:bg-gray-50">
+   304→                        <td className="p-3 font-medium">{u.name}</td>
+   305→                        <td className="p-3 text-gray-500">{u.email}</td>
+   306→                        <td className="p-3"><Badge variant="secondary" className="text-xs">{(ROLE_LABELS as any)[u.role] || u.role}</Badge></td>
+   307→                        <td className="p-3 text-gray-500">{u.agency || '-'}</td>
+   308→                      </tr>
+   309→                    ))}
+   310→                  </tbody>
+   311→                </table>
+   312→              </div>
+   313→            </CardContent>
+   314→          </Card>
+   315→        </TabsContent>
+   316→
+   317→        <TabsContent value="jobs">
+   318→          <Card className="border-0 shadow-sm">
+   319→            <CardContent className="p-0">
+   320→              <div className="overflow-x-auto">
+   321→                <table className="w-full text-sm">
+   322→                  <thead className="bg-gray-50">
+   323→                    <tr>
+   324→                      <th className="text-left p-3 font-medium text-gray-600">Title</th>
+   325→                      <th className="text-left p-3 font-medium text-gray-600">Country</th>
+   326→                      <th className="text-left p-3 font-medium text-gray-600">Category</th>
+   327→                      <th className="text-left p-3 font-medium text-gray-600">Vacancies</th>
+   328→                      <th className="text-left p-3 font-medium text-gray-600">Status</th>
+   329→                    </tr>
+   330→                  </thead>
+   331→                  <tbody className="divide-y">
+   332→                    {jobs.map(j => (
+   333→                      <tr key={j.id} className="hover:bg-gray-50">
+   334→                        <td className="p-3 font-medium">{j.title}</td>
+   335→                        <td className="p-3">{countryFlagsMap[j.country]} {j.country}</td>
+   336→                        <td className="p-3"><Badge variant="outline" className="text-xs">{j.category}</Badge></td>
+   337→                        <td className="p-3">{j.filledCount}/{j.requiredCount}</td>
+   338→                        <td className="p-3"><Badge className={j.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-700'}>{j.status}</Badge></td>
+   339→                      </tr>
+   340→                    ))}
+   341→                  </tbody>
+   342→                </table>
+   343→              </div>
+   344→            </CardContent>
+   345→          </Card>
+   346→        </TabsContent>
+   347→
+   348→        <TabsContent value="returnees">
+   349→          <Card className="border-0 shadow-sm">
+   350→            <CardHeader><CardTitle className="text-base flex items-center gap-2"><Globe className="h-4 w-4 text-emerald-500" /> Returnee Migrant Registry ({returnees.length})</CardTitle></CardHeader>
+   351→            <CardContent>
+   352→              {returnees.length === 0 ? (
+   353→                <div className="text-center py-8 text-gray-500">No returnee migrants registered</div>
+   354→              ) : (
+   355→                <div className="space-y-3">
+   356→                  {returnees.map(r => (
+   357→                    <div key={r.id} className="border rounded-xl p-4">
+   358→                      <div className="flex items-start justify-between mb-2">
+   359→                        <div>
+   360→                          <h4 className="font-semibold">{r.fullName || r.user?.name || 'Unknown'}</h4>
+   361→                          <p className="text-sm text-gray-500">{r.previousJobRole} in {countryFlagsMap[r.previousCountry]} {r.previousCountry}</p>
+   362→                          <p className="text-xs text-gray-400">Passport: {r.passportNo} • Age: {r.age}</p>
+   363→                        </div>
+   364→                        <div className="flex items-center gap-2">
+   365→                          {r.approvalStatus === 'approved' && <Badge className="bg-emerald-100 text-emerald-700"><CheckCircle2 className="h-3 w-3 mr-1" />Approved</Badge>}
+   366→                          {r.approvalStatus === 'pending' && <Badge className="bg-yellow-100 text-yellow-700"><Clock className="h-3 w-3 mr-1" />Pending</Badge>}
+   367→                          {r.approvalStatus === 'rejected' && <Badge className="bg-red-100 text-red-700"><XCircle className="h-3 w-3 mr-1" />Rejected</Badge>}
+   368→                          {r.available && r.approvalStatus === 'approved' && <Badge className="bg-blue-50 text-blue-700">Available</Badge>}
+   369→                        </div>
+   370→                      </div>
+   371→                      <p className="text-sm text-gray-600 mb-2">{r.experienceDetails}</p>
+   372→                      <div className="flex flex-wrap gap-1">
+   373→                        {r.skills?.map(s => (
+   374→                          <Badge key={s} variant="outline" className="text-xs">{s}</Badge>
+   375→                        ))}
+   376→                      </div>
+   377→                    </div>
+   378→                  ))}
+   379→                </div>
+   380→              )}
+   381→            </CardContent>
+   382→          </Card>
+   383→        </TabsContent>
+   384→
+   385→        {/* ===== NEW: Returnee Approvals Tab ===== */}
+   386→        <TabsContent value="approvals">
+   387→          <div className="space-y-4">
+   388→            {/* Stats */}
+   389→            <div className="grid grid-cols-3 gap-4">
+   390→              <Card className="border-0 shadow-sm border-l-4 border-l-yellow-400">
+   391→                <CardContent className="p-4 text-center">
+   392→                  <div className="text-2xl font-bold text-yellow-600">{pendingReturnees.length}</div>
+   393→                  <div className="text-sm text-gray-500">Pending Review</div>
+   394→                </CardContent>
+   395→              </Card>
+   396→              <Card className="border-0 shadow-sm border-l-4 border-l-emerald-400">
+   397→                <CardContent className="p-4 text-center">
+   398→                  <div className="text-2xl font-bold text-emerald-600">{approvedReturnees.length}</div>
+   399→                  <div className="text-sm text-gray-500">Approved</div>
+   400→                </CardContent>
+   401→              </Card>
+   402→              <Card className="border-0 shadow-sm border-l-4 border-l-red-400">
+   403→                <CardContent className="p-4 text-center">
+   404→                  <div className="text-2xl font-bold text-red-600">{rejectedReturnees.length}</div>
+   405→                  <div className="text-sm text-gray-500">Rejected</div>
+   406→                </CardContent>
+   407→              </Card>
+   408→            </div>
+   409→
+   410→            {/* Pending Returnees */}
+   411→            {pendingReturnees.length === 0 ? (
+   412→              <Card className="border-0 shadow-sm">
+   413→                <CardContent className="py-12 text-center">
+   414→                  <CheckCircle2 className="h-12 w-12 text-emerald-300 mx-auto mb-3" />
+   415→                  <h3 className="text-lg font-semibold text-gray-600">No pending approvals</h3>
+   416→                  <p className="text-gray-400">All returnee registrations have been reviewed.</p>
+   417→                </CardContent>
+   418→              </Card>
+   419→            ) : (
+   420→              <div className="space-y-4">
+   421→                <h3 className="text-lg font-semibold flex items-center gap-2"><Clock className="h-5 w-5 text-yellow-500" /> Pending Approvals</h3>
+   422→                {pendingReturnees.map(r => (
+   423→                  <Card key={r.id} className="border-l-4 border-l-yellow-400 shadow-sm">
+   424→                    <CardContent className="p-5">
+   425→                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+   426→                        <div className="flex-1">
+   427→                          <div className="flex items-start gap-3 mb-3">
+   428→                            <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-700 font-bold shrink-0">
+   429→                              {r.fullName?.charAt(0) || '?'}
+   430→                            </div>
+   431→                            <div>
+   432→                              <h4 className="font-semibold text-gray-900">{r.fullName}</h4>
+   433→                              <p className="text-sm text-gray-500">{r.previousJobRole} in {countryFlagsMap[r.previousCountry]} {r.previousCountry}</p>
+   434→                              <div className="flex gap-3 text-xs text-gray-400 mt-1">
+   435→                                <span>Passport: {r.passportNo}</span>
+   436→                                <span>Age: {r.age}</span>
+   437→                                <span>Experience: {r.experienceYears} years</span>
+   438→                              </div>
+   439→                            </div>
+   440→                          </div>
+   441→                          <p className="text-sm text-gray-600 mb-3">{r.experienceDetails}</p>
+   442→                          <div className="flex flex-wrap gap-1 mb-2">
+   443→                            {r.skills?.map(s => <Badge key={s} variant="outline" className="text-xs">{s}</Badge>)}
+   444→                          </div>
+   445→                          {r.certificationFile && (
+   446→                            <p className="text-xs text-gray-400 flex items-center gap-1">
+   447→                              <MessageSquare className="h-3 w-3" /> Certification: {r.certificationFile}
+   448→                            </p>
+   449→                          )}
+   450→                          <p className="text-xs text-gray-400 mt-1">Registered: {new Date(r.createdAt).toLocaleDateString()}</p>
+   451→                        </div>
+   452→                        <div className="flex flex-col gap-2 shrink-0">
+   453→                          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => handleApprove(r.id)}>
+   454→                            <CheckCircle2 className="h-4 w-4 mr-2" /> Approve
+   455→                          </Button>
+   456→                          <Button variant="destructive" onClick={() => setSelectedReturnee(r.id)}>
+   457→                            <XCircle className="h-4 w-4 mr-2" /> Reject
+   458→                          </Button>
+   459→                        </div>
+   460→                      </div>
+   461→                    </CardContent>
+   462→                  </Card>
+   463→                ))}
+   464→              </div>
+   465→            )}
+   466→
+   467→            {/* Approved & Rejected summary */}
+   468→            {(approvedReturnees.length > 0 || rejectedReturnees.length > 0) && (
+   469→              <Card className="border-0 shadow-sm">
+   470→                <CardHeader><CardTitle className="text-base">Review History</CardTitle></CardHeader>
+   471→                <CardContent>
+   472→                  <div className="divide-y max-h-60 overflow-y-auto">
+   473→                    {[...approvedReturnees.map(r => ({ ...r, status: 'approved' })), ...rejectedReturnees.map(r => ({ ...r, status: 'rejected' }))].map(r => (
+   474→                      <div key={r.id} className="py-3 flex items-center justify-between">
+   475→                        <div>
+   476→                          <p className="font-medium text-sm">{r.fullName}</p>
+   477→                          <p className="text-xs text-gray-500">{r.previousJobRole} • {r.previousCountry}</p>
+   478→                          {r.approvalRemarks && <p className="text-xs text-gray-400 mt-0.5">Remarks: {r.approvalRemarks}</p>}
+   479→                        </div>
+   480→                        <Badge className={r.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}>
+   481→                          {r.status === 'approved' ? <CheckCircle2 className="h-3 w-3 mr-1" /> : <XCircle className="h-3 w-3 mr-1" />}
+   482→                          {r.status === 'approved' ? 'Approved' : 'Rejected'}
+   483→                        </Badge>
+   484→                      </div>
+   485→                    ))}
+   486→                  </div>
+   487→                </CardContent>
+   488→              </Card>
+   489→            )}
+   490→          </div>
+   491→        </TabsContent>
+   492→
+   493→        {/* ===== BMET Registration Tab ===== */}
+   494→        <TabsContent value="bmet">
+   495→          <div className="space-y-4">
+   496→            {/* BMET Stats */}
+   497→            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+   498→              <Card className="border-0 shadow-sm border-l-4 border-l-blue-400">
+   499→                <CardContent className="p-4 text-center">
+   500→                  <div className="text-2xl font-bold text-blue-600">{totalBMETRegistrations}</div>
+   501→                  <div className="text-sm text-gray-500">Total Registrations</div>
+   502→                </CardContent>
+   503→              </Card>
+   504→              <Card className="border-0 shadow-sm border-l-4 border-l-yellow-400">
+   505→                <CardContent className="p-4 text-center">
+   506→                  <div className="text-2xl font-bold text-yellow-600">{pendingBMETRegistrations.length}</div>
+   507→                  <div className="text-sm text-gray-500">Pending Approval</div>
+   508→                </CardContent>
+   509→              </Card>
+   510→              <Card className="border-0 shadow-sm border-l-4 border-l-emerald-400">
+   511→                <CardContent className="p-4 text-center">
+   512→                  <div className="text-2xl font-bold text-emerald-600">{approvedBMETRegistrations.length}</div>
+   513→                  <div className="text-sm text-gray-500">Approved</div>
+   514→                </CardContent>
+   515→              </Card>
+   516→              <Card className="border-0 shadow-sm border-l-4 border-l-red-400">
+   517→                <CardContent className="p-4 text-center">
+   518→                  <div className="text-2xl font-bold text-red-600">{rejectedBMETRegistrations.length}</div>
+   519→                  <div className="text-sm text-gray-500">Rejected</div>
+   520→                </CardContent>
+   521→              </Card>
+   522→            </div>
+   523→
+   524→            {/* Pending BMET Registrations */}
+   525→            {pendingBMETRegistrations.length > 0 && (
+   526→              <div className="space-y-4">
+   527→                <h3 className="text-lg font-semibold flex items-center gap-2"><Clock className="h-5 w-5 text-yellow-500" /> Pending BMET Registrations ({pendingBMETRegistrations.length})</h3>
+   528→                {pendingBMETRegistrations.map(reg => (
+   529→                  <Card key={reg.id} className="border-l-4 border-l-yellow-400 shadow-sm">
+   530→                    <CardContent className="p-5">
+   531→                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+   532→                        <div className="flex-1">
+   533→                          <div className="flex items-start gap-3 mb-3">
+   534→                            <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shrink-0">
+   535→                              {reg.fullNameEnglish?.charAt(0) || '?'}
+   536→                            </div>
+   537→                            <div>
+   538→                              <h4 className="font-semibold text-gray-900">{reg.fullNameEnglish}</h4>
+   539→                              <p className="text-sm text-gray-500">{reg.occupationCategory} - {reg.preferredCountry}</p>
+   540→                              <div className="flex gap-3 text-xs text-gray-400 mt-1 flex-wrap">
+   541→                                <span>Passport: {reg.passportNumber}</span>
+   542→                                <span>Gender: {reg.gender}</span>
+   543→                                <span>Exp: {reg.yearsOfExperience} yrs</span>
+   544→                                <span>Overseas: {reg.previousOverseasExperience ? 'Yes' : 'No'}</span>
+   545→                              </div>
+   546→                            </div>
+   547→                          </div>
+   548→
+   549→                          {/* Details Grid */}
+   550→                          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3">
+   551→                            <div className="bg-gray-50 rounded p-2">
+   552→                              <p className="text-xs text-gray-500">Father</p>
+   553→                              <p className="text-sm font-medium">{reg.fatherName}</p>
+   554→                            </div>
+   555→                            <div className="bg-gray-50 rounded p-2">
+   556→                              <p className="text-xs text-gray-500">Mother</p>
+   557→                              <p className="text-sm font-medium">{reg.motherName}</p>
+   558→                            </div>
+   559→                            <div className="bg-gray-50 rounded p-2">
+   560→                              <p className="text-xs text-gray-500">NID</p>
+   561→                              <p className="text-sm font-medium">{reg.nidNumber}</p>
+   562→                            </div>
+   563→                            <div className="bg-gray-50 rounded p-2">
+   564→                              <p className="text-xs text-gray-500">DOB</p>
+   565→                              <p className="text-sm font-medium">{reg.dateOfBirth}</p>
+   566→                            </div>
+   567→                            <div className="bg-gray-50 rounded p-2">
+   568→                              <p className="text-xs text-gray-500">Skill Type</p>
+   569→                              <p className="text-sm font-medium">{reg.skillType}</p>
+   570→                            </div>
+   571→                            <div className="bg-gray-50 rounded p-2">
+   572→                              <p className="text-xs text-gray-500">Payment</p>
+   573→                              <p className="text-sm font-medium flex items-center gap-1">
+   574→                                {reg.paymentStatus === 'completed' ? <CheckCircle2 className="h-3 w-3 text-emerald-500" /> : <Clock className="h-3 w-3 text-yellow-500" />}
+   575→                                {reg.paymentStatus === 'completed' ? 'Paid' : 'Pending'} BDT {reg.paymentAmount}
+   576→                              </p>
+   577→                            </div>
+   578→                          </div>
+   579→
+   580→                          {/* Documents */}
+   581→                          <div className="flex flex-wrap gap-1 mb-2">
+   582→                            {reg.passportCopy && <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700">Passport ✓</Badge>}
+   583→                            {reg.nidCopy && <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700">NID ✓</Badge>}
+   584→                            {reg.passportPhoto && <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700">Photo ✓</Badge>}
+   585→                            {reg.trainingCertificate && <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">Training Cert ✓</Badge>}
+   586→                            {reg.experienceCertificate && <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">Exp Cert ✓</Badge>}
+   587→                          </div>
+   588→
+   589→                          <p className="text-xs text-gray-400">Submitted: {reg.submittedAt ? new Date(reg.submittedAt).toLocaleDateString() : '-'} • Reg ID: {reg.registrationId || 'Pending'}</p>
+   590→                        </div>
+   591→                        <div className="flex flex-col gap-2 shrink-0">
+   592→                          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => handleBMETApprove(reg.id)}>
+   593→                            <CheckCircle2 className="h-4 w-4 mr-2" /> Approve & Generate Card
+   594→                          </Button>
+   595→                          <Button variant="destructive" onClick={() => setSelectedBMET(reg.id)}>
+   596→                            <XCircle className="h-4 w-4 mr-2" /> Reject
+   597→                          </Button>
+   598→                        </div>
+   599→                      </div>
+   600→                    </CardContent>
+   601→                  </Card>
+   602→                ))}
+   603→              </div>
+   604→            )}
+   605→
+   606→            {/* Approved BMET Registrations */}
+   607→            {approvedBMETRegistrations.length > 0 && (
+   608→              <Card className="border-0 shadow-sm">
+   609→                <CardHeader><CardTitle className="text-base flex items-center gap-2"><IdCard className="h-4 w-4 text-emerald-500" /> Approved Registrations ({approvedBMETRegistrations.length})</CardTitle></CardHeader>
+   610→                <CardContent>
+   611→                  <div className="divide-y">
+   612→                    {approvedBMETRegistrations.map(reg => (
+   613→                      <div key={reg.id} className="py-3 flex items-center justify-between">
+   614→                        <div>
+   615→                          <p className="font-medium text-sm">{reg.fullNameEnglish}</p>
+   616→                          <p className="text-xs text-gray-500">{reg.occupationCategory} - {reg.preferredCountry} | {reg.registrationId}</p>
+   617→                          {reg.smartCardGenerated && <p className="text-xs text-emerald-600 flex items-center gap-1 mt-0.5"><QrCode className="h-3 w-3" /> Smart Card Generated</p>}
+   618→                        </div>
+   619→                        <Badge className="bg-emerald-100 text-emerald-700"><CheckCircle2 className="h-3 w-3 mr-1" />Approved</Badge>
+   620→                      </div>
+   621→                    ))}
+   622→                  </div>
+   623→                </CardContent>
+   624→              </Card>
+   625→            )}
+   626→
+   627→            {/* Rejected BMET Registrations */}
+   628→            {rejectedBMETRegistrations.length > 0 && (
+   629→              <Card className="border-0 shadow-sm">
+   630→                <CardHeader><CardTitle className="text-base flex items-center gap-2"><XCircle className="h-4 w-4 text-red-500" /> Rejected Registrations ({rejectedBMETRegistrations.length})</CardTitle></CardHeader>
+   631→                <CardContent>
+   632→                  <div className="divide-y">
+   633→                    {rejectedBMETRegistrations.map(reg => (
+   634→                      <div key={reg.id} className="py-3 flex items-center justify-between">
+   635→                        <div>
+   636→                          <p className="font-medium text-sm">{reg.fullNameEnglish}</p>
+   637→                          <p className="text-xs text-gray-500">{reg.occupationCategory} - {reg.preferredCountry}</p>
+   638→                          {reg.rejectionReason && <p className="text-xs text-red-500 mt-0.5">Reason: {reg.rejectionReason}</p>}
+   639→                        </div>
+   640→                        <Badge className="bg-red-100 text-red-700"><XCircle className="h-3 w-3 mr-1" />Rejected</Badge>
+   641→                      </div>
+   642→                    ))}
+   643→                  </div>
+   644→                </CardContent>
+   645→              </Card>
+   646→            )}
+   647→
+   648→            {/* BMET Reports */}
+   649→            {totalBMETRegistrations > 0 && (
+   650→              <Card className="border-0 shadow-sm">
+   651→                <CardHeader><CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4 text-blue-500" /> BMET Analytics</CardTitle></CardHeader>
+   652→                <CardContent>
+   653→                  <div className="grid sm:grid-cols-2 gap-4">
+   654→                    <div>
+   655→                      <p className="text-sm font-medium mb-2">Occupation-wise Registrations</p>
+   656→                      <div className="space-y-2">
+   657→                        {Object.entries(bmetRegistrations.reduce((acc, r) => { acc[r.occupationCategory] = (acc[r.occupationCategory] || 0) + 1; return acc; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]).map(([cat, count]) => (
+   658→                          <div key={cat} className="flex items-center justify-between text-sm">
+   659→                            <span className="text-gray-600">{cat}</span>
+   660→                            <div className="flex items-center gap-2">
+   661→                              <div className="w-20 bg-gray-100 rounded-full h-2">
+   662→                                <div className="bg-emerald-500 h-2 rounded-full" style={{ width: `${(count / totalBMETRegistrations) * 100}%` }} />
+   663→                              </div>
+   664→                              <span className="font-medium w-6 text-right">{count}</span>
+   665→                            </div>
+   666→                          </div>
+   667→                        ))}
+   668→                      </div>
+   669→                    </div>
+   670→                    <div>
+   671→                      <p className="text-sm font-medium mb-2">Country Preference</p>
+   672→                      <div className="space-y-2">
+   673→                        {Object.entries(bmetRegistrations.reduce((acc, r) => { acc[r.preferredCountry] = (acc[r.preferredCountry] || 0) + 1; return acc; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]).map(([country, count]) => (
+   674→                          <div key={country} className="flex items-center justify-between text-sm">
+   675→                            <span className="text-gray-600">{countryFlagsMap[country] || ''} {country}</span>
+   676→                            <div className="flex items-center gap-2">
+   677→                              <div className="w-20 bg-gray-100 rounded-full h-2">
+   678→                                <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${(count / totalBMETRegistrations) * 100}%` }} />
+   679→                              </div>
+   680→                              <span className="font-medium w-6 text-right">{count}</span>
+   681→                            </div>
+   682→                          </div>
+   683→                        ))}
+   684→                      </div>
+   685→                    </div>
+   686→                  </div>
+   687→                  <div className="mt-4 pt-4 border-t">
+   688→                    <div className="flex items-center justify-between text-sm">
+   689→                      <span className="text-gray-600">Payment Collected</span>
+   690→                      <span className="font-semibold">BDT {bmetRegistrations.filter(r => r.paymentStatus === 'completed').reduce((s, r) => s + r.paymentAmount, 0).toLocaleString()}</span>
+   691→                    </div>
+   692→                    <div className="flex items-center justify-between text-sm mt-1">
+   693→                      <span className="text-gray-600">Approval Rate</span>
+   694→                      <span className="font-semibold">{totalBMETRegistrations > 0 ? Math.round((approvedBMETRegistrations.length / totalBMETRegistrations) * 100) : 0}%</span>
+   695→                    </div>
+   696→                  </div>
+   697→                </CardContent>
+   698→              </Card>
+   699→            )}
+   700→
+   701→            {totalBMETRegistrations === 0 && (
+   702→              <Card className="border-0 shadow-sm">
+   703→                <CardContent className="py-12 text-center">
+   704→                  <IdCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+   705→                  <h3 className="text-lg font-semibold text-gray-600">No BMET Registrations</h3>
+   706→                  <p className="text-gray-400">No BMET registration applications have been submitted yet.</p>
+   707→                </CardContent>
+   708→              </Card>
+   709→            )}
+   710→          </div>
+   711→        </TabsContent>
+   712→
+   713→        {/* ===== Probashi Card Tab ===== */}
+   714→        <TabsContent value="probashi">
+   715→          <div className="space-y-4">
+   716→            {/* Probashi Stats */}
+   717→            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+   718→              <Card className="border-0 shadow-sm border-l-4 border-l-green-400">
+   719→                <CardContent className="p-4 text-center">
+   720→                  <div className="text-2xl font-bold text-green-600">{totalProbashi}</div>
+   721→                  <div className="text-sm text-gray-500">Total Applications</div>
+   722→                </CardContent>
+   723→              </Card>
+   724→              <Card className="border-0 shadow-sm border-l-4 border-l-yellow-400">
+   725→                <CardContent className="p-4 text-center">
+   726→                  <div className="text-2xl font-bold text-yellow-600">{pendingProbashi.length}</div>
+   727→                  <div className="text-sm text-gray-500">Pending Approval</div>
+   728→                </CardContent>
+   729→              </Card>
+   730→              <Card className="border-0 shadow-sm border-l-4 border-l-emerald-400">
+   731→                <CardContent className="p-4 text-center">
+   732→                  <div className="text-2xl font-bold text-emerald-600">{approvedProbashi.length}</div>
+   733→                  <div className="text-sm text-gray-500">Cards Generated</div>
+   734→                </CardContent>
+   735→              </Card>
+   736→              <Card className="border-0 shadow-sm border-l-4 border-l-red-400">
+   737→                <CardContent className="p-4 text-center">
+   738→                  <div className="text-2xl font-bold text-red-600">{rejectedProbashi.length}</div>
+   739→                  <div className="text-sm text-gray-500">Rejected</div>
+   740→                </CardContent>
+   741→              </Card>
+   742→            </div>
+   743→
+   744→            {/* Pending Probashi Card Applications */}
+   745→            {pendingProbashi.length > 0 && (
+   746→              <div className="space-y-4">
+   747→                <h3 className="text-lg font-semibold flex items-center gap-2"><Clock className="h-5 w-5 text-yellow-500" /> Pending Probashi Card Applications ({pendingProbashi.length})</h3>
+   748→                {pendingProbashi.map(card => (
+   749→                  <Card key={card.id} className="border-l-4 border-l-green-400 shadow-sm">
+   750→                    <CardContent className="p-5">
+   751→                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+   752→                        <div className="flex-1">
+   753→                          <div className="flex items-start gap-3 mb-3">
+   754→                            <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-bold shrink-0">
+   755→                              {card.fullName?.charAt(0) || '?'}
+   756→                            </div>
+   757→                            <div>
+   758→                              <h4 className="font-semibold text-gray-900">{card.fullName}</h4>
+   759→                              <p className="text-sm text-gray-500">{card.jobCategory} - {card.currentCountry}</p>
+   760→                              <div className="flex gap-3 text-xs text-gray-400 mt-1 flex-wrap">
+   761→                                <span>Passport: {card.passportNumber}</span>
+   762→                                <span>Gender: {card.gender}</span>
+   763→                                <span>NID: {card.nidNumber}</span>
+   764→                              </div>
+   765→                            </div>
+   766→                          </div>
+   767→
+   768→                          {/* Details Grid */}
+   769→                          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3">
+   770→                            <div className="bg-gray-50 rounded p-2">
+   771→                              <p className="text-xs text-gray-500">Father</p>
+   772→                              <p className="text-sm font-medium">{card.fatherName}</p>
+   773→                            </div>
+   774→                            <div className="bg-gray-50 rounded p-2">
+   775→                              <p className="text-xs text-gray-500">Current Country</p>
+   776→                              <p className="text-sm font-medium">{card.currentCountry}</p>
+   777→                            </div>
+   778→                            <div className="bg-gray-50 rounded p-2">
+   779→                              <p className="text-xs text-gray-500">Employer</p>
+   780→                              <p className="text-sm font-medium">{card.employerName}</p>
+   781→                            </div>
+   782→                            <div className="bg-gray-50 rounded p-2">
+   783→                              <p className="text-xs text-gray-500">Remittance</p>
+   784→                              <p className="text-sm font-medium">${card.monthlyRemittanceAmount}/mo</p>
+   785→                            </div>
+   786→                            <div className="bg-gray-50 rounded p-2">
+   787→                              <p className="text-xs text-gray-500">Channel</p>
+   788→                              <p className="text-sm font-medium">{card.remittanceChannel.replace(/_/g, ' ')}</p>
+   789→                            </div>
+   790→                            <div className="bg-gray-50 rounded p-2">
+   791→                              <p className="text-xs text-gray-500">Card Tier</p>
+   792→                              <p className="text-sm font-bold text-green-700">{card.cardTier}</p>
+   793→                            </div>
+   794→                          </div>
+   795→
+   796→                          {/* Documents */}
+   797→                          <div className="flex flex-wrap gap-1 mb-2">
+   798→                            {card.passportCopy && <Badge variant="outline" className="text-xs bg-green-50 text-green-700">Passport ✓</Badge>}
+   799→                            {card.visaWorkPermitCopy && <Badge variant="outline" className="text-xs bg-green-50 text-green-700">Visa/WP ✓</Badge>}
+   800→                            {card.nidCopy && <Badge variant="outline" className="text-xs bg-green-50 text-green-700">NID ✓</Badge>}
+   801→                            {card.passportSizePhoto && <Badge variant="outline" className="text-xs bg-green-50 text-green-700">Photo ✓</Badge>}
+   802→                            {card.bmetCertificateCopy && <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">BMET Cert ✓</Badge>}
+   803→                          </div>
+   804→
+   805→                          <p className="text-xs text-gray-400">Submitted: {card.submittedAt ? new Date(card.submittedAt).toLocaleDateString() : '-'} • Status: <span className="font-medium text-yellow-600">{card.status.replace(/_/g, ' ')}</span></p>
+   806→                        </div>
+   807→                        <div className="flex flex-col gap-2 shrink-0">
+   808→                          <Button className="bg-green-600 hover:bg-green-700" onClick={() => handleProbashiApprove(card.id)}>
+   809→                            <CheckCircle2 className="h-4 w-4 mr-2" /> Approve & Generate Card
+   810→                          </Button>
+   811→                          <Button variant="destructive" onClick={() => setSelectedProbashi(card.id)}>
+   812→                            <XCircle className="h-4 w-4 mr-2" /> Reject
+   813→                          </Button>
+   814→                        </div>
+   815→                      </div>
+   816→                    </CardContent>
+   817→                  </Card>
+   818→                ))}
+   819→              </div>
+   820→            )}
+   821→
+   822→            {/* Approved Probashi Cards */}
+   823→            {approvedProbashi.length > 0 && (
+   824→              <Card className="border-0 shadow-sm">
+   825→                <CardHeader><CardTitle className="text-base flex items-center gap-2"><CreditCard className="h-4 w-4 text-green-500" /> Approved & Generated Cards ({approvedProbashi.length})</CardTitle></CardHeader>
+   826→                <CardContent>
+   827→                  <div className="divide-y">
+   828→                    {approvedProbashi.map(card => (
+   829→                      <div key={card.id} className="py-3 flex items-center justify-between">
+   830→                        <div>
+   831→                          <p className="font-medium text-sm">{card.fullName}</p>
+   832→                          <p className="text-xs text-gray-500">{card.jobCategory} - {card.currentCountry} | {card.probashiCardId || 'Pending'}</p>
+   833→                          {card.probashiCardId && <p className="text-xs text-green-600 flex items-center gap-1 mt-0.5"><QrCode className="h-3 w-3" /> Card Generated • Tier: {card.cardTier}</p>}
+   834→                        </div>
+   835→                        <Badge className={card.status === 'card_generated' ? 'bg-green-100 text-green-700' : 'bg-emerald-100 text-emerald-700'}>
+   836→                          <CreditCard className="h-3 w-3 mr-1" />{card.status === 'card_generated' ? 'Card Generated' : 'Approved'}
+   837→                        </Badge>
+   838→                      </div>
+   839→                    ))}
+   840→                  </div>
+   841→                </CardContent>
+   842→              </Card>
+   843→            )}
+   844→
+   845→            {/* Rejected Probashi Cards */}
+   846→            {rejectedProbashi.length > 0 && (
+   847→              <Card className="border-0 shadow-sm">
+   848→                <CardHeader><CardTitle className="text-base flex items-center gap-2"><XCircle className="h-4 w-4 text-red-500" /> Rejected Applications ({rejectedProbashi.length})</CardTitle></CardHeader>
+   849→                <CardContent>
+   850→                  <div className="divide-y">
+   851→                    {rejectedProbashi.map(card => (
+   852→                      <div key={card.id} className="py-3 flex items-center justify-between">
+   853→                        <div>
+   854→                          <p className="font-medium text-sm">{card.fullName}</p>
+   855→                          <p className="text-xs text-gray-500">{card.jobCategory} - {card.currentCountry}</p>
+   856→                          {card.rejectionReason && <p className="text-xs text-red-500 mt-0.5">Reason: {card.rejectionReason}</p>}
+   857→                        </div>
+   858→                        <Badge className="bg-red-100 text-red-700"><XCircle className="h-3 w-3 mr-1" />Rejected</Badge>
+   859→                      </div>
+   860→                    ))}
+   861→                  </div>
+   862→                </CardContent>
+   863→              </Card>
+   864→            )}
+   865→
+   866→            {/* Probashi Analytics */}
+   867→            {totalProbashi > 0 && (
+   868→              <Card className="border-0 shadow-sm">
+   869→                <CardHeader><CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4 text-green-500" /> Probashi Card Analytics</CardTitle></CardHeader>
+   870→                <CardContent>
+   871→                  <div className="grid sm:grid-cols-2 gap-4">
+   872→                    <div>
+   873→                      <p className="text-sm font-medium mb-2">Country-wise Expatriates</p>
+   874→                      <div className="space-y-2">
+   875→                        {Object.entries(probashiCards.reduce((acc, c) => { acc[c.currentCountry] = (acc[c.currentCountry] || 0) + 1; return acc; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]).map(([country, count]) => (
+   876→                          <div key={country} className="flex items-center justify-between text-sm">
+   877→                            <span className="text-gray-600">{countryFlagsMap[country] || ''} {country}</span>
+   878→                            <div className="flex items-center gap-2">
+   879→                              <div className="w-20 bg-gray-100 rounded-full h-2">
+   880→                                <div className="bg-green-500 h-2 rounded-full" style={{ width: `${(count / totalProbashi) * 100}%` }} />
+   881→                              </div>
+   882→                              <span className="font-medium w-6 text-right">{count}</span>
+   883→                            </div>
+   884→                          </div>
+   885→                        ))}
+   886→                      </div>
+   887→                    </div>
+   888→                    <div>
+   889→                      <p className="text-sm font-medium mb-2">Occupation Distribution</p>
+   890→                      <div className="space-y-2">
+   891→                        {Object.entries(probashiCards.reduce((acc, c) => { acc[c.jobCategory] = (acc[c.jobCategory] || 0) + 1; return acc; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]).map(([cat, count]) => (
+   892→                          <div key={cat} className="flex items-center justify-between text-sm">
+   893→                            <span className="text-gray-600">{cat}</span>
+   894→                            <div className="flex items-center gap-2">
+   895→                              <div className="w-20 bg-gray-100 rounded-full h-2">
+   896→                                <div className="bg-teal-500 h-2 rounded-full" style={{ width: `${(count / totalProbashi) * 100}%` }} />
+   897→                              </div>
+   898→                              <span className="font-medium w-6 text-right">{count}</span>
+   899→                            </div>
+   900→                          </div>
+   901→                        ))}
+   902→                      </div>
+   903→                    </div>
+   904→                  </div>
+   905→                  <div className="mt-4 pt-4 border-t grid grid-cols-2 sm:grid-cols-4 gap-3">
+   906→                    <div className="text-center">
+   907→                      <p className="text-xs text-gray-500">Approval Rate</p>
+   908→                      <p className="font-semibold text-green-700">{totalProbashi > 0 ? Math.round((approvedProbashi.length / totalProbashi) * 100) : 0}%</p>
+   909→                    </div>
+   910→                    <div className="text-center">
+   911→                      <p className="text-xs text-gray-500">Avg Remittance</p>
+   912→                      <p className="font-semibold">${probashiCards.length > 0 ? Math.round(probashiCards.reduce((s, c) => s + c.monthlyRemittanceAmount, 0) / probashiCards.length) : 0}/mo</p>
+   913→                    </div>
+   914→                    <div className="text-center">
+   915→                      <p className="text-xs text-gray-500">Tier Breakdown</p>
+   916→                      <div className="text-xs space-y-0.5 mt-1">
+   917→                        {Object.entries(probashiCards.reduce((acc, c) => { acc[c.cardTier] = (acc[c.cardTier] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([tier, count]) => (
+   918→                          <p key={tier}><span className="font-medium">{tier}:</span> {count}</p>
+   919→                        ))}
+   920→                      </div>
+   921→                    </div>
+   922→                    <div className="text-center">
+   923→                      <p className="text-xs text-gray-500">Active Cards</p>
+   924→                      <p className="font-semibold text-green-700">{probashiCards.filter(c => c.status === 'card_generated').length}</p>
+   925→                    </div>
+   926→                  </div>
+   927→                </CardContent>
+   928→              </Card>
+   929→            )}
+   930→
+   931→            {totalProbashi === 0 && (
+   932→              <Card className="border-0 shadow-sm">
+   933→                <CardContent className="py-12 text-center">
+   934→                  <CreditCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+   935→                  <h3 className="text-lg font-semibold text-gray-600">No Probashi Card Applications</h3>
+   936→                  <p className="text-gray-400">No Probashi Card applications have been submitted yet.</p>
+   937→                </CardContent>
+   938→              </Card>
+   939→            )}
+   940→          </div>
+   941→        </TabsContent>
+   942→      </Tabs>
+   943→
+   944→      {/* Reject Dialog */}
+   945→      <Dialog open={!!selectedReturnee} onOpenChange={() => { setSelectedReturnee(null); setRejectRemarks(''); }}>
+   946→        <DialogContent className="sm:max-w-md">
+   947→          <DialogHeader>
+   948→            <DialogTitle>Reject Returnee Registration</DialogTitle>
+   949→            <DialogDescription>Please provide a reason for rejecting this registration.</DialogDescription>
+   950→          </DialogHeader>
+   951→          <div className="space-y-4">
+   952→            <div>
+   953→              <Label>Rejection Reason *</Label>
+   954→              <Textarea value={rejectRemarks} onChange={e => setRejectRemarks(e.target.value)} placeholder="Explain why this registration is being rejected..." className="mt-1" rows={3} />
+   955→            </div>
+   956→            <div className="flex gap-3">
+   957→              <Button variant="outline" className="flex-1" onClick={() => { setSelectedReturnee(null); setRejectRemarks(''); }}>Cancel</Button>
+   958→              <Button variant="destructive" className="flex-1" onClick={() => selectedReturnee && handleReject(selectedReturnee)} disabled={!rejectRemarks.trim()}>
+   959→                <XCircle className="h-4 w-4 mr-2" /> Reject
+   960→              </Button>
+   961→            </div>
+   962→          </div>
+   963→        </DialogContent>
+   964→      </Dialog>
+   965→
+   966→      {/* BMET Reject Dialog */}
+   967→      <Dialog open={!!selectedBMET} onOpenChange={() => { setSelectedBMET(null); setBmetRejectRemarks(''); }}>
+   968→        <DialogContent className="sm:max-w-md">
+   969→          <DialogHeader>
+   970→            <DialogTitle>Reject BMET Registration</DialogTitle>
+   971→            <DialogDescription>Please provide a reason for rejecting this BMET registration.</DialogDescription>
+   972→          </DialogHeader>
+   973→          <div className="space-y-4">
+   974→            <div>
+   975→              <Label>Rejection Reason *</Label>
+   976→              <Textarea value={bmetRejectRemarks} onChange={e => setBmetRejectRemarks(e.target.value)} placeholder="Explain why this BMET registration is being rejected..." className="mt-1" rows={3} />
+   977→            </div>
+   978→            <div className="flex gap-3">
+   979→              <Button variant="outline" className="flex-1" onClick={() => { setSelectedBMET(null); setBmetRejectRemarks(''); }}>Cancel</Button>
+   980→              <Button variant="destructive" className="flex-1" onClick={() => selectedBMET && handleBMETReject(selectedBMET)} disabled={!bmetRejectRemarks.trim()}>
+   981→                <XCircle className="h-4 w-4 mr-2" /> Reject
+   982→              </Button>
+   983→            </div>
+   984→          </div>
+   985→        </DialogContent>
+   986→      </Dialog>
+   987→
+   988→      {/* Probashi Card Reject Dialog */}
+   989→      <Dialog open={!!selectedProbashi} onOpenChange={() => { setSelectedProbashi(null); setProbashiRejectRemarks(''); }}>
+   990→        <DialogContent className="sm:max-w-md">
+   991→          <DialogHeader>
+   992→            <DialogTitle>Reject Probashi Card Application</DialogTitle>
+   993→            <DialogDescription>Please provide a reason for rejecting this Probashi Card application.</DialogDescription>
+   994→          </DialogHeader>
+   995→          <div className="space-y-4">
+   996→            <div>
+   997→              <Label>Rejection Reason *</Label>
+   998→              <Textarea value={probashiRejectRemarks} onChange={e => setProbashiRejectRemarks(e.target.value)} placeholder="Explain why this application is being rejected..." className="mt-1" rows={3} />
+   999→            </div>
+  1000→            <div className="flex gap-3">
+  1001→              <Button variant="outline" className="flex-1" onClick={() => { setSelectedProbashi(null); setProbashiRejectRemarks(''); }}>Cancel</Button>
+  1002→              <Button variant="destructive" className="flex-1" onClick={() => selectedProbashi && handleProbashiReject(selectedProbashi)} disabled={!probashiRejectRemarks.trim()}>
+  1003→                <XCircle className="h-4 w-4 mr-2" /> Reject
+  1004→              </Button>
+  1005→            </div>
+  1006→          </div>
+  1007→        </DialogContent>
+  1008→      </Dialog>
+  1009→    </div>
+  1010→  );
+  1011→}
+  1012→

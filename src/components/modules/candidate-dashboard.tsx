@@ -1,6 +1,7 @@
 'use client';
 
 import { useAppStore, countryFlagsMap, STATUS_COLORS, STATUS_LABELS } from '@/lib/store';
+import { useI18n, translateText } from '@/lib/i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +19,7 @@ export default function CandidateDashboard() {
           getEnrollmentsByCandidate, setSelectedTrainingId, updateTrainingEnrollment, addNotification,
           returnees, bmetRegistrations, getBMETRegistrationsByUser, probashiCards, getProbashiCardsByUser,
           getAssignmentsByCandidate, trainingAssignments } = useAppStore();
+  const { t } = useI18n();
   const [showFeedback, setShowFeedback] = useState<string | null>(null);
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackRating, setFeedbackRating] = useState(0);
@@ -33,10 +35,10 @@ export default function CandidateDashboard() {
   const myProbashiCards = getProbashiCardsByUser(currentUser.id);
 
   const stats = [
-    { label: 'Total Applications', value: applications.length, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'In Progress', value: applications.filter(a => !['completed', 'rejected'].includes(a.status)).length, icon: Clock, color: 'text-yellow-600', bg: 'bg-yellow-50' },
-    { label: 'Training Programs', value: trainingEnrollments.length, icon: GraduationCap, color: 'text-purple-600', bg: 'bg-purple-50' },
-    { label: 'Completed', value: applications.filter(a => a.status === 'completed').length, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: t('candidate.total_applications'), value: applications.length, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: t('candidate.in_progress'), value: applications.filter(a => !['completed', 'rejected'].includes(a.status)).length, icon: Clock, color: 'text-yellow-600', bg: 'bg-yellow-50' },
+    { label: t('candidate.training_programs'), value: trainingEnrollments.length, icon: GraduationCap, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: t('common.completed'), value: applications.filter(a => a.status === 'completed').length, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
   ];
 
   const handleDownloadCert = (enrollment: any) => {
@@ -44,7 +46,7 @@ export default function CandidateDashboard() {
     const certId = `CERT-${new Date().getFullYear()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
     setShowCert({
       name: currentUser.name,
-      course: course?.title || 'Training Course',
+      course: course?.title || t('training.title'),
       score: enrollment.assessmentScore || 100,
       date: enrollment.certificateGeneratedAt ? new Date(enrollment.certificateGeneratedAt).toLocaleDateString() : new Date().toLocaleDateString(),
       certId,
@@ -55,8 +57,8 @@ export default function CandidateDashboard() {
     <div className="space-y-6">
       {/* Welcome Header */}
       <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white">
-        <h2 className="text-2xl font-bold mb-1">Welcome back, {currentUser.name}!</h2>
-        <p className="text-emerald-100">Track your applications and manage your overseas employment journey.</p>
+        <h2 className="text-2xl font-bold mb-1">{t('candidate.welcome_back')}, {currentUser.name}!</h2>
+        <p className="text-emerald-100">{t('candidate.track_journey')}</p>
       </div>
 
       {/* Stats */}
@@ -76,21 +78,21 @@ export default function CandidateDashboard() {
 
       <Tabs defaultValue="applications" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="applications">My Applications ({applications.length})</TabsTrigger>
-          <TabsTrigger value="training">My Training ({trainingEnrollments.length + myTrainingAssignments.length})</TabsTrigger>
-          <TabsTrigger value="bmet">BMET Registration {myBMETRegistrations.length > 0 ? (myBMETRegistrations.some(r => r.status === 'approved') ? '✅' : myBMETRegistrations.some(r => r.status === 'under_review') ? '⏳' : '') : ''}</TabsTrigger>
-          <TabsTrigger value="probashi">Probashi Card {myProbashiCards.length > 0 ? (myProbashiCards.some(c => c.status === 'card_generated') ? '✅' : myProbashiCards.some(c => c.status === 'under_review' || c.status === 'submitted') ? '⏳' : '') : ''}</TabsTrigger>
-          <TabsTrigger value="returnee">Returnee Profile {myReturneeProfile ? (myReturneeProfile.approvalStatus === 'pending' ? '⏳' : myReturneeProfile.approvalStatus === 'approved' ? '✅' : '❌') : ''}</TabsTrigger>
+          <TabsTrigger value="applications">{t('candidate.applications')} ({applications.length})</TabsTrigger>
+          <TabsTrigger value="training">{t('candidate.my_training')} ({trainingEnrollments.length + myTrainingAssignments.length})</TabsTrigger>
+          <TabsTrigger value="bmet">{t('candidate.bmet_registration_tab')} {myBMETRegistrations.length > 0 ? (myBMETRegistrations.some(r => r.status === 'approved') ? '✅' : myBMETRegistrations.some(r => r.status === 'under_review') ? '⏳' : '') : ''}</TabsTrigger>
+          <TabsTrigger value="probashi">{t('candidate.probashi_card_tab')} {myProbashiCards.length > 0 ? (myProbashiCards.some(c => c.status === 'card_generated') ? '✅' : myProbashiCards.some(c => c.status === 'under_review' || c.status === 'submitted') ? '⏳' : '') : ''}</TabsTrigger>
+          <TabsTrigger value="returnee">{t('candidate.returnee_tab')} {myReturneeProfile ? (myReturneeProfile.approvalStatus === 'pending' ? '⏳' : myReturneeProfile.approvalStatus === 'approved' ? '✅' : '❌') : ''}</TabsTrigger>
         </TabsList>
 
         {/* ===== Probashi Card Tab ===== */}
         <TabsContent value="probashi">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">My Probashi Card</h3>
+              <h3 className="text-lg font-semibold">{t('candidate.my_probashi_card')}</h3>
               {myProbashiCards.length === 0 && (
                 <Button className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
-                  <CreditCard className="h-4 w-4 mr-2" /> Apply for Probashi Card
+                  <CreditCard className="h-4 w-4 mr-2" /> {t('probashi.apply')}
                 </Button>
               )}
             </div>
@@ -99,10 +101,10 @@ export default function CandidateDashboard() {
               <Card className="border-0 shadow-sm">
                 <CardContent className="py-12 text-center">
                   <CreditCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                  <h3 className="text-lg font-semibold text-gray-600">No Probashi Card Application</h3>
-                  <p className="text-gray-400 mb-4 max-w-md mx-auto">Apply for a Probashi Card to get your government-recognized expatriate identity with remittance-based benefits, fast-track immigration, and digital verification.</p>
+                  <h3 className="text-lg font-semibold text-gray-600">{t('candidate.no_probashi_card')}</h3>
+                  <p className="text-gray-400 mb-4 max-w-md mx-auto">{t('candidate.no_probashi_desc')}</p>
                   <Button className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
-                    <CreditCard className="h-4 w-4 mr-2" /> Apply for Probashi Card
+                    <CreditCard className="h-4 w-4 mr-2" /> {t('probashi.apply')}
                   </Button>
                 </CardContent>
               </Card>
@@ -111,10 +113,10 @@ export default function CandidateDashboard() {
                 {/* Status summary */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {[
-                    { label: 'Total', count: myProbashiCards.length, color: 'bg-gray-100 text-gray-700' },
-                    { label: 'Under Review', count: myProbashiCards.filter(c => c.status === 'submitted' || c.status === 'under_review').length, color: 'bg-purple-100 text-purple-700' },
-                    { label: 'Approved', count: myProbashiCards.filter(c => c.status === 'approved' || c.status === 'card_generated').length, color: 'bg-emerald-100 text-emerald-700' },
-                    { label: 'Rejected', count: myProbashiCards.filter(c => c.status === 'rejected').length, color: 'bg-red-100 text-red-700' },
+                    { label: t('probashi.total'), count: myProbashiCards.length, color: 'bg-gray-100 text-gray-700' },
+                    { label: t('probashi.under_review'), count: myProbashiCards.filter(c => c.status === 'submitted' || c.status === 'under_review').length, color: 'bg-purple-100 text-purple-700' },
+                    { label: t('common.approved'), count: myProbashiCards.filter(c => c.status === 'approved' || c.status === 'card_generated').length, color: 'bg-emerald-100 text-emerald-700' },
+                    { label: t('common.rejected'), count: myProbashiCards.filter(c => c.status === 'rejected').length, color: 'bg-red-100 text-red-700' },
                   ].map(s => (
                     <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
                       <div className="text-2xl font-bold">{s.count}</div>
@@ -145,11 +147,11 @@ export default function CandidateDashboard() {
                             <div>
                               <h4 className="font-semibold text-gray-900">{card.fullName}</h4>
                               <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
-                                <span>{card.currentCountry}</span>
+                                <span>{translateText(card.currentCountry, t)}</span>
                                 <span>•</span>
-                                <span>{card.jobCategory}</span>
+                                <span>{translateText(card.jobCategory, t)}</span>
                                 <span>•</span>
-                                <span className="font-medium">{card.cardTier} Tier</span>
+                                <span className="font-medium">{translateText(card.cardTier, t)} {t('probashi.tier')}</span>
                               </div>
                               {card.probashiCardId && (
                                 <p className="text-xs text-green-700 font-mono mt-1">{card.probashiCardId}</p>
@@ -157,8 +159,8 @@ export default function CandidateDashboard() {
                             </div>
                           </div>
                           <Badge className={`${conf.bg} ${conf.color}`}>
-                            {card.status === 'card_generated' ? 'Card Generated' :
-                             card.status === 'under_review' ? 'Under Review' :
+                            {card.status === 'card_generated' ? t('probashi.card_generated') :
+                             card.status === 'under_review' ? t('probashi.under_review') :
                              card.status.charAt(0).toUpperCase() + card.status.slice(1).replace(/_/g, ' ')}
                           </Badge>
                         </div>
@@ -166,19 +168,19 @@ export default function CandidateDashboard() {
                         {/* Card info */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-3">
                           <div>
-                            <span className="text-gray-400 text-xs">Passport</span>
+                            <span className="text-gray-400 text-xs">{t('probashi.passport_label')}</span>
                             <p className="font-medium font-mono text-xs">{card.passportNumber}</p>
                           </div>
                           <div>
-                            <span className="text-gray-400 text-xs">Remittance</span>
+                            <span className="text-gray-400 text-xs">{t('probashi.remittance_label')}</span>
                             <p className="font-medium">${card.monthlyRemittanceAmount}/mo</p>
                           </div>
                           <div>
-                            <span className="text-gray-400 text-xs">Channel</span>
+                            <span className="text-gray-400 text-xs">{t('probashi.channel')}</span>
                             <p className="font-medium text-xs">{card.remittanceChannel.replace(/_/g, ' ')}</p>
                           </div>
                           <div>
-                            <span className="text-gray-400 text-xs">Applied</span>
+                            <span className="text-gray-400 text-xs">{t('probashi.applied_label')}</span>
                             <p className="font-medium text-xs">{card.submittedAt ? new Date(card.submittedAt).toLocaleDateString() : '-'}</p>
                           </div>
                         </div>
@@ -186,7 +188,7 @@ export default function CandidateDashboard() {
                         {/* Rejection reason */}
                         {card.status === 'rejected' && card.rejectionReason && (
                           <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-3">
-                            <p className="text-sm text-red-700"><strong>Rejection Reason:</strong> {card.rejectionReason}</p>
+                            <p className="text-sm text-red-700"><strong>{t('probashi.rejection_reason')}:</strong> {card.rejectionReason}</p>
                           </div>
                         )}
 
@@ -195,18 +197,18 @@ export default function CandidateDashboard() {
                           {card.status === 'card_generated' && (
                             <>
                               <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
-                                <Eye className="h-3 w-3 mr-1" /> View Card
+                                <Eye className="h-3 w-3 mr-1" /> {t('probashi.view_card')}
                               </Button>
                               <Button size="sm" variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
-                                <Download className="h-3 w-3 mr-1" /> Download
+                                <Download className="h-3 w-3 mr-1" /> {t('common.download')}
                               </Button>
                               <Button size="sm" variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
-                                <Printer className="h-3 w-3 mr-1" /> Print
+                                <Printer className="h-3 w-3 mr-1" /> {t('probashi.print')}
                               </Button>
                             </>
                           )}
                           {card.status === 'approved' && !card.probashiCardId && (
-                            <Badge className="bg-emerald-100 text-emerald-700">Card is being generated...</Badge>
+                            <Badge className="bg-emerald-100 text-emerald-700">{t('probashi.being_generated')}</Badge>
                           )}
                         </div>
                       </CardContent>
@@ -218,7 +220,7 @@ export default function CandidateDashboard() {
                 {!myProbashiCards.some(c => ['submitted', 'under_review', 'approved', 'card_generated'].includes(c.status)) && (
                   <div className="text-center pt-2">
                     <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
-                      <CreditCard className="h-4 w-4 mr-2" /> Apply for New Probashi Card
+                      <CreditCard className="h-4 w-4 mr-2" /> {t('probashi.apply_new_card')}
                     </Button>
                   </div>
                 )}
@@ -231,17 +233,17 @@ export default function CandidateDashboard() {
         <TabsContent value="applications">
           <Card className="border-0 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-lg font-semibold">My Applications</CardTitle>
+              <CardTitle className="text-lg font-semibold">{t('candidate.applications')}</CardTitle>
               <Button variant="ghost" size="sm" className="text-emerald-600" onClick={() => setCurrentView('landing')}>
-                Browse More Jobs <ArrowRight className="ml-1 h-4 w-4" />
+                {t('candidate.browse_more_jobs')} <ArrowRight className="ml-1 h-4 w-4" />
               </Button>
             </CardHeader>
             <CardContent>
               {applications.length === 0 ? (
                 <div className="text-center py-8">
                   <Briefcase className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-                  <p className="text-gray-500">No applications yet. Start browsing jobs!</p>
-                  <Button className="mt-3 bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('landing')}>Browse Jobs</Button>
+                  <p className="text-gray-500">{t('candidate.no_applications_desc')}</p>
+                  <Button className="mt-3 bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('landing')}>{t('candidate.browse_jobs')}</Button>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -258,35 +260,35 @@ export default function CandidateDashboard() {
                           <div>
                             <h4 className="font-semibold text-gray-900">{job.title}</h4>
                             <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
-                              <span>{countryFlagsMap[job.country]} {job.country}</span>
+                              <span>{countryFlagsMap[job.country]} {translateText(job.country, t)}</span>
                               <span>•</span>
-                              <span>{job.category}</span>
+                              <span>{translateText(job.category, t)}</span>
                             </div>
                           </div>
                           <Badge className={`${STATUS_COLORS[app.status] || 'bg-gray-100 text-gray-800'}`}>
-                            {STATUS_LABELS[app.status] || app.status}
+                            {translateText(STATUS_LABELS[app.status] || app.status, t)}
                           </Badge>
                         </div>
                         <div className="space-y-2">
                           <div className="flex items-center justify-between text-xs text-gray-500">
-                            <span>Application Progress</span>
+                            <span>{t('candidate.application_progress')}</span>
                             <span>{progress}%</span>
                           </div>
                           <Progress value={progress} className="h-2" />
                         </div>
                         <div className="flex items-center gap-1 mt-3 flex-wrap">
-                          <WorkflowStep label="Applied" done={true} active={app.status === 'applied'} />
-                          <WorkflowStep label="Screening" done={currentStepIdx >= 1} active={app.status === 'screening'} />
+                          <WorkflowStep label={t('status.applied')} done={true} active={app.status === 'applied'} />
+                          <WorkflowStep label={t('status.screening')} done={currentStepIdx >= 1} active={app.status === 'screening'} />
                           {app.trainingRequired && (
                             <WorkflowStep
-                              label="Training Assigned"
+                              label={t('status.training_assigned')}
                               done={['training_completed', 'visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)}
                               active={['training_required', 'training_assigned'].includes(app.status)}
                               subText={(() => {
                                 const relatedAssignment = myTrainingAssignments.find((a: any) => a.jobId === app.jobId);
                                 if (relatedAssignment) {
                                   const agencyName = relatedAssignment.trainingAgency?.name || relatedAssignment.trainingAgency?.agency || relatedAssignment.trainingAgencyId;
-                                  return `Agency: ${agencyName}`;
+                                  return `${t('candidate.agency_colon')} ${agencyName}`;
                                 }
                                 return undefined;
                               })()}
@@ -294,14 +296,14 @@ export default function CandidateDashboard() {
                           )}
                           {app.trainingRequired && (
                             <WorkflowStep
-                              label="Training Completed"
+                              label={t('status.training_completed')}
                               done={['visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)}
                               active={app.status === 'training_completed'}
                             />
                           )}
-                          <WorkflowStep label="Visa" done={['visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)} active={['visa_assigned', 'visa_processing'].includes(app.status)} />
-                          <WorkflowStep label="Ticket" done={['ticket_completed', 'completed'].includes(app.status)} active={app.status === 'ticket_assigned'} />
-                          <WorkflowStep label="Completed" done={app.status === 'completed'} active={false} />
+                          <WorkflowStep label={t('visa.title')} done={['visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)} active={['visa_assigned', 'visa_processing'].includes(app.status)} />
+                          <WorkflowStep label={t('ticket.title')} done={['ticket_completed', 'completed'].includes(app.status)} active={app.status === 'ticket_assigned'} />
+                          <WorkflowStep label={t('common.completed')} done={app.status === 'completed'} active={false} />
                         </div>
                       </div>
                     );
@@ -316,10 +318,10 @@ export default function CandidateDashboard() {
         <TabsContent value="training">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">My Training Programs</h3>
+              <h3 className="text-lg font-semibold">{t('candidate.my_training_programs')}</h3>
               <Button variant="outline" size="sm" className="text-purple-600 border-purple-200 hover:bg-purple-50"
                 onClick={() => setCurrentView('training-listing')}>
-                <GraduationCap className="h-4 w-4 mr-1" /> Browse Training
+                <GraduationCap className="h-4 w-4 mr-1" /> {t('candidate.browse_training')}
               </Button>
             </div>
 
@@ -327,10 +329,10 @@ export default function CandidateDashboard() {
               <Card className="border-0 shadow-sm">
                 <CardContent className="py-12 text-center">
                   <GraduationCap className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                  <h3 className="text-lg font-semibold text-gray-600">No training enrollments yet</h3>
-                  <p className="text-gray-400 mb-4">Browse available training programs to boost your skills and improve your job prospects.</p>
+                  <h3 className="text-lg font-semibold text-gray-600">{t('candidate.no_training_enrollments')}</h3>
+                  <p className="text-gray-400 mb-4">{t('candidate.no_training_desc')}</p>
                   <Button className="bg-purple-600 hover:bg-purple-700" onClick={() => setCurrentView('training-listing')}>
-                    Explore Training Programs
+                    {t('candidate.explore_training')}
                   </Button>
                 </CardContent>
               </Card>
@@ -341,7 +343,7 @@ export default function CandidateDashboard() {
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
                       <ClipboardList className="h-5 w-5 text-amber-600" />
-                      <h4 className="font-semibold text-gray-900">📋 Training Assignments</h4>
+                      <h4 className="font-semibold text-gray-900">{t('candidate.training_assignments')}</h4>
                       <Badge className="bg-amber-100 text-amber-700">{myTrainingAssignments.length}</Badge>
                     </div>
                     {myTrainingAssignments.map((assignment: any) => {
@@ -349,14 +351,14 @@ export default function CandidateDashboard() {
                       const isDeadlineApproaching = assignment.deadline && !isDeadlinePassed &&
                         (new Date(assignment.deadline).getTime() - new Date().getTime()) < 7 * 24 * 60 * 60 * 1000;
                       const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
-                        pending: { label: 'Awaiting Course Assignment', color: 'text-yellow-700', bg: 'bg-yellow-100' },
-                        course_assigned: { label: 'Course Assigned', color: 'text-blue-700', bg: 'bg-blue-100' },
-                        in_progress: { label: 'Training In Progress', color: 'text-purple-700', bg: 'bg-purple-100' },
-                        completed: { label: 'Training Completed', color: 'text-emerald-700', bg: 'bg-emerald-100' },
+                        pending: { label: t('candidate.awaiting_course'), color: 'text-yellow-700', bg: 'bg-yellow-100' },
+                        course_assigned: { label: t('candidate.course_assigned'), color: 'text-blue-700', bg: 'bg-blue-100' },
+                        in_progress: { label: t('candidate.training_in_progress'), color: 'text-purple-700', bg: 'bg-purple-100' },
+                        completed: { label: t('candidate.training_completed_label'), color: 'text-emerald-700', bg: 'bg-emerald-100' },
                       };
                       const statusConf = statusConfig[assignment.status] || statusConfig.pending;
-                      const recruiterName = assignment.recruiter?.name || assignment.recruiter?.agency || 'Unknown Agency';
-                      const trainingAgencyName = assignment.trainingAgency?.name || assignment.trainingAgency?.agency || 'Pending Assignment';
+                      const recruiterName = assignment.recruiter?.name || assignment.recruiter?.agency || t('candidate.unknown_agency');
+                      const trainingAgencyName = assignment.trainingAgency?.name || assignment.trainingAgency?.agency || t('candidate.pending_assignment');
                       const courseName = assignment.course?.title || assignment.assignedCourseId;
 
                       return (
@@ -370,9 +372,9 @@ export default function CandidateDashboard() {
                                 <div>
                                   <h4 className="font-semibold text-gray-900">{assignment.requiredSkill}</h4>
                                   <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
-                                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> Recruiter: {recruiterName}</span>
+                                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {t('candidate.recruiter_label')}: {recruiterName}</span>
                                     <span>•</span>
-                                    <span className="flex items-center gap-1"><GraduationCap className="h-3 w-3" /> Training: {trainingAgencyName}</span>
+                                    <span className="flex items-center gap-1"><GraduationCap className="h-3 w-3" /> {t('candidate.training_label')}: {trainingAgencyName}</span>
                                   </div>
                                 </div>
                               </div>
@@ -385,15 +387,15 @@ export default function CandidateDashboard() {
                             {assignment.deadline && (
                               <div className={`flex items-center gap-2 text-sm mb-3 ${isDeadlinePassed ? 'text-red-700' : isDeadlineApproaching ? 'text-amber-700' : 'text-gray-600'}`}>
                                 <Calendar className="h-4 w-4" />
-                                <span>Deadline: {new Date(assignment.deadline).toLocaleDateString()}</span>
+                                <span>{t('candidate.deadline_label')}: {new Date(assignment.deadline).toLocaleDateString()}</span>
                                 {isDeadlinePassed && (
                                   <span className="flex items-center gap-1 text-xs font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
-                                    🔴 Deadline passed
+                                    🔴 {t('candidate.deadline_passed')}
                                   </span>
                                 )}
                                 {isDeadlineApproaching && !isDeadlinePassed && (
                                   <span className="flex items-center gap-1 text-xs font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
-                                    ⚠️ Deadline approaching
+                                    ⚠️ {t('candidate.deadline_approaching')}
                                   </span>
                                 )}
                               </div>
@@ -402,7 +404,7 @@ export default function CandidateDashboard() {
                             {/* Remarks */}
                             {assignment.remarks && (
                               <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 mb-3">
-                                <p className="text-xs text-amber-800"><strong>Remarks:</strong> {assignment.remarks}</p>
+                                <p className="text-xs text-amber-800"><strong>{t('candidate.remarks_label')}:</strong> {assignment.remarks}</p>
                               </div>
                             )}
 
@@ -410,24 +412,24 @@ export default function CandidateDashboard() {
                             {(assignment.status === 'course_assigned' || assignment.status === 'in_progress' || assignment.status === 'completed') && courseName && (
                               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
                                 <div className="bg-white/70 rounded-lg p-2">
-                                  <p className="text-xs text-gray-500">Course</p>
+                                  <p className="text-xs text-gray-500">{t('candidate.course_label')}</p>
                                   <p className="font-semibold text-sm truncate">{courseName}</p>
                                 </div>
                                 {assignment.assignedBatch && (
                                   <div className="bg-white/70 rounded-lg p-2">
-                                    <p className="text-xs text-gray-500">Batch</p>
+                                    <p className="text-xs text-gray-500">{t('candidate.batch_label')}</p>
                                     <p className="font-semibold text-sm">{assignment.assignedBatch}</p>
                                   </div>
                                 )}
                                 {assignment.startDate && (
                                   <div className="bg-white/70 rounded-lg p-2">
-                                    <p className="text-xs text-gray-500">Start Date</p>
+                                    <p className="text-xs text-gray-500">{t('candidate.start_date')}</p>
                                     <p className="font-semibold text-sm">{new Date(assignment.startDate).toLocaleDateString()}</p>
                                   </div>
                                 )}
                                 {assignment.endDate && (
                                   <div className="bg-white/70 rounded-lg p-2">
-                                    <p className="text-xs text-gray-500">End Date</p>
+                                    <p className="text-xs text-gray-500">{t('candidate.end_date')}</p>
                                     <p className="font-semibold text-sm">{new Date(assignment.endDate).toLocaleDateString()}</p>
                                   </div>
                                 )}
@@ -443,11 +445,11 @@ export default function CandidateDashboard() {
                 {/* Status summary */}
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                   {[
-                    { label: 'Pending', count: trainingEnrollments.filter(e => e.status === 'pending').length, color: 'bg-gray-100 text-gray-700' },
-                    { label: 'Approved', count: trainingEnrollments.filter(e => e.status === 'approved').length, color: 'bg-blue-100 text-blue-700' },
-                    { label: 'Ongoing', count: trainingEnrollments.filter(e => e.status === 'ongoing').length, color: 'bg-purple-100 text-purple-700' },
-                    { label: 'Completed', count: trainingEnrollments.filter(e => e.status === 'completed').length, color: 'bg-emerald-100 text-emerald-700' },
-                    { label: 'Certified', count: trainingEnrollments.filter(e => e.status === 'certified').length, color: 'bg-amber-100 text-amber-700' },
+                    { label: t('common.pending'), count: trainingEnrollments.filter(e => e.status === 'pending').length, color: 'bg-gray-100 text-gray-700' },
+                    { label: t('common.approved'), count: trainingEnrollments.filter(e => e.status === 'approved').length, color: 'bg-blue-100 text-blue-700' },
+                    { label: t('recruiter.in_progress_short'), count: trainingEnrollments.filter(e => e.status === 'ongoing').length, color: 'bg-purple-100 text-purple-700' },
+                    { label: t('common.completed'), count: trainingEnrollments.filter(e => e.status === 'completed').length, color: 'bg-emerald-100 text-emerald-700' },
+                    { label: t('common.certified'), count: trainingEnrollments.filter(e => e.status === 'certified').length, color: 'bg-amber-100 text-amber-700' },
                   ].map(s => (
                     <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
                       <div className="text-2xl font-bold">{s.count}</div>
@@ -471,29 +473,29 @@ export default function CandidateDashboard() {
                       <CardContent className="p-5">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                           <div>
-                            <h4 className="font-semibold text-gray-900">{course?.title || 'Training Course'}</h4>
+                            <h4 className="font-semibold text-gray-900">{course?.title || t('training.title')}</h4>
                             <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
                               <span>{course?.agencyName}</span>
                               <span>•</span>
                               <span>{course?.duration}</span>
                               <span>•</span>
-                              <span>{enrollment.enrollmentType === 'self' ? 'Self-enrolled' : 'Recruiter assigned'}</span>
+                              <span>{enrollment.enrollmentType === 'self' ? t('candidate.self_enrolled') : t('candidate.recruiter_assigned')}</span>
                               {course?.level && (
                                 <>
                                   <span>•</span>
-                                  <Badge variant="outline" className="text-xs">{course.level}</Badge>
+                                  <Badge variant="outline" className="text-xs">{translateText(course.level, t)}</Badge>
                                 </>
                               )}
                             </div>
                             {recruiterAgencyName && (
                               <p className="text-xs text-amber-700 mt-1 flex items-center gap-1">
-                                <Users className="h-3 w-3" /> Assigned by: {recruiterAgencyName}
+                                <Users className="h-3 w-3" /> {t('candidate.assigned_by')}: {recruiterAgencyName}
                               </p>
                             )}
-                            {enrollment.batch && <p className="text-xs text-gray-400 mt-1">Batch: {enrollment.batch}</p>}
+                            {enrollment.batch && <p className="text-xs text-gray-400 mt-1">{t('candidate.batch_label')}: {enrollment.batch}</p>}
                           </div>
                           <Badge className={`${STATUS_COLORS[enrollment.status] || 'bg-gray-100 text-gray-800'}`}>
-                            {STATUS_LABELS[enrollment.status] || enrollment.status}
+                            {translateText(STATUS_LABELS[enrollment.status] || enrollment.status, t)}
                           </Badge>
                         </div>
 
@@ -501,7 +503,7 @@ export default function CandidateDashboard() {
                         {enrollment.progress > 0 && (
                           <div className="mb-3">
                             <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
-                              <span>{completedLessonsCount} of {totalLessons} lessons completed</span>
+                              <span>{completedLessonsCount} {t('candidate.lessons_completed')} {totalLessons}</span>
                               <span className="font-medium">{enrollment.progress}%</span>
                             </div>
                             <Progress value={enrollment.progress} className="h-2" />
@@ -513,25 +515,25 @@ export default function CandidateDashboard() {
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
                             {enrollment.progress > 0 && (
                               <div className="bg-gray-50 rounded-lg p-2">
-                                <p className="text-xs text-gray-500">Progress</p>
+                                <p className="text-xs text-gray-500">{t('candidate.progress_label')}</p>
                                 <p className="font-semibold text-sm">{enrollment.progress}%</p>
                               </div>
                             )}
                             {enrollment.completedModules && enrollment.completedModules.length > 0 && (
                               <div className="bg-gray-50 rounded-lg p-2">
-                                <p className="text-xs text-gray-500">Modules Done</p>
+                                <p className="text-xs text-gray-500">{t('candidate.modules_done')}</p>
                                 <p className="font-semibold text-sm">{enrollment.completedModules.length}/{course?.curriculum?.length || 0}</p>
                               </div>
                             )}
                             {enrollment.assessmentScore !== undefined && (
                               <div className="bg-gray-50 rounded-lg p-2">
-                                <p className="text-xs text-gray-500">Assessment</p>
+                                <p className="text-xs text-gray-500">{t('candidate.assessment_label')}</p>
                                 <p className="font-semibold text-sm">{enrollment.assessmentScore}%</p>
                               </div>
                             )}
                             {enrollment.attendance !== undefined && enrollment.attendance > 0 && (
                               <div className="bg-gray-50 rounded-lg p-2">
-                                <p className="text-xs text-gray-500">Attendance</p>
+                                <p className="text-xs text-gray-500">{t('candidate.attendance_label')}</p>
                                 <p className="font-semibold text-sm">{enrollment.attendance}%</p>
                               </div>
                             )}
@@ -543,30 +545,30 @@ export default function CandidateDashboard() {
                           {enrollment.status === 'ongoing' && (
                             <Button size="sm" className="bg-purple-600 hover:bg-purple-700"
                               onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
-                              <PlayCircle className="h-3 w-3 mr-1" /> Continue Learning
+                              <PlayCircle className="h-3 w-3 mr-1" /> {t('candidate.continue_learning')}
                             </Button>
                           )}
                           {(enrollment.status === 'approved') && (
                             <Button size="sm" variant="outline" className="text-purple-600 border-purple-200 hover:bg-purple-50"
                               onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
-                              <BookOpen className="h-3 w-3 mr-1" /> View Course
+                              <BookOpen className="h-3 w-3 mr-1" /> {t('candidate.view_course')}
                             </Button>
                           )}
                           {(enrollment.status === 'certified' || (enrollment.status === 'completed' && enrollment.certificateUrl)) && (
                             <Button size="sm" variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50"
                               onClick={() => handleDownloadCert(enrollment)}>
-                              <Download className="h-3 w-3 mr-1" /> Download Certificate
+                              <Download className="h-3 w-3 mr-1" /> {t('candidate.download_certificate')}
                             </Button>
                           )}
                           {(enrollment.status === 'completed' || enrollment.status === 'certified') && !enrollment.candidateFeedback && (
                             <Button size="sm" variant="outline" className="text-purple-600 border-purple-200 hover:bg-purple-50"
                               onClick={() => { setShowFeedback(enrollment.id); setFeedbackText(''); setFeedbackRating(0); }}>
-                              <MessageSquare className="h-3 w-3 mr-1" /> Submit Feedback
+                              <MessageSquare className="h-3 w-3 mr-1" /> {t('candidate.submit_feedback')}
                             </Button>
                           )}
                           {enrollment.candidateFeedback && (
                             <div className="text-xs text-gray-500 flex items-center gap-1">
-                              <MessageSquare className="h-3 w-3" /> Feedback submitted
+                              <MessageSquare className="h-3 w-3" /> {t('candidate.feedback_submitted')}
                             </div>
                           )}
                           {(enrollment.status === 'completed' || enrollment.status === 'certified') && relatedAssignment && (
@@ -575,20 +577,20 @@ export default function CandidateDashboard() {
                                 addNotification({
                                   id: `notif-${Date.now()}`,
                                   userId: relatedAssignment.recruiterId,
-                                  title: 'Training Completed',
-                                  message: `${currentUser.name} has completed the training for ${course?.title || relatedAssignment?.requiredSkill || 'the assigned course'}.`,
+                                  title: t('candidate.training_completed_label'),
+                                  message: `${currentUser.name} ${t('candidate.successfully_completed')} ${course?.title || relatedAssignment?.requiredSkill || ''}`,
                                   type: 'training_completed',
                                   read: false,
                                   createdAt: new Date().toISOString(),
                                 });
                               }}>
-                              <Bell className="h-3 w-3 mr-1" /> Notify Recruiter
+                              <Bell className="h-3 w-3 mr-1" /> {t('candidate.notify_recruiter')}
                             </Button>
                           )}
                           {enrollment.status !== 'ongoing' && enrollment.status !== 'approved' && enrollment.status !== 'completed' && enrollment.status !== 'certified' && (
                             <Button size="sm" variant="ghost" className="text-purple-600"
                               onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
-                              View Course
+                              {t('candidate.view_course')}
                             </Button>
                           )}
                         </div>
@@ -605,10 +607,10 @@ export default function CandidateDashboard() {
         <TabsContent value="bmet">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">My BMET Registration</h3>
+              <h3 className="text-lg font-semibold">{t('candidate.my_bmet_registration')}</h3>
               {myBMETRegistrations.length === 0 && (
                 <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('bmet-registration')}>
-                  <IdCard className="h-4 w-4 mr-2" /> Apply for BMET Registration
+                  <IdCard className="h-4 w-4 mr-2" /> {t('candidate.apply_bmet_registration')}
                 </Button>
               )}
             </div>
@@ -617,10 +619,10 @@ export default function CandidateDashboard() {
               <Card className="border-0 shadow-sm">
                 <CardContent className="py-12 text-center">
                   <IdCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                  <h3 className="text-lg font-semibold text-gray-600">No BMET Registration</h3>
-                  <p className="text-gray-400 mb-4 max-w-md mx-auto">Apply for BMET registration to get your official digital Smart Card with QR code verification. This is required for overseas employment from Bangladesh.</p>
+                  <h3 className="text-lg font-semibold text-gray-600">{t('candidate.no_bmet_registration')}</h3>
+                  <p className="text-gray-400 mb-4 max-w-md mx-auto">{t('candidate.no_bmet_desc')}</p>
                   <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('bmet-registration')}>
-                    <IdCard className="h-4 w-4 mr-2" /> Apply for BMET Registration
+                    <IdCard className="h-4 w-4 mr-2" /> {t('candidate.apply_bmet_registration')}
                   </Button>
                 </CardContent>
               </Card>
@@ -629,10 +631,10 @@ export default function CandidateDashboard() {
                 {/* Status summary */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {[
-                    { label: 'Total', count: myBMETRegistrations.length, color: 'bg-gray-100 text-gray-700' },
-                    { label: 'Under Review', count: myBMETRegistrations.filter(r => r.status === 'under_review' || r.status === 'payment_completed').length, color: 'bg-purple-100 text-purple-700' },
-                    { label: 'Approved', count: myBMETRegistrations.filter(r => r.status === 'approved').length, color: 'bg-emerald-100 text-emerald-700' },
-                    { label: 'Rejected', count: myBMETRegistrations.filter(r => r.status === 'rejected').length, color: 'bg-red-100 text-red-700' },
+                    { label: t('common.total'), count: myBMETRegistrations.length, color: 'bg-gray-100 text-gray-700' },
+                    { label: t('probashi.under_review'), count: myBMETRegistrations.filter(r => r.status === 'under_review' || r.status === 'payment_completed').length, color: 'bg-purple-100 text-purple-700' },
+                    { label: t('common.approved'), count: myBMETRegistrations.filter(r => r.status === 'approved').length, color: 'bg-emerald-100 text-emerald-700' },
+                    { label: t('common.rejected'), count: myBMETRegistrations.filter(r => r.status === 'rejected').length, color: 'bg-red-100 text-red-700' },
                   ].map(s => (
                     <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
                       <div className="text-2xl font-bold">{s.count}</div>
@@ -650,7 +652,7 @@ export default function CandidateDashboard() {
                 {!myBMETRegistrations.some(r => ['under_review', 'payment_completed', 'submitted', 'draft'].includes(r.status)) && (
                   <div className="text-center pt-2">
                     <Button variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50" onClick={() => setCurrentView('bmet-registration')}>
-                      <IdCard className="h-4 w-4 mr-2" /> Apply for New Registration
+                      <IdCard className="h-4 w-4 mr-2" /> {t('candidate.apply_new_registration')}
                     </Button>
                   </div>
                 )}
@@ -672,28 +674,28 @@ export default function CandidateDashboard() {
                       </div>
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900">{myReturneeProfile.fullName}</h3>
-                        <p className="text-sm text-gray-500">{myReturneeProfile.previousJobRole} • {myReturneeProfile.experienceYears} years experience</p>
+                        <p className="text-sm text-gray-500">{myReturneeProfile.previousJobRole} • {myReturneeProfile.experienceYears} {t('candidate.years_experience')}</p>
                         <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
-                          <Globe className="h-3 w-3" /> {myReturneeProfile.previousCountry}
+                          <Globe className="h-3 w-3" /> {translateText(myReturneeProfile.previousCountry, t)}
                           <span className="mx-1">•</span>
-                          <span>Age: {myReturneeProfile.age}</span>
+                          <span>{t('candidate.age_label')}: {myReturneeProfile.age}</span>
                           <span className="mx-1">•</span>
-                          <span>Passport: {myReturneeProfile.passportNo}</span>
+                          <span>{t('candidate.passport_label')}: {myReturneeProfile.passportNo}</span>
                         </div>
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-2">
                       {myReturneeProfile.approvalStatus === 'approved' && (
-                        <Badge className="bg-emerald-100 text-emerald-700 text-sm px-3 py-1"><CheckCircle2 className="h-4 w-4 mr-1" />Approved</Badge>
+                        <Badge className="bg-emerald-100 text-emerald-700 text-sm px-3 py-1"><CheckCircle2 className="h-4 w-4 mr-1" />{t('common.approved')}</Badge>
                       )}
                       {myReturneeProfile.approvalStatus === 'pending' && (
-                        <Badge className="bg-yellow-100 text-yellow-700 text-sm px-3 py-1"><Clock className="h-4 w-4 mr-1" />Pending Approval</Badge>
+                        <Badge className="bg-yellow-100 text-yellow-700 text-sm px-3 py-1"><Clock className="h-4 w-4 mr-1" />{t('status.pending_approval')}</Badge>
                       )}
                       {myReturneeProfile.approvalStatus === 'rejected' && (
-                        <Badge className="bg-red-100 text-red-700 text-sm px-3 py-1"><XCircle className="h-4 w-4 mr-1" />Rejected</Badge>
+                        <Badge className="bg-red-100 text-red-700 text-sm px-3 py-1"><XCircle className="h-4 w-4 mr-1" />{t('common.rejected')}</Badge>
                       )}
                       {myReturneeProfile.available && myReturneeProfile.approvalStatus === 'approved' && (
-                        <Badge className="bg-blue-50 text-blue-700">Available for Hiring</Badge>
+                        <Badge className="bg-blue-50 text-blue-700">{t('candidate.available_hiring')}</Badge>
                       )}
                     </div>
                   </div>
@@ -702,11 +704,11 @@ export default function CandidateDashboard() {
 
                   <div className="grid sm:grid-cols-2 gap-4 mb-4">
                     <div className="bg-gray-50 rounded-lg p-3">
-                      <p className="text-xs text-gray-500 mb-1">Experience Details</p>
-                      <p className="text-sm text-gray-700">{myReturneeProfile.experienceDetails || 'No details provided'}</p>
+                      <p className="text-xs text-gray-500 mb-1">{t('candidate.experience_details')}</p>
+                      <p className="text-sm text-gray-700">{myReturneeProfile.experienceDetails || t('candidate.no_details')}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500 mb-2">Skills</p>
+                      <p className="text-xs text-gray-500 mb-2">{t('profile.skills')}</p>
                       <div className="flex flex-wrap gap-1">
                         {myReturneeProfile.skills?.map(s => (
                           <Badge key={s} variant="outline" className="text-xs">{s}</Badge>
@@ -718,7 +720,7 @@ export default function CandidateDashboard() {
                   {myReturneeProfile.certificationFile && (
                     <div className="bg-blue-50 rounded-lg p-3 mb-4 flex items-center gap-2">
                       <Award className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm text-blue-700">Certification: {myReturneeProfile.certificationFile}</span>
+                      <span className="text-sm text-blue-700">{t('training.certification')}: {myReturneeProfile.certificationFile}</span>
                     </div>
                   )}
 
@@ -727,8 +729,8 @@ export default function CandidateDashboard() {
                       <div className="flex items-start gap-2">
                         <Clock className="h-5 w-5 text-yellow-600 mt-0.5" />
                         <div>
-                          <p className="font-medium text-yellow-800">Registration Under Review</p>
-                          <p className="text-sm text-yellow-700 mt-1">Your returnee migrant registration is currently being reviewed by the system administrator. You will be notified once a decision is made. This typically takes 1-3 business days.</p>
+                          <p className="font-medium text-yellow-800">{t('candidate.registration_review')}</p>
+                          <p className="text-sm text-yellow-700 mt-1">{t('candidate.review_desc')}</p>
                         </div>
                       </div>
                     </div>
@@ -739,10 +741,10 @@ export default function CandidateDashboard() {
                       <div className="flex items-start gap-2">
                         <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5" />
                         <div>
-                          <p className="font-medium text-emerald-800">Registration Approved</p>
-                          <p className="text-sm text-emerald-700 mt-1">Your returnee migrant registration has been approved. You are now visible in the Returnee Registry and recruiters can find you for suitable positions.</p>
+                          <p className="font-medium text-emerald-800">{t('candidate.registration_approved')}</p>
+                          <p className="text-sm text-emerald-700 mt-1">{t('candidate.approved_desc')}</p>
                           {myReturneeProfile.approvedAt && (
-                            <p className="text-xs text-emerald-600 mt-1">Approved on: {new Date(myReturneeProfile.approvedAt).toLocaleDateString()}</p>
+                            <p className="text-xs text-emerald-600 mt-1">{t('candidate.approved_on')}: {new Date(myReturneeProfile.approvedAt).toLocaleDateString()}</p>
                           )}
                         </div>
                       </div>
@@ -754,10 +756,10 @@ export default function CandidateDashboard() {
                       <div className="flex items-start gap-2">
                         <XCircle className="h-5 w-5 text-red-600 mt-0.5" />
                         <div>
-                          <p className="font-medium text-red-800">Registration Rejected</p>
-                          <p className="text-sm text-red-700 mt-1">Your returnee migrant registration was not approved.</p>
+                          <p className="font-medium text-red-800">{t('candidate.registration_rejected')}</p>
+                          <p className="text-sm text-red-700 mt-1">{t('candidate.rejected_desc')}</p>
                           {myReturneeProfile.approvalRemarks && (
-                            <p className="text-sm text-red-600 mt-1"><strong>Reason:</strong> {myReturneeProfile.approvalRemarks}</p>
+                            <p className="text-sm text-red-600 mt-1"><strong>{t('candidate.reason')}:</strong> {myReturneeProfile.approvalRemarks}</p>
                           )}
                         </div>
                       </div>
@@ -765,7 +767,7 @@ export default function CandidateDashboard() {
                   )}
 
                   <div className="mt-4 text-xs text-gray-400">
-                    Registered on: {new Date(myReturneeProfile.createdAt).toLocaleDateString()}
+                    {t('candidate.registered_on')}: {new Date(myReturneeProfile.createdAt).toLocaleDateString()}
                   </div>
                 </CardContent>
               </Card>
@@ -773,10 +775,10 @@ export default function CandidateDashboard() {
               <Card className="border-0 shadow-sm">
                 <CardContent className="py-12 text-center">
                   <Globe className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                  <h3 className="text-lg font-semibold text-gray-600">No Returnee Profile</h3>
-                  <p className="text-gray-400 mb-4 max-w-md mx-auto">If you have previously worked overseas, register as a returnee migrant to leverage your experience for better job matching and faster placement.</p>
+                  <h3 className="text-lg font-semibold text-gray-600">{t('candidate.no_returnee')}</h3>
+                  <p className="text-gray-400 mb-4 max-w-md mx-auto">{t('candidate.no_returnee_desc')}</p>
                   <Button className="bg-amber-600 hover:bg-amber-700" onClick={() => setCurrentView('returnee-registry')}>
-                    <UserCheck className="h-4 w-4 mr-2" /> Register as Returnee
+                    <UserCheck className="h-4 w-4 mr-2" /> {t('candidate.register_returnee')}
                   </Button>
                 </CardContent>
               </Card>
@@ -789,12 +791,12 @@ export default function CandidateDashboard() {
       <Dialog open={!!showFeedback} onOpenChange={() => setShowFeedback(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Submit Training Feedback</DialogTitle>
-            <DialogDescription>Share your experience with this training program.</DialogDescription>
+            <DialogTitle>{t('candidate.feedback_title')}</DialogTitle>
+            <DialogDescription>{t('candidate.feedback_desc')}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <label className="text-sm font-medium mb-2 block">Rating</label>
+              <label className="text-sm font-medium mb-2 block">{t('candidate.rating_label')}</label>
               <div className="flex gap-1">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <button key={i} onClick={() => setFeedbackRating(i + 1)} className="p-1">
@@ -804,9 +806,9 @@ export default function CandidateDashboard() {
               </div>
             </div>
             <div>
-              <label className="text-sm font-medium mb-2 block">Your Feedback</label>
+              <label className="text-sm font-medium mb-2 block">{t('candidate.your_feedback')}</label>
               <Textarea value={feedbackText} onChange={e => setFeedbackText(e.target.value)}
-                placeholder="Tell us about your training experience..." rows={4} />
+                placeholder={t('candidate.feedback_placeholder')} rows={4} />
             </div>
             <Button className="w-full bg-purple-600 hover:bg-purple-700" onClick={() => {
               if (showFeedback) {
@@ -814,7 +816,7 @@ export default function CandidateDashboard() {
                 updateTrainingEnrollment(showFeedback, { candidateFeedback: feedbackText, performanceRating: feedbackRating });
               }
               setShowFeedback(null);
-            }}>Submit Feedback</Button>
+            }}>{t('candidate.submit_feedback')}</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -823,27 +825,27 @@ export default function CandidateDashboard() {
       <Dialog open={!!showCert} onOpenChange={() => setShowCert(null)}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Certificate of Completion</DialogTitle>
-            <DialogDescription>Your verified training certificate.</DialogDescription>
+            <DialogTitle>{t('candidate.certificate_of_completion')}</DialogTitle>
+            <DialogDescription>{t('candidate.verified_certificate')}</DialogDescription>
           </DialogHeader>
           <div className="border-4 border-double border-purple-300 rounded-xl p-8 text-center bg-gradient-to-b from-purple-50 to-white">
             <Award className="h-12 w-12 text-purple-500 mx-auto mb-4" />
-            <p className="text-sm text-gray-500 uppercase tracking-widest mb-2">Certificate of Completion</p>
+            <p className="text-sm text-gray-500 uppercase tracking-widest mb-2">{t('candidate.certificate_of_completion')}</p>
             <h3 className="text-2xl font-bold text-gray-900 mb-1">{showCert?.course}</h3>
             <Separator className="my-4" />
-            <p className="text-sm text-gray-500 mb-1">This is to certify that</p>
+            <p className="text-sm text-gray-500 mb-1">{t('candidate.certify_that')}</p>
             <p className="text-xl font-bold text-gray-900 mb-1">{showCert?.name}</p>
-            <p className="text-sm text-gray-500 mb-4">has successfully completed the training program</p>
+            <p className="text-sm text-gray-500 mb-4">{t('candidate.successfully_completed')}</p>
             <div className="flex justify-center gap-8 text-sm text-gray-500">
-              <div><span className="font-medium text-gray-700">Score:</span> {showCert?.score}%</div>
-              <div><span className="font-medium text-gray-700">Date:</span> {showCert?.date}</div>
+              <div><span className="font-medium text-gray-700">{t('candidate.score_label')}:</span> {showCert?.score}%</div>
+              <div><span className="font-medium text-gray-700">{t('candidate.date_label')}:</span> {showCert?.date}</div>
             </div>
             <div className="mt-3">
-              <p className="text-xs text-gray-400">Certificate ID: {showCert?.certId || 'N/A'}</p>
+              <p className="text-xs text-gray-400">{t('candidate.certificate_id')}: {showCert?.certId || 'N/A'}</p>
             </div>
             <div className="mt-6 flex gap-3 justify-center">
               <Button variant="outline" className="border-purple-300 text-purple-700">
-                <Download className="h-4 w-4 mr-2" /> Download Certificate
+                <Download className="h-4 w-4 mr-2" /> {t('candidate.download_certificate')}
               </Button>
             </div>
           </div>

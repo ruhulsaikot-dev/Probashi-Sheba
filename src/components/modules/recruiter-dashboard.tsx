@@ -13,10 +13,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Briefcase, Users, FileCheck, Plus, Eye, ArrowRight, UserCheck, GraduationCap, Plane, Ticket, BarChart3, TrendingUp, Clock, Filter, Calendar, Award, BookOpen, AlertCircle, ChevronRight } from 'lucide-react';
+import { useI18n, translateText } from '@/lib/i18n';
 import type { Job, Application, TrainingAssignment } from '@/lib/types';
 
 export default function RecruiterDashboard() {
   const { currentUser, jobs, getApplicationsByRecruiter, getAssignmentsByRecruiter, addJob, updateApplication, addNotification, users } = useAppStore();
+  const { t } = useI18n();
   const [showCreateJob, setShowCreateJob] = useState(false);
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
   const [selectedAssignment, setSelectedAssignment] = useState<TrainingAssignment | null>(null);
@@ -32,10 +34,10 @@ export default function RecruiterDashboard() {
   const completed = myApps.filter(a => a.status === 'completed').length;
 
   const stats = [
-    { label: 'Active Jobs', value: myJobs.filter(j => j.status === 'active').length, icon: Briefcase, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'New Applications', value: newApps, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'In Pipeline', value: inProgress, icon: TrendingUp, color: 'text-yellow-600', bg: 'bg-yellow-50' },
-    { label: 'Completed', value: completed, icon: FileCheck, color: 'text-green-600', bg: 'bg-green-50' },
+    { label: t('recruiter.active_jobs'), value: myJobs.filter(j => j.status === 'active').length, icon: Briefcase, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: t('job.new_application'), value: newApps, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: t('candidate.application_pipeline'), value: inProgress, icon: TrendingUp, color: 'text-yellow-600', bg: 'bg-yellow-50' },
+    { label: t('common.completed'), value: completed, icon: FileCheck, color: 'text-green-600', bg: 'bg-green-50' },
   ];
 
   // Agency lists for assignment
@@ -48,10 +50,10 @@ export default function RecruiterDashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white flex-1">
           <h2 className="text-2xl font-bold mb-1">{currentUser.agency || currentUser.name}</h2>
-          <p className="text-emerald-100">Manage your job postings and recruitment pipeline.</p>
+          <p className="text-emerald-100">{t('recruiter.manage_pipeline')}</p>
         </div>
         <Button className="bg-emerald-600 hover:bg-emerald-700 h-12 px-6" onClick={() => setShowCreateJob(true)}>
-          <Plus className="h-4 w-4 mr-2" /> Create New Job
+          <Plus className="h-4 w-4 mr-2" /> {t('recruiter.create_new_job')}
         </Button>
       </div>
 
@@ -71,10 +73,10 @@ export default function RecruiterDashboard() {
 
       <Tabs defaultValue="applications" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="applications">Applications ({myApps.length})</TabsTrigger>
-          <TabsTrigger value="training-assignments">Training Assignments</TabsTrigger>
-          <TabsTrigger value="jobs">My Jobs ({myJobs.length})</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="applications">{t('recruiter.applications_tab')} ({myApps.length})</TabsTrigger>
+          <TabsTrigger value="training-assignments">{t('recruiter.training_assignments_tab')}</TabsTrigger>
+          <TabsTrigger value="jobs">{t('recruiter.my_jobs_tab')} ({myJobs.length})</TabsTrigger>
+          <TabsTrigger value="analytics">{t('recruiter.analytics_tab')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="applications">
@@ -82,7 +84,7 @@ export default function RecruiterDashboard() {
             <CardContent className="p-0">
               <div className="divide-y">
                 {myApps.length === 0 ? (
-                  <div className="py-12 text-center text-gray-500">No applications yet</div>
+                  <div className="py-12 text-center text-gray-500">{t('recruiter.no_applications')}</div>
                 ) : (
                   myApps.map((app) => {
                     const job = app.job;
@@ -96,16 +98,16 @@ export default function RecruiterDashboard() {
                             </div>
                             <div>
                               <h4 className="font-semibold text-gray-900">{candidate?.name || 'Unknown'}</h4>
-                              <p className="text-sm text-gray-500">{job?.title} • {countryFlagsMap[job?.country || '']} {job?.country}</p>
-                              <p className="text-xs text-gray-400 mt-0.5">Passport: {candidate?.passportNo} • {candidate?.phone}</p>
+                              <p className="text-sm text-gray-500">{job?.title} • {countryFlagsMap[job?.country || '']} {translateText(job?.country || '', t)}</p>
+                              <p className="text-xs text-gray-400 mt-0.5">{t('profile.passport_number')}: {candidate?.passportNo} • {candidate?.phone}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
                             <Badge className={`${STATUS_COLORS[app.status] || 'bg-gray-100 text-gray-800'}`}>
-                              {STATUS_LABELS[app.status] || app.status}
+                              {translateText(STATUS_LABELS[app.status] || app.status, t)}
                             </Badge>
                             <Button size="sm" variant="outline" onClick={() => setSelectedApp(app)}>
-                              <Eye className="h-3 w-3 mr-1" /> Manage
+                              <Eye className="h-3 w-3 mr-1" /> {t('recruiter.manage')}
                             </Button>
                           </div>
                         </div>
@@ -130,14 +132,14 @@ export default function RecruiterDashboard() {
                   <div className="flex items-start justify-between mb-2">
                     <div>
                       <h4 className="font-semibold">{job.title}</h4>
-                      <p className="text-sm text-gray-500">{countryFlagsMap[job.country]} {job.country} • {job.category}</p>
+                      <p className="text-sm text-gray-500">{countryFlagsMap[job.country]} {translateText(job.country, t)} • {translateText(job.category, t)}</p>
                     </div>
                     <Badge variant={job.status === 'active' ? 'default' : 'secondary'} className={job.status === 'active' ? 'bg-emerald-100 text-emerald-700' : ''}>
-                      {job.status}
+                      {translateText(job.status, t)}
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between text-sm text-gray-600">
-                    <span>{job.filledCount}/{job.requiredCount} filled</span>
+                    <span>{job.filledCount}/{job.requiredCount} {t('recruiter.filled')}</span>
                     <span className="font-medium">{job.salary}</span>
                   </div>
                   <div className="w-full bg-gray-100 rounded-full h-2 mt-2">
@@ -181,6 +183,7 @@ export default function RecruiterDashboard() {
 
 function CreateJobDialog({ open, onClose, recruiterId, recruiterName }: { open: boolean; onClose: () => void; recruiterId: string; recruiterName: string }) {
   const { addJob } = useAppStore();
+  const { t } = useI18n();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
   const [country, setCountry] = useState('');
@@ -219,37 +222,37 @@ function CreateJobDialog({ open, onClose, recruiterId, recruiterName }: { open: 
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create New Job Posting</DialogTitle>
-          <DialogDescription>Fill in the details to post a new overseas job.</DialogDescription>
+          <DialogTitle>{t('recruiter.create_job_title')}</DialogTitle>
+          <DialogDescription>{t('recruiter.create_job_desc')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 mt-2">
-          <div><Label>Job Title *</Label><Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Senior Welder - Oil & Gas" className="mt-1" /></div>
+          <div><Label>{t('recruiter.job_title_label')}</Label><Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Senior Welder - Oil & Gas" className="mt-1" /></div>
           <div className="grid grid-cols-2 gap-4">
-            <div><Label>Category *</Label>
+            <div><Label>{t('recruiter.category_label')} *</Label>
               <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger className="mt-1"><SelectValue placeholder="Select" /></SelectTrigger>
-                <SelectContent>{JOB_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                <SelectContent>{JOB_CATEGORIES.map(c => <SelectItem key={c} value={c}>{translateText(c, t)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div><Label>Country *</Label>
+            <div><Label>{t('recruiter.country_label')} *</Label>
               <Select value={country} onValueChange={setCountry}>
                 <SelectTrigger className="mt-1"><SelectValue placeholder="Select" /></SelectTrigger>
-                <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{translateText(c, t)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div><Label>Required Count *</Label><Input type="number" value={count} onChange={e => setCount(e.target.value)} placeholder="10" className="mt-1" /></div>
-            <div><Label>Salary</Label><Input value={salary} onChange={e => setSalary(e.target.value)} placeholder="SAR 3,000-4,000/month" className="mt-1" /></div>
+            <div><Label>{t('recruiter.required_count')}</Label><Input type="number" value={count} onChange={e => setCount(e.target.value)} placeholder="10" className="mt-1" /></div>
+            <div><Label>{t('recruiter.salary_label')}</Label><Input value={salary} onChange={e => setSalary(e.target.value)} placeholder="SAR 3,000-4,000/month" className="mt-1" /></div>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div><Label>Minimum Age</Label><Input type="number" value={ageMin} onChange={e => setAgeMin(e.target.value)} placeholder="e.g. 25" className="mt-1" min={18} max={65} /></div>
-            <div><Label>Maximum Age</Label><Input type="number" value={ageMax} onChange={e => setAgeMax(e.target.value)} placeholder="e.g. 45" className="mt-1" min={18} max={65} /></div>
+            <div><Label>{t('recruiter.minimum_age')}</Label><Input type="number" value={ageMin} onChange={e => setAgeMin(e.target.value)} placeholder="e.g. 25" className="mt-1" min={18} max={65} /></div>
+            <div><Label>{t('recruiter.maximum_age')}</Label><Input type="number" value={ageMax} onChange={e => setAgeMax(e.target.value)} placeholder="e.g. 45" className="mt-1" min={18} max={65} /></div>
           </div>
-          <div><Label>Description</Label><Textarea value={desc} onChange={e => setDesc(e.target.value)} placeholder="Detailed job description..." className="mt-1" rows={3} /></div>
-          <div><Label>Required Skills (comma-separated)</Label><Input value={skills} onChange={e => setSkills(e.target.value)} placeholder="Welding, Fabrication, Pipe Fitting" className="mt-1" /></div>
-          <div><Label>Qualifications</Label><Input value={qualifications} onChange={e => setQualifications(e.target.value)} placeholder="Vocational certificate, 3 years exp" className="mt-1" /></div>
-          <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={handleCreate}>Create Job Posting</Button>
+          <div><Label>{t('recruiter.description_label')}</Label><Textarea value={desc} onChange={e => setDesc(e.target.value)} placeholder="Detailed job description..." className="mt-1" rows={3} /></div>
+          <div><Label>{t('recruiter.required_skills')}</Label><Input value={skills} onChange={e => setSkills(e.target.value)} placeholder="Welding, Fabrication, Pipe Fitting" className="mt-1" /></div>
+          <div><Label>{t('recruiter.qualifications_label')}</Label><Input value={qualifications} onChange={e => setQualifications(e.target.value)} placeholder="Vocational certificate, 3 years exp" className="mt-1" /></div>
+          <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={handleCreate}>{t('recruiter.create_job_btn')}</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -261,6 +264,7 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
   trainingAgencies: any[]; visaAgencies: any[]; ticketAgencies: any[];
 }) {
   const { updateApplication, addNotification, addTrainingAssignment, currentUser } = useAppStore();
+  const { t } = useI18n();
   const [trainingAgencyId, setTrainingAgencyId] = useState('');
   const [trainingRemarks, setTrainingRemarks] = useState('');
   const [trainingSkill, setTrainingSkill] = useState('');
@@ -271,8 +275,8 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
     addNotification({
       id: 'n' + Date.now(),
       userId: app.candidateId,
-      title: 'Application Update',
-      message: `Your application status has been updated to: ${newStatus.replace(/_/g, ' ')}`,
+      title: t('recruiter.application_update'),
+      message: `${t('recruiter.status_updated')} ${translateText(STATUS_LABELS[newStatus] || newStatus, t)}`,
       type: 'info',
       read: false,
       createdAt: new Date().toISOString(),
@@ -302,8 +306,8 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
     addNotification({
       id: 'n' + Date.now(),
       userId: trainingAgencyId,
-      title: 'New Training Assignment',
-      message: `A candidate has been assigned to your training center for ${trainingSkill} training.${trainingRemarks ? ' Remarks: ' + trainingRemarks : ''}${trainingDeadline ? ' Deadline: ' + trainingDeadline : ''}`,
+      title: t('recruiter.new_training_assignment'),
+      message: `${t('recruiter.candidate_assigned')} ${trainingSkill}.${trainingRemarks ? ' ' + t('candidate.remarks_label') + ': ' + trainingRemarks : ''}${trainingDeadline ? ' ' + t('candidate.deadline_label') + ': ' + trainingDeadline : ''}`,
       type: 'info',
       read: false,
       createdAt: new Date().toISOString(),
@@ -312,8 +316,8 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
     addNotification({
       id: 'n' + Date.now() + 'c',
       userId: app.candidateId,
-      title: 'Training Assigned',
-      message: `You have been assigned to a training program for ${trainingSkill}.${trainingDeadline ? ' Please complete by ' + trainingDeadline + '.' : ''}`,
+      title: t('recruiter.training_assigned_notify'),
+      message: `${t('recruiter.you_assigned')} ${trainingSkill}.${trainingDeadline ? ' ' + t('recruiter.complete_by') + ' ' + trainingDeadline + '.' : ''}`,
       type: 'info',
       read: false,
       createdAt: new Date().toISOString(),
@@ -325,14 +329,14 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
 
   const handleAssignVisa = (agencyId: string) => {
     updateApplication(app.id, { status: 'visa_assigned', visaAgencyId: agencyId, updatedAt: new Date().toISOString() });
-    addNotification({ id: 'n' + Date.now(), userId: agencyId, title: 'New Visa Assignment', message: `A candidate has been assigned for visa processing.`, type: 'info', read: false, createdAt: new Date().toISOString() });
-    addNotification({ id: 'n' + Date.now() + 'c', userId: app.candidateId, title: 'Visa Processing Started', message: 'Your application has moved to visa processing.', type: 'success', read: false, createdAt: new Date().toISOString() });
+    addNotification({ id: 'n' + Date.now(), userId: agencyId, title: t('recruiter.new_visa_assignment'), message: `${t('recruiter.candidate_visa')}`, type: 'info', read: false, createdAt: new Date().toISOString() });
+    addNotification({ id: 'n' + Date.now() + 'c', userId: app.candidateId, title: t('recruiter.visa_started'), message: t('recruiter.visa_started_msg'), type: 'success', read: false, createdAt: new Date().toISOString() });
     onClose();
   };
 
   const handleAssignTicket = (agencyId: string) => {
     updateApplication(app.id, { status: 'ticket_assigned', ticketAgencyId: agencyId, updatedAt: new Date().toISOString() });
-    addNotification({ id: 'n' + Date.now(), userId: agencyId, title: 'New Ticket Assignment', message: `A candidate has been assigned for ticketing.`, type: 'info', read: false, createdAt: new Date().toISOString() });
+    addNotification({ id: 'n' + Date.now(), userId: agencyId, title: t('recruiter.new_ticket_assignment'), message: `${t('recruiter.candidate_ticket')}`, type: 'info', read: false, createdAt: new Date().toISOString() });
     onClose();
   };
 
@@ -340,27 +344,27 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Manage Application</DialogTitle>
+          <DialogTitle>{t('recruiter.manage_application')}</DialogTitle>
           <DialogDescription>{app.candidate?.name} — {app.job?.title}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 mt-2">
           <div className="bg-gray-50 rounded-lg p-4">
             <div className="grid grid-cols-2 gap-2 text-sm">
-              <div><span className="text-gray-500">Status:</span> <Badge className={STATUS_COLORS[app.status]}>{STATUS_LABELS[app.status]}</Badge></div>
-              <div><span className="text-gray-500">Passport:</span> {app.candidate?.passportNo}</div>
-              <div><span className="text-gray-500">Skills:</span> {app.candidate?.skills?.join(', ')}</div>
-              <div><span className="text-gray-500">Experience:</span> {app.candidate?.experience}</div>
+              <div><span className="text-gray-500">{t('common.status')}:</span> <Badge className={STATUS_COLORS[app.status]}>{translateText(STATUS_LABELS[app.status], t)}</Badge></div>
+              <div><span className="text-gray-500">{t('profile.passport_number')}:</span> {app.candidate?.passportNo}</div>
+              <div><span className="text-gray-500">{t('recruiter.skills_label')}:</span> {app.candidate?.skills?.join(', ')}</div>
+              <div><span className="text-gray-500">{t('recruiter.experience_label')}:</span> {app.candidate?.experience}</div>
             </div>
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-medium text-sm text-gray-700">Actions:</h4>
+            <h4 className="font-medium text-sm text-gray-700">{t('common.actions')}:</h4>
 
             {app.status === 'applied' && (
               <div className="space-y-2">
                 <Button className="w-full bg-yellow-600 hover:bg-yellow-700" onClick={() => handleStatusUpdate('screening')}>
-                  <Eye className="h-4 w-4 mr-2" /> Start Screening
+                  <Eye className="h-4 w-4 mr-2" /> {t('recruiter.start_screening')}
                 </Button>
               </div>
             )}
@@ -368,7 +372,7 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
             {app.status === 'screening' && (
               <div className="space-y-2">
                 <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={() => handleStatusUpdate('training_required', { trainingRequired: true })}>
-                  <GraduationCap className="h-4 w-4 mr-2" /> Require Training
+                  <GraduationCap className="h-4 w-4 mr-2" /> {t('recruiter.require_training')}
                 </Button>
                 <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={() => {
                   // Assign visa directly
@@ -376,21 +380,21 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
                     handleAssignVisa(visaAgencies[0].id);
                   }
                 }}>
-                  <ArrowRight className="h-4 w-4 mr-2" /> Skip to Visa (Qualified)
+                  <ArrowRight className="h-4 w-4 mr-2" /> {t('recruiter.skip_to_visa')}
                 </Button>
                 <Button variant="destructive" className="w-full" onClick={() => handleStatusUpdate('rejected')}>
-                  Reject Application
+                  {t('recruiter.reject_application')}
                 </Button>
               </div>
             )}
 
             {app.status === 'training_required' && (
               <div className="space-y-3">
-                <p className="text-sm text-gray-600 font-medium">Assign Training:</p>
+                <p className="text-sm text-gray-600 font-medium">{t('recruiter.assign_training_label')}</p>
                 <div>
-                  <Label className="text-sm">Training Agency *</Label>
+                  <Label className="text-sm">{t('recruiter.training_agency_label')}</Label>
                   <Select value={trainingAgencyId} onValueChange={setTrainingAgencyId}>
-                    <SelectTrigger className="mt-1"><SelectValue placeholder="Select training agency" /></SelectTrigger>
+                    <SelectTrigger className="mt-1"><SelectValue placeholder={t('recruiter.select_training_agency')} /></SelectTrigger>
                     <SelectContent>
                       {trainingAgencies.map(a => (
                         <SelectItem key={a.id} value={a.id}>{a.agency || a.name}</SelectItem>
@@ -399,33 +403,33 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-sm">Required Skill Category *</Label>
+                  <Label className="text-sm">{t('recruiter.required_skill_category')}</Label>
                   <Select value={trainingSkill} onValueChange={setTrainingSkill}>
-                    <SelectTrigger className="mt-1"><SelectValue placeholder="Select skill category" /></SelectTrigger>
+                    <SelectTrigger className="mt-1"><SelectValue placeholder={t('recruiter.select_skill_category')} /></SelectTrigger>
                     <SelectContent>
                       {TRAINING_CATEGORIES.map(cat => (
-                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                        <SelectItem key={cat} value={cat}>{translateText(cat, t)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-sm">Remarks</Label>
+                  <Label className="text-sm">{t('recruiter.remarks_label')}</Label>
                   <Textarea value={trainingRemarks} onChange={e => setTrainingRemarks(e.target.value)} placeholder="Add any remarks or special instructions..." className="mt-1" rows={3} />
                 </div>
                 <div>
-                  <Label className="text-sm">Training Deadline</Label>
+                  <Label className="text-sm">{t('recruiter.training_deadline')}</Label>
                   <Input type="date" value={trainingDeadline} onChange={e => setTrainingDeadline(e.target.value)} className="mt-1" />
                 </div>
                 <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={handleAssignTraining} disabled={!trainingAgencyId || !trainingSkill}>
-                  <GraduationCap className="h-4 w-4 mr-2" /> Assign Training
+                  <GraduationCap className="h-4 w-4 mr-2" /> {t('recruiter.assign_training_label')}
                 </Button>
               </div>
             )}
 
             {app.status === 'training_completed' && (
               <div className="space-y-2">
-                <p className="text-sm text-gray-600 font-medium">Assign Visa Agency:</p>
+                <p className="text-sm text-gray-600 font-medium">{t('recruiter.assign_visa_agency')}</p>
                 {visaAgencies.map(a => (
                   <Button key={a.id} variant="outline" className="w-full justify-start" onClick={() => handleAssignVisa(a.id)}>
                     <FileCheck className="h-4 w-4 mr-2" /> {a.agency || a.name}
@@ -436,7 +440,7 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
 
             {app.status === 'visa_completed' && (
               <div className="space-y-2">
-                <p className="text-sm text-gray-600 font-medium">Assign Ticketing Agency:</p>
+                <p className="text-sm text-gray-600 font-medium">{t('recruiter.assign_ticket_agency')}</p>
                 {ticketAgencies.map(a => (
                   <Button key={a.id} variant="outline" className="w-full justify-start" onClick={() => handleAssignTicket(a.id)}>
                     <Plane className="h-4 w-4 mr-2" /> {a.agency || a.name}
@@ -447,21 +451,21 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
 
             {app.status === 'ticket_completed' && (
               <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={() => handleStatusUpdate('completed')}>
-                <CheckCircle2 className="h-4 w-4 mr-2" /> Mark as Completed
+                <CheckCircle2 className="h-4 w-4 mr-2" /> {t('recruiter.mark_completed')}
               </Button>
             )}
 
             {app.status === 'completed' && (
               <div className="bg-emerald-50 rounded-lg p-4 text-center">
                 <CheckCircle2 className="h-8 w-8 text-emerald-600 mx-auto mb-2" />
-                <p className="font-medium text-emerald-700">Application Completed</p>
-                <p className="text-sm text-emerald-600">This candidate has been successfully placed.</p>
+                <p className="font-medium text-emerald-700">{t('recruiter.application_completed')}</p>
+                <p className="text-sm text-emerald-600">{t('recruiter.successfully_placed')}</p>
               </div>
             )}
 
             {app.status === 'rejected' && (
               <div className="bg-red-50 rounded-lg p-4 text-center">
-                <p className="font-medium text-red-700">Application Rejected</p>
+                <p className="font-medium text-red-700">{t('recruiter.application_rejected')}</p>
               </div>
             )}
           </div>
@@ -472,6 +476,7 @@ function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketA
 }
 
 function AnalyticsTab({ apps, jobs }: { apps: Application[]; jobs: Job[] }) {
+  const { t } = useI18n();
   const countryStats = jobs.reduce((acc, j) => {
     acc[j.country] = (acc[j.country] || 0) + j.requiredCount;
     return acc;
@@ -485,12 +490,12 @@ function AnalyticsTab({ apps, jobs }: { apps: Application[]; jobs: Job[] }) {
   return (
     <div className="grid md:grid-cols-2 gap-6">
       <Card className="border-0 shadow-sm">
-        <CardHeader><CardTitle className="text-base">Jobs by Country</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{t('recruiter.jobs_by_country')}</CardTitle></CardHeader>
         <CardContent>
           <div className="space-y-3">
             {Object.entries(countryStats).sort((a, b) => b[1] - a[1]).map(([country, count]) => (
               <div key={country} className="flex items-center justify-between">
-                <span className="text-sm">{countryFlagsMap[country]} {country}</span>
+                <span className="text-sm">{countryFlagsMap[country]} {translateText(country, t)}</span>
                 <div className="flex items-center gap-2">
                   <div className="w-24 bg-gray-100 rounded-full h-2">
                     <div className="bg-emerald-500 h-2 rounded-full" style={{ width: `${Math.min(100, (count / Math.max(...Object.values(countryStats))) * 100)}%` }}></div>
@@ -503,12 +508,12 @@ function AnalyticsTab({ apps, jobs }: { apps: Application[]; jobs: Job[] }) {
         </CardContent>
       </Card>
       <Card className="border-0 shadow-sm">
-        <CardHeader><CardTitle className="text-base">Jobs by Category</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{t('recruiter.jobs_by_category')}</CardTitle></CardHeader>
         <CardContent>
           <div className="space-y-3">
             {Object.entries(categoryStats).sort((a, b) => b[1] - a[1]).map(([cat, count]) => (
               <div key={cat} className="flex items-center justify-between">
-                <span className="text-sm">{cat}</span>
+                <span className="text-sm">{translateText(cat, t)}</span>
                 <div className="flex items-center gap-2">
                   <div className="w-24 bg-gray-100 rounded-full h-2">
                     <div className="bg-teal-500 h-2 rounded-full" style={{ width: `${Math.min(100, (count / Math.max(...Object.values(categoryStats))) * 100)}%` }}></div>
@@ -526,6 +531,7 @@ function AnalyticsTab({ apps, jobs }: { apps: Application[]; jobs: Job[] }) {
 
 function TrainingAssignmentsTab({ recruiterId, onSelectAssignment }: { recruiterId: string; onSelectAssignment: (a: TrainingAssignment) => void }) {
   const { getAssignmentsByRecruiter } = useAppStore();
+  const { t } = useI18n();
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
   const allAssignments = getAssignmentsByRecruiter(recruiterId);
@@ -546,11 +552,11 @@ function TrainingAssignmentsTab({ recruiterId, onSelectAssignment }: { recruiter
   const completedCount = allAssignments.filter(a => a.status === 'completed').length;
 
   const trainingStats = [
-    { label: 'Total', value: totalCount, icon: GraduationCap, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Pending', value: pendingCount, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Course Assigned', value: courseAssignedCount, icon: BookOpen, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'In Progress', value: inProgressCount, icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
-    { label: 'Completed', value: completedCount, icon: Award, color: 'text-green-600', bg: 'bg-green-50' },
+    { label: t('recruiter.training_total'), value: totalCount, icon: GraduationCap, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: t('common.pending'), value: pendingCount, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: t('recruiter.course_assigned_short'), value: courseAssignedCount, icon: BookOpen, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: t('recruiter.in_progress_short'), value: inProgressCount, icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: t('common.completed'), value: completedCount, icon: Award, color: 'text-green-600', bg: 'bg-green-50' },
   ];
 
   const statusBadgeMap: Record<string, string> = {
@@ -561,18 +567,18 @@ function TrainingAssignmentsTab({ recruiterId, onSelectAssignment }: { recruiter
   };
 
   const statusLabelMap: Record<string, string> = {
-    'pending': 'Pending',
-    'course_assigned': 'Course Assigned',
-    'in_progress': 'In Progress',
-    'completed': 'Completed',
+    'pending': t('common.pending'),
+    'course_assigned': t('recruiter.course_assigned_short'),
+    'in_progress': t('recruiter.in_progress_short'),
+    'completed': t('common.completed'),
   };
 
   const filterOptions = [
-    { value: 'all', label: 'All' },
-    { value: 'pending', label: 'Pending' },
-    { value: 'course_assigned', label: 'Course Assigned' },
-    { value: 'in_progress', label: 'In Progress' },
-    { value: 'completed', label: 'Completed' },
+    { value: 'all', label: t('common.all') },
+    { value: 'pending', label: t('common.pending') },
+    { value: 'course_assigned', label: t('recruiter.course_assigned_short') },
+    { value: 'in_progress', label: t('recruiter.in_progress_short') },
+    { value: 'completed', label: t('common.completed') },
   ];
 
   return (
@@ -594,12 +600,12 @@ function TrainingAssignmentsTab({ recruiterId, onSelectAssignment }: { recruiter
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <CardTitle className="text-base">Training Assignments</CardTitle>
+            <CardTitle className="text-base">{t('recruiter.training_assignments_tab')}</CardTitle>
             <div className="flex items-center gap-2">
               <Filter className="h-4 w-4 text-gray-400" />
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-[160px] h-8 text-sm">
-                  <SelectValue placeholder="Filter by status" />
+                  <SelectValue placeholder={t('recruiter.filter_status')} />
                 </SelectTrigger>
                 <SelectContent>
                   {filterOptions.map(opt => (
@@ -614,7 +620,7 @@ function TrainingAssignmentsTab({ recruiterId, onSelectAssignment }: { recruiter
           {filteredAssignments.length === 0 ? (
             <div className="py-12 text-center text-gray-500">
               <GraduationCap className="h-10 w-10 mx-auto mb-2 text-gray-300" />
-              <p>No training assignments found</p>
+              <p>{t('recruiter.no_assignments')}</p>
             </div>
           ) : (
             <div className="divide-y">
@@ -640,7 +646,7 @@ function TrainingAssignmentsTab({ recruiterId, onSelectAssignment }: { recruiter
                             </span>
                             {assignment.deadline && (
                               <span className={`text-xs flex items-center gap-1 ${isOverdue ? 'text-red-500 font-medium' : 'text-gray-400'}`}>
-                                <Calendar className="h-3 w-3" /> {isOverdue ? 'Overdue: ' : ''}{assignment.deadline}
+                                <Calendar className="h-3 w-3" /> {isOverdue ? t('recruiter.overdue') + ': ' : ''}{assignment.deadline}
                               </span>
                             )}
                             {assignment.course && (
@@ -670,6 +676,7 @@ function TrainingAssignmentsTab({ recruiterId, onSelectAssignment }: { recruiter
 }
 
 function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: TrainingAssignment; onClose: () => void }) {
+  const { t } = useI18n();
   const statusBadgeMap: Record<string, string> = {
     'pending': 'bg-amber-100 text-amber-800',
     'course_assigned': 'bg-blue-100 text-blue-800',
@@ -678,10 +685,10 @@ function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: T
   };
 
   const statusLabelMap: Record<string, string> = {
-    'pending': 'Pending',
-    'course_assigned': 'Course Assigned',
-    'in_progress': 'In Progress',
-    'completed': 'Completed',
+    'pending': t('common.pending'),
+    'course_assigned': t('recruiter.course_assigned_short'),
+    'in_progress': t('recruiter.in_progress_short'),
+    'completed': t('common.completed'),
   };
 
   const isOverdue = assignment.deadline && new Date(assignment.deadline) < new Date() && assignment.status !== 'completed';
@@ -690,7 +697,7 @@ function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: T
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Training Assignment Details</DialogTitle>
+          <DialogTitle>{t('recruiter.assignment_details')}</DialogTitle>
           <DialogDescription>{assignment.candidate?.name} — {assignment.job?.title}</DialogDescription>
         </DialogHeader>
 
@@ -699,21 +706,21 @@ function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: T
           <div className="bg-gray-50 rounded-lg p-4">
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <span className="text-gray-500">Status:</span>{' '}
+                <span className="text-gray-500">{t('common.status')}:</span>{' '}
                 <Badge className={statusBadgeMap[assignment.status]}>{statusLabelMap[assignment.status]}</Badge>
               </div>
               <div>
-                <span className="text-gray-500">Required Skill:</span>{' '}
+                <span className="text-gray-500">{t('recruiter.required_skill_label')}:</span>{' '}
                 <span className="font-medium">{assignment.requiredSkill}</span>
               </div>
               <div>
-                <span className="text-gray-500">Deadline:</span>{' '}
+                <span className="text-gray-500">{t('recruiter.deadline_label')}:</span>{' '}
                 <span className={isOverdue ? 'text-red-600 font-medium' : ''}>
-                  {assignment.deadline || 'Not set'}{isOverdue ? ' (Overdue)' : ''}
+                  {assignment.deadline || t('recruiter.not_set')}{isOverdue ? ' (' + t('recruiter.overdue') + ')' : ''}
                 </span>
               </div>
               <div>
-                <span className="text-gray-500">Created:</span>{' '}
+                <span className="text-gray-500">{t('recruiter.created_label')}:</span>{' '}
                 {new Date(assignment.createdAt).toLocaleDateString()}
               </div>
             </div>
@@ -721,37 +728,37 @@ function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: T
 
           {/* Candidate Info */}
           <div>
-            <h4 className="font-medium text-sm text-gray-700 mb-2">Candidate Information</h4>
+            <h4 className="font-medium text-sm text-gray-700 mb-2">{t('recruiter.candidate_info')}</h4>
             <div className="bg-white border rounded-lg p-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <div><span className="text-gray-500">Name:</span> {assignment.candidate?.name}</div>
-                <div><span className="text-gray-500">Passport:</span> {assignment.candidate?.passportNo}</div>
-                <div><span className="text-gray-500">Phone:</span> {assignment.candidate?.phone}</div>
-                <div><span className="text-gray-500">Skills:</span> {assignment.candidate?.skills?.join(', ')}</div>
+                <div><span className="text-gray-500">{t('recruiter.name_label')}:</span> {assignment.candidate?.name}</div>
+                <div><span className="text-gray-500">{t('recruiter.passport_label')}:</span> {assignment.candidate?.passportNo}</div>
+                <div><span className="text-gray-500">{t('recruiter.phone_label')}:</span> {assignment.candidate?.phone}</div>
+                <div><span className="text-gray-500">{t('recruiter.skills_label')}:</span> {assignment.candidate?.skills?.join(', ')}</div>
               </div>
             </div>
           </div>
 
           {/* Job Info */}
           <div>
-            <h4 className="font-medium text-sm text-gray-700 mb-2">Job Information</h4>
+            <h4 className="font-medium text-sm text-gray-700 mb-2">{t('recruiter.job_info')}</h4>
             <div className="bg-white border rounded-lg p-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <div><span className="text-gray-500">Title:</span> {assignment.job?.title}</div>
-                <div><span className="text-gray-500">Country:</span> {assignment.job?.country}</div>
-                <div><span className="text-gray-500">Category:</span> {assignment.job?.category}</div>
-                <div><span className="text-gray-500">Salary:</span> {assignment.job?.salary || 'N/A'}</div>
+                <div><span className="text-gray-500">{t('recruiter.title_label')}:</span> {assignment.job?.title}</div>
+                <div><span className="text-gray-500">{t('recruiter.country_label')}:</span> {translateText(assignment.job?.country || '', t)}</div>
+                <div><span className="text-gray-500">{t('recruiter.category_label')}:</span> {translateText(assignment.job?.category || '', t)}</div>
+                <div><span className="text-gray-500">{t('recruiter.salary_label')}:</span> {assignment.job?.salary || t('recruiter.na')}</div>
               </div>
             </div>
           </div>
 
           {/* Training Agency Info */}
           <div>
-            <h4 className="font-medium text-sm text-gray-700 mb-2">Training Agency</h4>
+            <h4 className="font-medium text-sm text-gray-700 mb-2">{t('recruiter.training_agency_info')}</h4>
             <div className="bg-white border rounded-lg p-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <div><span className="text-gray-500">Agency:</span> {assignment.trainingAgency?.agency || assignment.trainingAgency?.name}</div>
-                <div><span className="text-gray-500">Email:</span> {assignment.trainingAgency?.email}</div>
+                <div><span className="text-gray-500">{t('recruiter.agency_label')}:</span> {assignment.trainingAgency?.agency || assignment.trainingAgency?.name}</div>
+                <div><span className="text-gray-500">{t('recruiter.email_label')}:</span> {assignment.trainingAgency?.email}</div>
               </div>
             </div>
           </div>
@@ -759,7 +766,7 @@ function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: T
           {/* Remarks */}
           {assignment.remarks && (
             <div>
-              <h4 className="font-medium text-sm text-gray-700 mb-2">Remarks</h4>
+              <h4 className="font-medium text-sm text-gray-700 mb-2">{t('recruiter.remarks_label')}</h4>
               <div className="bg-white border rounded-lg p-4 text-sm text-gray-600">
                 {assignment.remarks}
               </div>
@@ -768,15 +775,15 @@ function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: T
 
           {/* Status-Specific Info */}
           <div>
-            <h4 className="font-medium text-sm text-gray-700 mb-2">Current Status Details</h4>
+            <h4 className="font-medium text-sm text-gray-700 mb-2">{t('recruiter.current_status')}</h4>
 
             {assignment.status === 'pending' && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
                 <div className="flex items-start gap-3">
                   <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-amber-800">Awaiting Course Assignment</p>
-                    <p className="text-sm text-amber-600 mt-1">Awaiting training agency to assign a course. The training agency has been notified and will assign an appropriate course for the required skill: {assignment.requiredSkill}.</p>
+                    <p className="font-medium text-amber-800">{t('recruiter.awaiting_assignment')}</p>
+                    <p className="text-sm text-amber-600 mt-1">{t('recruiter.awaiting_desc')} {assignment.requiredSkill}.</p>
                   </div>
                 </div>
               </div>
@@ -787,19 +794,19 @@ function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: T
                 <div className="flex items-start gap-3">
                   <BookOpen className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-blue-800">Course Assigned</p>
-                    <p className="text-sm text-blue-600 mt-1">Training agency has assigned a course. The candidate will begin training shortly.</p>
+                    <p className="font-medium text-blue-800">{t('recruiter.course_assigned_detail')}</p>
+                    <p className="text-sm text-blue-600 mt-1">{t('recruiter.course_assigned_desc')}</p>
                   </div>
                 </div>
                 <div className="bg-white rounded-lg p-3 text-sm">
                   <div className="grid grid-cols-2 gap-2">
-                    <div><span className="text-gray-500">Course:</span> {assignment.course.title}</div>
-                    <div><span className="text-gray-500">Duration:</span> {assignment.course.duration}</div>
-                    <div><span className="text-gray-500">Mode:</span> {assignment.course.mode}</div>
-                    <div><span className="text-gray-500">Location:</span> {assignment.course.location}</div>
-                    {assignment.assignedBatch && <div><span className="text-gray-500">Batch:</span> {assignment.assignedBatch}</div>}
-                    {assignment.startDate && <div><span className="text-gray-500">Start:</span> {assignment.startDate}</div>}
-                    {assignment.endDate && <div><span className="text-gray-500">End:</span> {assignment.endDate}</div>}
+                    <div><span className="text-gray-500">{t('candidate.course_label')}:</span> {assignment.course.title}</div>
+                    <div><span className="text-gray-500">{t('recruiter.duration_label')}:</span> {assignment.course.duration}</div>
+                    <div><span className="text-gray-500">{t('recruiter.mode_label')}:</span> {translateText(assignment.course.mode || '', t)}</div>
+                    <div><span className="text-gray-500">{t('recruiter.location_label')}:</span> {assignment.course.location}</div>
+                    {assignment.assignedBatch && <div><span className="text-gray-500">{t('recruiter.batch_label')}:</span> {assignment.assignedBatch}</div>}
+                    {assignment.startDate && <div><span className="text-gray-500">{t('recruiter.start_label')}:</span> {assignment.startDate}</div>}
+                    {assignment.endDate && <div><span className="text-gray-500">{t('recruiter.end_label')}:</span> {assignment.endDate}</div>}
                   </div>
                 </div>
               </div>
@@ -810,20 +817,20 @@ function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: T
                 <div className="flex items-start gap-3">
                   <TrendingUp className="h-5 w-5 text-purple-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-purple-800">Training In Progress</p>
-                    <p className="text-sm text-purple-600 mt-1">The candidate is currently undergoing training.</p>
+                    <p className="font-medium text-purple-800">{t('recruiter.training_progress')}</p>
+                    <p className="text-sm text-purple-600 mt-1">{t('recruiter.training_progress_desc')}</p>
                   </div>
                 </div>
                 <div className="bg-white rounded-lg p-3 text-sm">
                   <div className="grid grid-cols-2 gap-2">
-                    <div><span className="text-gray-500">Course:</span> {assignment.course.title}</div>
-                    <div><span className="text-gray-500">Duration:</span> {assignment.course.duration}</div>
-                    <div><span className="text-gray-500">Mode:</span> {assignment.course.mode}</div>
-                    <div><span className="text-gray-500">Schedule:</span> {assignment.course.schedule || 'N/A'}</div>
-                    {assignment.assignedBatch && <div><span className="text-gray-500">Batch:</span> {assignment.assignedBatch}</div>}
-                    {assignment.startDate && <div><span className="text-gray-500">Start:</span> {assignment.startDate}</div>}
-                    {assignment.endDate && <div><span className="text-gray-500">End:</span> {assignment.endDate}</div>}
-                    {assignment.course.certification && <div><span className="text-gray-500">Certification:</span> {assignment.course.certificationDetails || 'Yes'}</div>}
+                    <div><span className="text-gray-500">{t('candidate.course_label')}:</span> {assignment.course.title}</div>
+                    <div><span className="text-gray-500">{t('recruiter.duration_label')}:</span> {assignment.course.duration}</div>
+                    <div><span className="text-gray-500">{t('recruiter.mode_label')}:</span> {translateText(assignment.course.mode || '', t)}</div>
+                    <div><span className="text-gray-500">{t('recruiter.schedule_label')}:</span> {assignment.course.schedule || t('recruiter.na')}</div>
+                    {assignment.assignedBatch && <div><span className="text-gray-500">{t('recruiter.batch_label')}:</span> {assignment.assignedBatch}</div>}
+                    {assignment.startDate && <div><span className="text-gray-500">{t('recruiter.start_label')}:</span> {assignment.startDate}</div>}
+                    {assignment.endDate && <div><span className="text-gray-500">{t('recruiter.end_label')}:</span> {assignment.endDate}</div>}
+                    {assignment.course.certification && <div><span className="text-gray-500">{t('recruiter.certification_label')}:</span> {assignment.course.certificationDetails || t('common.yes')}</div>}
                   </div>
                 </div>
               </div>
@@ -834,23 +841,23 @@ function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: T
                 <div className="flex items-start gap-3">
                   <Award className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-green-800">Training Completed</p>
-                    <p className="text-sm text-green-600 mt-1">The candidate has successfully completed the training program.</p>
+                    <p className="font-medium text-green-800">{t('recruiter.training_completed_detail')}</p>
+                    <p className="text-sm text-green-600 mt-1">{t('recruiter.training_completed_desc')}</p>
                   </div>
                 </div>
                 <div className="bg-white rounded-lg p-3 text-sm">
                   <div className="grid grid-cols-2 gap-2">
-                    <div><span className="text-gray-500">Course:</span> {assignment.course.title}</div>
-                    <div><span className="text-gray-500">Duration:</span> {assignment.course.duration}</div>
+                    <div><span className="text-gray-500">{t('candidate.course_label')}:</span> {assignment.course.title}</div>
+                    <div><span className="text-gray-500">{t('recruiter.duration_label')}:</span> {assignment.course.duration}</div>
                     {assignment.course.certification && (
                       <div className="col-span-2">
-                        <span className="text-gray-500">Certificate:</span>{' '}
+                        <span className="text-gray-500">{t('recruiter.certificate_label')}:</span>{' '}
                         <Badge className="bg-green-100 text-green-800 ml-1">
-                          <Award className="h-3 w-3 mr-1" /> {assignment.course.certificationDetails || 'Certified'}
+                          <Award className="h-3 w-3 mr-1" /> {assignment.course.certificationDetails || t('recruiter.certified_label')}
                         </Badge>
                       </div>
                     )}
-                    {assignment.endDate && <div><span className="text-gray-500">Completed:</span> {assignment.endDate}</div>}
+                    {assignment.endDate && <div><span className="text-gray-500">{t('recruiter.completed_date')}:</span> {assignment.endDate}</div>}
                   </div>
                 </div>
               </div>

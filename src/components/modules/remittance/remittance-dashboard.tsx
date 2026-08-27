@@ -11,15 +11,17 @@ import {
   ArrowUpRight, ArrowDownRight, Bell, Zap, Globe, Shield,
   Clock, CheckCircle2, Star, BarChart3
 } from 'lucide-react';
+import { useI18n, translateText } from '@/lib/i18n';
 
 export default function RemittanceDashboard() {
   const { currentUser } = useAppStore();
+  const { t: tr } = useI18n();
 
   const metrics = [
-    { label: 'Total Sent', value: '$4,250.00', change: '+12.5%', icon: ArrowUpRight, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Last Transfer', value: '2 days ago', change: 'SAR 1,500', icon: Clock, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Saved on Fees', value: '$47.80', change: 'vs banks', icon: DollarSign, color: 'text-purple-600', bg: 'bg-purple-50' },
-    { label: 'Rate Alerts', value: '3 active', change: '2 triggered', icon: Bell, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: tr('remittance.total_sent'), value: '$4,250.00', change: '+12.5%', icon: ArrowUpRight, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: tr('remittance.last_transfer'), value: '2 days ago', change: 'SAR 1,500', icon: Clock, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: tr('remittance.saved_on_fees'), value: '$47.80', change: tr('remittance.vs_banks'), icon: DollarSign, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: tr('remittance.rate_alerts'), value: tr('remittance.active_alerts', '3 active').replace('{count}', '3'), change: tr('remittance.triggered', '2 triggered').replace('{count}', '2'), icon: Bell, color: 'text-amber-600', bg: 'bg-amber-50' },
   ];
 
   const recentTransfers = [
@@ -29,17 +31,17 @@ export default function RemittanceDashboard() {
   ];
 
   const topRates = [
-    { from: 'SAR', to: 'BDT', rate: '29.90', provider: 'Al Rajhi Bank', badge: 'Best Rate' },
-    { from: 'AED', to: 'BDT', rate: '29.20', provider: 'Exchange House A', badge: 'Fastest' },
-    { from: 'MYR', to: 'BDT', rate: '24.00', provider: 'MayBank', badge: 'Lowest Fee' },
+    { from: 'SAR', to: 'BDT', rate: '29.90', provider: 'Al Rajhi Bank', badge: tr('remittance.best_rate') },
+    { from: 'AED', to: 'BDT', rate: '29.20', provider: 'Exchange House A', badge: tr('remittance.fastest') },
+    { from: 'MYR', to: 'BDT', rate: '24.00', provider: 'MayBank', badge: tr('remittance.lowest_fee') },
   ];
 
   return (
     <div className="space-y-6">
       {/* Welcome */}
       <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white">
-        <h2 className="text-2xl font-bold mb-2">Remittance Dashboard</h2>
-        <p className="text-emerald-100">Send money home fast, safe, and at the best rates.</p>
+        <h2 className="text-2xl font-bold mb-2">{tr('remittance.dashboard_title')}</h2>
+        <p className="text-emerald-100">{tr('remittance.dashboard_subtitle')}</p>
       </div>
 
       {/* Metrics */}
@@ -67,8 +69,8 @@ export default function RemittanceDashboard() {
             <div className="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
               <Send className="h-7 w-7 text-emerald-600" />
             </div>
-            <h3 className="font-semibold text-gray-900 mb-1">Send Money</h3>
-            <p className="text-sm text-gray-500">Quick transfer to Bangladesh</p>
+            <h3 className="font-semibold text-gray-900 mb-1">{tr('remittance.send_money')}</h3>
+            <p className="text-sm text-gray-500">{tr('remittance.quick_transfer_desc')}</p>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-sm cursor-pointer hover:shadow-md transition-shadow group">
@@ -76,8 +78,8 @@ export default function RemittanceDashboard() {
             <div className="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
               <Users className="h-7 w-7 text-blue-600" />
             </div>
-            <h3 className="font-semibold text-gray-900 mb-1">Add Beneficiary</h3>
-            <p className="text-sm text-gray-500">Register a new recipient</p>
+            <h3 className="font-semibold text-gray-900 mb-1">{tr('remittance.add_beneficiary')}</h3>
+            <p className="text-sm text-gray-500">{tr('remittance.register_recipient_desc')}</p>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-sm cursor-pointer hover:shadow-md transition-shadow group">
@@ -85,8 +87,8 @@ export default function RemittanceDashboard() {
             <div className="w-14 h-14 rounded-2xl bg-purple-100 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
               <Globe className="h-7 w-7 text-purple-600" />
             </div>
-            <h3 className="font-semibold text-gray-900 mb-1">Track Transfer</h3>
-            <p className="text-sm text-gray-500">Check transfer status</p>
+            <h3 className="font-semibold text-gray-900 mb-1">{tr('remittance.track_transfer')}</h3>
+            <p className="text-sm text-gray-500">{tr('remittance.check_transfer_status_desc')}</p>
           </CardContent>
         </Card>
       </div>
@@ -95,27 +97,27 @@ export default function RemittanceDashboard() {
         {/* Recent Transfers */}
         <Card className="lg:col-span-2 border-0 shadow-sm">
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg">Recent Transfers</CardTitle>
+            <CardTitle className="text-lg">{tr('remittance.recent_transfers')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {recentTransfers.map(t => (
-              <div key={t.id} className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+            {recentTransfers.map(txn => (
+              <div key={txn.id} className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors">
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                  t.status === 'delivered' ? 'bg-emerald-100' : 'bg-blue-100'
+                  txn.status === 'delivered' ? 'bg-emerald-100' : 'bg-blue-100'
                 }`}>
-                  {t.status === 'delivered' ? (
+                  {txn.status === 'delivered' ? (
                     <CheckCircle2 className="h-5 w-5 text-emerald-600" />
                   ) : (
                     <Clock className="h-5 w-5 text-blue-600" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-gray-900 text-sm">{t.to}</p>
-                  <p className="text-xs text-gray-500">{t.country} · {t.date}</p>
+                  <p className="font-medium text-gray-900 text-sm">{txn.to}</p>
+                  <p className="text-xs text-gray-500">{txn.country} · {txn.date}</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold text-sm text-gray-900">{t.amount}</p>
-                  <p className="text-xs text-gray-500">{t.bdt}</p>
+                  <p className="font-semibold text-sm text-gray-900">{txn.amount}</p>
+                  <p className="text-xs text-gray-500">{txn.bdt}</p>
                 </div>
               </div>
             ))}
@@ -125,14 +127,14 @@ export default function RemittanceDashboard() {
         {/* Top Exchange Rates */}
         <Card className="border-0 shadow-sm">
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg">Top Rates</CardTitle>
+            <CardTitle className="text-lg">{tr('remittance.top_rates')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {topRates.map(r => (
               <div key={r.from + r.to} className="flex items-center justify-between p-3 rounded-lg bg-gray-50">
                 <div>
                   <p className="font-semibold text-sm">{r.from} → {r.to}</p>
-                  <p className="text-xs text-gray-500">{r.provider}</p>
+                  <p className="text-xs text-gray-500">{translateText(r.provider, tr)}</p>
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-emerald-600">{r.rate}</p>
@@ -140,7 +142,7 @@ export default function RemittanceDashboard() {
                 </div>
               </div>
             ))}
-            <Button variant="outline" className="w-full mt-2" size="sm">View All Rates</Button>
+            <Button variant="outline" className="w-full mt-2" size="sm">{tr('remittance.view_all_rates')}</Button>
           </CardContent>
         </Card>
       </div>
@@ -153,8 +155,8 @@ export default function RemittanceDashboard() {
               <Zap className="h-6 w-6 text-purple-600" />
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 mb-1">AI Recommendation</h3>
-              <p className="text-sm text-gray-600">Based on your transfer patterns, the best time to send SAR to BDT is <strong>Wednesday-Thursday</strong> when rates average 0.15% higher. Consider setting up a rate alert for SAR/BDT at 30.10.</p>
+              <h3 className="font-semibold text-gray-900 mb-1">{tr('remittance.ai_recommendation')}</h3>
+              <p className="text-sm text-gray-600" dangerouslySetInnerHTML={{ __html: tr('remittance.ai_recommendation_text', 'Based on your transfer patterns, the best time to send SAR to BDT is <strong>Wednesday-Thursday</strong> when rates average 0.15% higher. Consider setting up a rate alert for SAR/BDT at 30.10.') }} />
             </div>
           </div>
         </CardContent>

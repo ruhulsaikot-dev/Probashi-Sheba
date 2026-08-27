@@ -1,6 +1,8 @@
 'use client';
 
-import { useAppStore, ROLE_LABELS } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
+import LanguageToggle from '@/components/shared/language-toggle';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -31,8 +33,29 @@ import {
 } from 'lucide-react';
 import type { ViewType, UserRole } from '@/lib/types';
 
+const PAGE_TITLE_KEYS: Record<string, string> = {
+  'landing': 'page.landing',
+  'candidate-dashboard': 'page.candidate_dashboard',
+  'recruiter-dashboard': 'page.recruiter_dashboard',
+  'training-dashboard': 'page.training_dashboard',
+  'visa-dashboard': 'page.visa_dashboard',
+  'ticketing-dashboard': 'page.ticketing_dashboard',
+  'admin-dashboard': 'page.admin_dashboard',
+  'remittance-dashboard': 'page.remittance_center',
+  'healthcare-dashboard': 'page.healthcare',
+  'probashi-card': 'page.probashi_card',
+  'training-listing': 'page.training_programs',
+  'training-detail': 'page.course_details',
+  'job-detail': 'page.job_details',
+  'returnee-registry': 'page.returnee_registry',
+  'bmet-registration': 'page.bmet_registration',
+  'bmet-smart-card': 'page.bmet_smart_card',
+  'profile': 'page.my_profile',
+};
+
 export default function HomePage() {
   const { currentUser, setCurrentUser, setCurrentView, currentView, sidebarCollapsed, setSidebarOpen } = useAppStore();
+  const { t } = useI18n();
 
   const handleLogout = () => {
     setCurrentUser(null);
@@ -77,29 +100,30 @@ export default function HomePage() {
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
                   <Globe className="h-5 w-5 text-white" />
                 </div>
-                <span className="font-bold text-lg hidden sm:block">MigrantJobs</span>
+                <span className="font-bold text-lg hidden sm:block">{t('common.app_name', 'প্রবাসী সেবা')}</span>
               </div>
               <nav className="flex items-center gap-1">
                 <Button variant="ghost" size="sm" className="gap-2" onClick={() => setCurrentView('landing')}>
-                  <HomeIcon className="h-4 w-4" /> Home
+                  <HomeIcon className="h-4 w-4" /> {t('common.home')}
                 </Button>
                 <Button variant="ghost" size="sm" className="gap-2" onClick={() => setCurrentView('training-listing')}>
-                  <GraduationCap className="h-4 w-4" /> Training
+                  <GraduationCap className="h-4 w-4" /> {t('nav.training')}
                 </Button>
                 <Button variant="ghost" size="sm" className="gap-2" onClick={() => setCurrentView('returnee-registry')}>
-                  <Globe className="h-4 w-4" /> Returnees
+                  <Globe className="h-4 w-4" /> {t('nav.returnees')}
                 </Button>
                 <Button variant="ghost" size="sm" className="gap-2" onClick={() => setCurrentView('bmet-registration')}>
-                  <IdCard className="h-4 w-4" /> BMET
+                  <IdCard className="h-4 w-4" /> {t('nav.bmet_registration')}
                 </Button>
                 <Button variant="ghost" size="sm" className="gap-2" onClick={() => setCurrentView('probashi-card')}>
-                  <CreditCard className="h-4 w-4" /> Probashi Card
+                  <CreditCard className="h-4 w-4" /> {t('nav.probashi_card')}
                 </Button>
                 <Button variant="ghost" size="sm" className="gap-2" onClick={() => setCurrentView('healthcare-dashboard')}>
-                  <Heart className="h-4 w-4" /> Healthcare
+                  <Heart className="h-4 w-4" /> {t('nav.healthcare')}
                 </Button>
               </nav>
               <div className="flex items-center gap-2">
+                <LanguageToggle />
                 <Button
                   variant="ghost"
                   size="sm"
@@ -109,7 +133,7 @@ export default function HomePage() {
                     setAuthMode('login');
                   }}
                 >
-                  Sign In
+                  {t('common.sign_in')}
                 </Button>
                 <Button
                   size="sm"
@@ -120,7 +144,7 @@ export default function HomePage() {
                     setAuthMode('register');
                   }}
                 >
-                  Register
+                  {t('common.register')}
                 </Button>
               </div>
             </div>
@@ -167,27 +191,12 @@ export default function HomePage() {
               </Button>
               <div>
                 <h2 className="text-sm font-semibold text-gray-900">
-                  {currentView === 'landing' ? 'Browse Jobs' :
-                   currentView === 'candidate-dashboard' ? 'Job Seeker Dashboard' :
-                   currentView === 'recruiter-dashboard' ? 'Recruitment Dashboard' :
-                   currentView === 'training-dashboard' ? 'Training Dashboard' :
-                   currentView === 'visa-dashboard' ? 'Visa Processing' :
-                   currentView === 'ticketing-dashboard' ? 'Ticketing Dashboard' :
-                   currentView === 'admin-dashboard' ? 'Admin Dashboard' :
-                   currentView === 'remittance-dashboard' ? 'Remittance Center' :
-                   currentView === 'healthcare-dashboard' ? 'Healthcare & Telemedicine' :
-                   currentView === 'probashi-card' ? 'Probashi Card' :
-                   currentView === 'training-listing' ? 'Training Programs' :
-                   currentView === 'training-detail' ? 'Course Details' :
-                   currentView === 'job-detail' ? 'Job Details' :
-                   currentView === 'returnee-registry' ? 'Returnee Registry' :
-                   currentView === 'bmet-registration' ? 'BMET Registration' :
-                   currentView === 'bmet-smart-card' ? 'BMET Smart Card' :
-                   currentView === 'profile' ? 'My Profile' : 'Dashboard'}
+                  {t(PAGE_TITLE_KEYS[currentView] || 'common.dashboard')}
                 </h2>
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <LanguageToggle />
               <NotificationPanel />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -199,17 +208,17 @@ export default function HomePage() {
                     </Avatar>
                     <div className="hidden sm:block text-left">
                       <p className="text-sm font-medium leading-none">{currentUser.name}</p>
-                      <p className="text-xs text-gray-500">{(ROLE_LABELS as any)[currentUser.role]}</p>
+                      <p className="text-xs text-gray-500">{t('role.' + currentUser.role)}</p>
                     </div>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuItem className="gap-2" onClick={() => setCurrentView('profile')}>
-                    <User className="h-4 w-4" /> Profile
+                    <User className="h-4 w-4" /> {t('common.profile')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="gap-2 text-red-600" onClick={handleLogout}>
-                    <LogOut className="h-4 w-4" /> Logout
+                    <LogOut className="h-4 w-4" /> {t('common.logout')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

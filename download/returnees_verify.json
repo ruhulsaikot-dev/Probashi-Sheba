@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "আপনার প্রশ্নের উত্তর নিচে দেওয়া হলো:\n\n**১. স্পেস এবং প্যাডিং:**\n*   **হ্যাঁ, বাম ও ডান পাশে পর্যাপ্ত স্পেস (Padding) আছে।** \n*   **কন্টেন্ট স্ক্রিনের প্রান্ত স্পর্শ করছে না।** অরেঞ্জ ব্যানার, সার্চ বার, স্ট্যাটিসটিক্স কার্ড এবং প্রোফাইল কার্ডগুলো—সবই উভয় পাশে কিছুটা ফাঁকা জায়গা (margin/padding) রেখে ডিসপ্লে করা হয়েছে। এটি পেজকে বেশ পরিষ্কার এবং পড়তে সহজ করে তুলেছে।\n\n**২. ব্র্যান্ড নাম:**\n*   **\"প্রবাসী জন\"** (Probashi Jon) — এটি পেজের উপরে বাম দিকে লোগো সহ দেখা যাচ্ছে।",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787760590,
+  "id": "20260827000946c2a4e2836a834ca7",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "20260827000946c2a4e2836a834ca7",
+  "usage": {
+    "completion_tokens": 496,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1791,
+    "prompt_tokens_details": {
+      "cached_tokens": 2
+    },
+    "total_tokens": 2287
+  }
+}

@@ -11,6 +11,7 @@ import {
   ChevronRight, CheckCircle2, Zap, Banknote, BarChart3, Gift, Lock,
   Smartphone, CreditCard, Building2, Quote
 } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 const liveRates = [
   { from: 'USD', to: 'BDT', rate: 121.45, change: +0.32 },
@@ -21,50 +22,50 @@ const liveRates = [
   { from: 'KWD', to: 'BDT', rate: 395.20, change: +1.50 },
 ];
 
-const features = [
+const getFeatures = (t: (key: string, fallback?: string) => string) => [
   {
     icon: Send,
-    title: 'Instant Transfers',
-    desc: 'Send money to Bangladesh in minutes, not days. Real-time processing with instant confirmation.',
+    titleKey: 'remittance.feature_instant',
+    descKey: 'remittance.feature_instant_desc',
     color: 'emerald',
   },
   {
     icon: Shield,
-    title: 'Bank-Grade Security',
-    desc: 'End-to-end encryption, two-factor authentication, and compliance with international regulations.',
+    titleKey: 'remittance.feature_security',
+    descKey: 'remittance.feature_security_desc',
     color: 'teal',
   },
   {
     icon: Banknote,
-    title: 'Best Exchange Rates',
-    desc: 'Compare rates across multiple providers and choose the best deal. Save up to 8% on every transfer.',
+    titleKey: 'remittance.feature_rates',
+    descKey: 'remittance.feature_rates_desc',
     color: 'amber',
   },
   {
     icon: Clock,
-    title: 'Real-Time Tracking',
-    desc: 'Track every stage of your transfer from submission to delivery with live status updates.',
+    titleKey: 'remittance.feature_tracking',
+    descKey: 'remittance.feature_tracking_desc',
     color: 'blue',
   },
   {
     icon: Gift,
-    title: 'Govt. Incentives',
-    desc: 'Get 2% government incentive on remittances sent through official banking channels.',
+    titleKey: 'remittance.feature_incentive',
+    descKey: 'remittance.feature_incentive_desc',
     color: 'purple',
   },
   {
     icon: Smartphone,
-    title: 'Mobile Wallet Delivery',
-    desc: 'Send directly to bKash, Nagad, Rocket and other mobile wallets in Bangladesh.',
+    titleKey: 'remittance.feature_wallet',
+    descKey: 'remittance.feature_wallet_desc',
     color: 'rose',
   },
 ];
 
-const howItWorks = [
-  { step: 1, title: 'Register & Verify KYC', desc: 'Complete a simple 4-step identity verification with passport and NID upload.', icon: CheckCircle2 },
-  { step: 2, title: 'Add Beneficiary', desc: 'Add your family member\'s bank account or mobile wallet details in Bangladesh.', icon: Users },
-  { step: 3, title: 'Send Money', desc: 'Choose the best exchange rate, enter amount, and pay via card, bank, or wallet.', icon: Send },
-  { step: 4, title: 'Track & Deliver', desc: 'Track your transfer in real-time. Funds delivered within minutes to hours.', icon: BarChart3 },
+const getHowItWorks = (t: (key: string, fallback?: string) => string) => [
+  { step: 1, titleKey: 'remittance.how_step1', descKey: 'remittance.how_step1_desc', icon: CheckCircle2 },
+  { step: 2, titleKey: 'remittance.how_step2', descKey: 'remittance.how_step2_desc', icon: Users },
+  { step: 3, titleKey: 'remittance.how_step3', descKey: 'remittance.how_step3_desc', icon: Send },
+  { step: 4, titleKey: 'remittance.how_step4', descKey: 'remittance.how_step4_desc', icon: BarChart3 },
 ];
 
 const testimonials = [
@@ -74,23 +75,29 @@ const testimonials = [
   { name: 'Nasreen Akter', location: 'Qatar', quote: 'I love the rate alert feature. It notifies me when the rate hits my target so I can send at the best time. Very thoughtful!', rating: 5, avatar: 'N' },
 ];
 
-const stats = [
-  { label: 'Transfers Processed', value: '2.4M+', icon: Send },
-  { label: 'Countries Covered', value: '45+', icon: Globe },
-  { label: 'Users Trust Us', value: '180K+', icon: Users },
-  { label: 'Avg. Delivery Time', value: '< 30 min', icon: Clock },
+const getStats = (t: (key: string, fallback?: string) => string) => [
+  { labelKey: 'remittance.transfers_processed', value: '2.4M+', icon: Send },
+  { labelKey: 'remittance.countries_covered', value: '45+', icon: Globe },
+  { labelKey: 'remittance.users_trust', value: '180K+', icon: Users },
+  { labelKey: 'remittance.avg_delivery', value: '< 30 min', icon: Clock },
 ];
 
-const receivingMethods = [
-  { icon: Building2, label: 'Bank Transfer', desc: 'Direct to any bank account in Bangladesh' },
-  { icon: Smartphone, label: 'Mobile Wallet', desc: 'bKash, Nagad, Rocket, Upay' },
-  { icon: CreditCard, label: 'Cash Pickup', desc: 'Pick up from agent locations' },
-  { icon: Zap, label: 'ATM Withdrawal', desc: 'Withdraw without a bank card' },
+const getReceivingMethods = (t: (key: string, fallback?: string) => string) => [
+  { icon: Building2, labelKey: 'remittance.rm_bank_transfer', descKey: 'remittance.rm_bank_transfer_desc' },
+  { icon: Smartphone, labelKey: 'remittance.rm_mobile_wallet', descKey: 'remittance.rm_mobile_wallet_desc' },
+  { icon: CreditCard, labelKey: 'remittance.rm_cash_pickup', descKey: 'remittance.rm_cash_pickup_desc' },
+  { icon: Zap, labelKey: 'remittance.rm_atm_withdrawal', descKey: 'remittance.rm_atm_withdrawal_desc' },
 ];
 
 export default function RemittanceLanding() {
   const { setCurrentView, setShowAuthDialog, setAuthMode, currentUser } = useAppStore();
+  const { t } = useI18n();
   const [sendAmount, setSendAmount] = useState('1000');
+
+  const features = getFeatures(t);
+  const howItWorks = getHowItWorks(t);
+  const stats = getStats(t);
+  const receivingMethods = getReceivingMethods(t);
 
   const calcReceive = () => {
     const amount = parseFloat(sendAmount) || 0;
@@ -115,38 +122,38 @@ export default function RemittanceLanding() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <Badge className="mb-4 bg-emerald-500/30 text-emerald-100 border-emerald-400/30 hover:bg-emerald-500/40">
-                <Lock className="h-3 w-3 mr-1" /> Licensed Remittance Platform
+                <Lock className="h-3 w-3 mr-1" /> {t('remittance.landing_licensed')}
               </Badge>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-                Send Money Home<br />
-                <span className="text-yellow-300">Fast, Safe & Affordable</span>
+                {t('remittance.landing_hero_title')}<br />
+                <span className="text-yellow-300">{t('remittance.landing_hero_subtitle')}</span>
               </h1>
               <p className="text-lg md:text-xl text-emerald-100 max-w-xl mb-8">
-                The trusted remittance platform for migrant workers. Best exchange rates, lowest fees, and instant delivery to Bangladesh — with 2% government incentive.
+                {t('remittance.landing_hero_desc')}
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button size="lg" className="bg-yellow-400 text-emerald-900 hover:bg-yellow-300 font-semibold text-lg px-8 h-12"
                   onClick={() => currentUser ? setCurrentView('remittance-send') : (setShowAuthDialog(true), setAuthMode('register'))}>
-                  Send Money Now <ArrowRight className="ml-2 h-5 w-5" />
+                  {t('remittance.send_money_now')} <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
                 <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 font-semibold text-lg px-8 h-12"
                   onClick={() => setCurrentView('remittance-rates')}>
-                  Compare Rates
+                  {t('remittance.compare_rates')}
                 </Button>
               </div>
               <div className="flex items-center gap-6 mt-8 text-sm text-emerald-200">
-                <div className="flex items-center gap-1"><Shield className="h-4 w-4" /> Central Bank Licensed</div>
-                <div className="flex items-center gap-1"><Lock className="h-4 w-4" /> 256-bit SSL</div>
+                <div className="flex items-center gap-1"><Shield className="h-4 w-4" /> {t('remittance.central_bank_licensed')}</div>
+                <div className="flex items-center gap-1"><Lock className="h-4 w-4" /> {t('remittance.ssl_encrypted')}</div>
               </div>
             </div>
 
             {/* Quick Calculator */}
             <Card className="bg-white/10 backdrop-blur-md border-white/20 text-white">
               <CardContent className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Quick Calculator</h3>
+                <h3 className="text-lg font-semibold mb-4">{t('remittance.quick_calculator')}</h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm text-emerald-200 mb-1 block">You Send</label>
+                    <label className="text-sm text-emerald-200 mb-1 block">{t('remittance.you_send')}</label>
                     <div className="flex gap-2">
                       <div className="bg-white/10 rounded-lg px-3 py-2 text-sm font-medium flex items-center gap-1">
                         🇺🇸 USD
@@ -166,7 +173,7 @@ export default function RemittanceLanding() {
                     </div>
                   </div>
                   <div>
-                    <label className="text-sm text-emerald-200 mb-1 block">They Receive</label>
+                    <label className="text-sm text-emerald-200 mb-1 block">{t('remittance.they_receive')}</label>
                     <div className="flex gap-2">
                       <div className="bg-white/10 rounded-lg px-3 py-2 text-sm font-medium flex items-center gap-1">
                         🇧🇩 BDT
@@ -177,14 +184,14 @@ export default function RemittanceLanding() {
                     </div>
                   </div>
                   <div className="bg-white/5 rounded-lg p-3 space-y-1 text-sm">
-                    <div className="flex justify-between"><span className="text-emerald-200">Exchange Rate</span><span>1 USD = 121.45 BDT</span></div>
-                    <div className="flex justify-between"><span className="text-emerald-200">Transfer Fee</span><span>${fee}</span></div>
-                    <div className="flex justify-between"><span className="text-emerald-200">Govt. Incentive</span><span className="text-yellow-300">+2%</span></div>
-                    <div className="flex justify-between"><span className="text-emerald-200">Delivery</span><span className="text-emerald-300">Within 30 min</span></div>
+                    <div className="flex justify-between"><span className="text-emerald-200">{t('remittance.exchange_rate')}</span><span>1 USD = 121.45 BDT</span></div>
+                    <div className="flex justify-between"><span className="text-emerald-200">{t('remittance.transfer_fee')}</span><span>${fee}</span></div>
+                    <div className="flex justify-between"><span className="text-emerald-200">{t('remittance.govt_incentive')}</span><span className="text-yellow-300">+2%</span></div>
+                    <div className="flex justify-between"><span className="text-emerald-200">{t('remittance.delivery')}</span><span className="text-emerald-300">{t('remittance.within_30_min')}</span></div>
                   </div>
                   <Button className="w-full bg-yellow-400 text-emerald-900 hover:bg-yellow-300 font-semibold h-11"
                     onClick={() => currentUser ? setCurrentView('remittance-send') : (setShowAuthDialog(true), setAuthMode('register'))}>
-                    Get Started <ChevronRight className="ml-1 h-4 w-4" />
+                    {t('remittance.get_started')} <ChevronRight className="ml-1 h-4 w-4" />
                   </Button>
                 </div>
               </CardContent>
@@ -197,7 +204,7 @@ export default function RemittanceLanding() {
               <div key={i} className="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center border border-white/10">
                 <stat.icon className="h-6 w-6 mx-auto mb-2 text-yellow-300" />
                 <div className="text-2xl md:text-3xl font-bold">{stat.value}</div>
-                <div className="text-sm text-emerald-200">{stat.label}</div>
+                <div className="text-sm text-emerald-200">{t(stat.labelKey)}</div>
               </div>
             ))}
           </div>
@@ -209,12 +216,12 @@ export default function RemittanceLanding() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <Badge className="mb-2 bg-emerald-100 text-emerald-700">Live Rates</Badge>
-              <h2 className="text-2xl md:text-3xl font-bold">Current Exchange Rates</h2>
+              <Badge className="mb-2 bg-emerald-100 text-emerald-700">{t('remittance.live_rates_badge')}</Badge>
+              <h2 className="text-2xl md:text-3xl font-bold">{t('remittance.current_exchange_rates')}</h2>
             </div>
             <Button variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50"
               onClick={() => setCurrentView('remittance-rates')}>
-              View All Rates <ChevronRight className="ml-1 h-4 w-4" />
+              {t('remittance.view_all_rates_btn')} <ChevronRight className="ml-1 h-4 w-4" />
             </Button>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -238,9 +245,9 @@ export default function RemittanceLanding() {
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <Badge className="mb-3 bg-emerald-100 text-emerald-700">Why Choose Us</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">Built for Migrant Workers</h2>
-            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Every feature designed with overseas workers in mind — fast, affordable, and reliable remittance services.</p>
+            <Badge className="mb-3 bg-emerald-100 text-emerald-700">{t('remittance.why_choose_us')}</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">{t('remittance.built_for_workers')}</h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">{t('remittance.built_for_workers_desc')}</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {features.map((f, i) => (
@@ -263,8 +270,8 @@ export default function RemittanceLanding() {
                       'text-rose-600'
                     }`} />
                   </div>
-                  <h3 className="text-lg font-semibold mb-2 group-hover:text-emerald-700 transition-colors">{f.title}</h3>
-                  <p className="text-gray-600 text-sm">{f.desc}</p>
+                  <h3 className="text-lg font-semibold mb-2 group-hover:text-emerald-700 transition-colors">{t(f.titleKey)}</h3>
+                  <p className="text-gray-600 text-sm">{t(f.descKey)}</p>
                 </CardContent>
               </Card>
             ))}
@@ -276,9 +283,9 @@ export default function RemittanceLanding() {
       <section className="py-16 bg-gradient-to-b from-emerald-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <Badge className="mb-3 bg-emerald-100 text-emerald-700">Simple Process</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">How It Works</h2>
-            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Four simple steps to send money home securely.</p>
+            <Badge className="mb-3 bg-emerald-100 text-emerald-700">{t('remittance.simple_process')}</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">{t('remittance.how_it_works')}</h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">{t('remittance.how_it_works_desc')}</p>
           </div>
           <div className="grid md:grid-cols-4 gap-6">
             {howItWorks.map((s, i) => (
@@ -294,8 +301,8 @@ export default function RemittanceLanding() {
                     <div className="hidden md:block absolute top-8 left-[60%] w-[80%] h-0.5 bg-emerald-200" />
                   )}
                 </div>
-                <h3 className="font-semibold mb-1">{s.title}</h3>
-                <p className="text-sm text-gray-500">{s.desc}</p>
+                <h3 className="font-semibold mb-1">{t(s.titleKey)}</h3>
+                <p className="text-sm text-gray-500">{t(s.descKey)}</p>
               </div>
             ))}
           </div>
@@ -306,9 +313,9 @@ export default function RemittanceLanding() {
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <Badge className="mb-3 bg-teal-100 text-teal-700">Multiple Options</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">Receiving Methods in Bangladesh</h2>
-            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Choose how your family receives the money — bank, mobile wallet, cash, or ATM.</p>
+            <Badge className="mb-3 bg-teal-100 text-teal-700">{t('remittance.multiple_options')}</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">{t('remittance.receiving_methods_title')}</h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">{t('remittance.receiving_methods_desc')}</p>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {receivingMethods.map((m, i) => (
@@ -317,8 +324,8 @@ export default function RemittanceLanding() {
                   <div className="w-14 h-14 bg-teal-100 rounded-xl flex items-center justify-center mx-auto mb-3">
                     <m.icon className="h-7 w-7 text-teal-600" />
                   </div>
-                  <h4 className="font-semibold mb-1">{m.label}</h4>
-                  <p className="text-xs text-gray-500">{m.desc}</p>
+                  <h4 className="font-semibold mb-1">{t(m.labelKey)}</h4>
+                  <p className="text-xs text-gray-500">{t(m.descKey)}</p>
                 </CardContent>
               </Card>
             ))}
@@ -330,27 +337,27 @@ export default function RemittanceLanding() {
       <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <Badge className="mb-3 bg-yellow-100 text-yellow-700">Trusted by Thousands</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">What Our Users Say</h2>
+            <Badge className="mb-3 bg-yellow-100 text-yellow-700">{t('remittance.trusted_by')}</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">{t('remittance.user_testimonials')}</h2>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {testimonials.map((t, i) => (
+            {testimonials.map((tm, i) => (
               <Card key={i} className="border-0 shadow-md">
                 <CardContent className="pt-6">
                   <Quote className="h-8 w-8 text-emerald-200 mb-3" />
-                  <p className="text-sm text-gray-600 mb-4 italic">&ldquo;{t.quote}&rdquo;</p>
+                  <p className="text-sm text-gray-600 mb-4 italic">&ldquo;{tm.quote}&rdquo;</p>
                   <div className="flex items-center gap-1 mb-3">
                     {Array.from({ length: 5 }).map((_, si) => (
-                      <Star key={si} className={`h-3.5 w-3.5 ${si < t.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200'}`} />
+                      <Star key={si} className={`h-3.5 w-3.5 ${si < tm.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200'}`} />
                     ))}
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 bg-emerald-600 rounded-full flex items-center justify-center text-white text-sm font-semibold">
-                      {t.avatar}
+                      {tm.avatar}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold">{t.name}</p>
-                      <p className="text-xs text-gray-500">{t.location}</p>
+                      <p className="text-sm font-semibold">{tm.name}</p>
+                      <p className="text-xs text-gray-500">{tm.location}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -363,16 +370,16 @@ export default function RemittanceLanding() {
       {/* CTA */}
       <section className="py-16 bg-gradient-to-r from-emerald-700 to-teal-800 text-white">
         <div className="max-w-4xl mx-auto text-center px-4">
-          <h2 className="text-3xl font-bold mb-4">Start Sending Money Home Today</h2>
-          <p className="text-emerald-100 text-lg mb-8">Join 180,000+ migrant workers who trust us for their remittance needs. Best rates, lowest fees, and government incentives included.</p>
+          <h2 className="text-3xl font-bold mb-4">{t('remittance.cta_title')}</h2>
+          <p className="text-emerald-100 text-lg mb-8">{t('remittance.cta_desc')}</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" className="bg-yellow-400 text-emerald-900 hover:bg-yellow-300 font-semibold px-8 h-12"
               onClick={() => currentUser ? setCurrentView('remittance-send') : (setShowAuthDialog(true), setAuthMode('register'))}>
-              Send Money Now <ArrowRight className="ml-2 h-5 w-5" />
+              {t('remittance.send_money_now')} <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
             <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 font-semibold px-8 h-12"
               onClick={() => setCurrentView('remittance-rates')}>
-              Compare Exchange Rates
+              {t('remittance.compare_exchange_rates')}
             </Button>
           </div>
         </div>
@@ -381,7 +388,7 @@ export default function RemittanceLanding() {
       {/* Footer */}
       <footer className="bg-gray-900 text-gray-400 py-8">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-sm">MigrantJobs Remittance — Licensed by Bangladesh Bank | Secure & Compliant International Money Transfer</p>
+          <p className="text-sm">{t('remittance.footer_text')}</p>
         </div>
       </footer>
     </div>

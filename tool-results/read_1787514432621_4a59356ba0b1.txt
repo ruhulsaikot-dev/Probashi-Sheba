@@ -1,0 +1,598 @@
+     1→'use client';
+     2→
+     3→import { useState } from 'react';
+     4→import { useAppStore, COUNTRIES, countryFlagsMap } from '@/lib/store';
+     5→import { JOB_ROLE_OPTIONS, SKILL_OPTIONS } from '@/lib/types';
+     6→import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+     7→import { Button } from '@/components/ui/button';
+     8→import { Input } from '@/components/ui/input';
+     9→import { Label } from '@/components/ui/label';
+    10→import { Badge } from '@/components/ui/badge';
+    11→import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+    12→import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+    13→import { Separator } from '@/components/ui/separator';
+    14→import {
+    15→  User, FileText, CreditCard, CheckCircle2, ArrowRight, ArrowLeft, Upload,
+    16→  Globe, Shield, Clock, AlertCircle, ChevronRight, IdCard
+    17→} from 'lucide-react';
+    18→import type { BMETRegistration, BMETPaymentMethod } from '@/lib/types';
+    19→
+    20→const OCCUPATION_CATEGORIES = [
+    21→  'Welding', 'Driving', 'Nursing', 'Chef/Cooking', 'Electrician', 'Plumbing',
+    22→  'AC Technician', 'Caregiving', 'Domestic Work', 'Construction', 'Scaffolding',
+    23→  'Hospitality', 'Others'
+    24→];
+    25→
+    26→const SKILL_TYPES = ['Skilled', 'Semi-Skilled', 'Unskilled'];
+    27→
+    28→const GENDER_OPTIONS = ['Male', 'Female', 'Other'];
+    29→const MARITAL_OPTIONS = ['Single', 'Married', 'Divorced', 'Widowed'];
+    30→const NATIONALITY_OPTIONS = ['Bangladeshi', 'Indian', 'Nepali', 'Sri Lankan', 'Pakistani', 'Others'];
+    31→const RELIGION_OPTIONS = ['Islam', 'Hinduism', 'Buddhism', 'Christianity', 'Others'];
+    32→const PASSPORT_TYPES = ['Ordinary', 'Official', 'Diplomatic'];
+    33→
+    34→const PAYMENT_METHODS: { id: BMETPaymentMethod; name: string; color: string; icon: string }[] = [
+    35→  { id: 'bkash', name: 'bKash', color: 'bg-pink-500', icon: 'b' },
+    36→  { id: 'nagad', name: 'Nagad', color: 'bg-orange-500', icon: 'N' },
+    37→  { id: 'rocket', name: 'Rocket', color: 'bg-purple-600', icon: 'R' },
+    38→  { id: 'bank', name: 'Bank Payment', color: 'bg-blue-600', icon: 'B' },
+    39→  { id: 'card', name: 'Card Payment', color: 'bg-gray-700', icon: 'C' },
+    40→];
+    41→
+    42→const STEPS = [
+    43→  { id: 1, label: 'Personal Info', icon: User },
+    44→  { id: 2, label: 'Passport Info', icon: Globe },
+    45→  { id: 3, label: 'Skill Info', icon: FileText },
+    46→  { id: 4, label: 'Documents', icon: Upload },
+    47→  { id: 5, label: 'Payment', icon: CreditCard },
+    48→  { id: 6, label: 'Review', icon: CheckCircle2 },
+    49→];
+    50→
+    51→export default function BMETRegistrationForm() {
+    52→  const { currentUser, addBMETRegistration, addNotification, setCurrentView } = useAppStore();
+    53→  const [step, setStep] = useState(1);
+    54→  const [showSuccess, setShowSuccess] = useState(false);
+    55→  const [processingPayment, setProcessingPayment] = useState(false);
+    56→  const [successRegId, setSuccessRegId] = useState('');
+    57→
+    58→  // Form state
+    59→  const [form, setForm] = useState({
+    60→    fullNameEnglish: currentUser?.name || '',
+    61→    fatherName: '',
+    62→    motherName: '',
+    63→    gender: '',
+    64→    dateOfBirth: currentUser?.dateOfBirth || '',
+    65→    maritalStatus: '',
+    66→    nationality: 'Bangladeshi',
+    67→    religion: '',
+    68→    nidNumber: '',
+    69→    birthRegNumber: '',
+    70→    passportNumber: currentUser?.passportNo || '',
+    71→    passportType: 'Ordinary',
+    72→    passportIssueDate: '',
+    73→    passportExpiryDate: '',
+    74→    occupationCategory: currentUser?.preferredCategory || '',
+    75→    skillType: 'Skilled',
+    76→    yearsOfExperience: currentUser?.experience ? parseInt(currentUser.experience) || 0 : 0,
+    77→    previousOverseasExperience: false,
+    78→    preferredCountry: '',
+    79→    passportCopy: false,
+    80→    nidCopy: false,
+    81→    passportPhoto: false,
+    82→    trainingCertificate: false,
+    83→    experienceCertificate: false,
+    84→    paymentMethod: '' as BMETPaymentMethod | '',
+    85→  });
+    86→
+    87→  const updateForm = (field: string, value: any) => {
+    88→    setForm(prev => ({ ...prev, [field]: value }));
+    89→  };
+    90→
+    91→  const handleSubmit = () => {
+    92→    if (!currentUser) return;
+    93→
+    94→    const regId = `BMET-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 999999)).padStart(6, '0')}`;
+    95→    setSuccessRegId(regId);
+    96→    const newReg: BMETRegistration = {
+    97→      id: 'bmet' + Date.now(),
+    98→      userId: currentUser.id,
+    99→      fullNameEnglish: form.fullNameEnglish,
+   100→      fatherName: form.fatherName,
+   101→      motherName: form.motherName,
+   102→      gender: form.gender,
+   103→      dateOfBirth: form.dateOfBirth,
+   104→      maritalStatus: form.maritalStatus,
+   105→      nationality: form.nationality,
+   106→      religion: form.religion,
+   107→      nidNumber: form.nidNumber,
+   108→      birthRegNumber: form.birthRegNumber,
+   109→      passportNumber: form.passportNumber,
+   110→      passportType: form.passportType,
+   111→      passportIssueDate: form.passportIssueDate,
+   112→      passportExpiryDate: form.passportExpiryDate,
+   113→      occupationCategory: form.occupationCategory,
+   114→      skillType: form.skillType,
+   115→      yearsOfExperience: form.yearsOfExperience,
+   116→      previousOverseasExperience: form.previousOverseasExperience,
+   117→      preferredCountry: form.preferredCountry,
+   118→      passportCopy: form.passportCopy ? 'uploaded' : undefined,
+   119→      nidCopy: form.nidCopy ? 'uploaded' : undefined,
+   120→      passportPhoto: form.passportPhoto ? 'uploaded' : undefined,
+   121→      trainingCertificate: form.trainingCertificate ? 'uploaded' : undefined,
+   122→      experienceCertificate: form.experienceCertificate ? 'uploaded' : undefined,
+   123→      paymentMethod: form.paymentMethod as BMETPaymentMethod,
+   124→      paymentStatus: 'completed',
+   125→      paymentAmount: 500,
+   126→      paymentTransactionId: 'TXN' + Math.random().toString(36).substring(2, 10).toUpperCase(),
+   127→      paymentDate: new Date().toISOString(),
+   128→      status: 'under_review',
+   129→      registrationId: regId,
+   130→      submittedAt: new Date().toISOString(),
+   131→      createdAt: new Date().toISOString(),
+   132→      updatedAt: new Date().toISOString(),
+   133→    };
+   134→
+   135→    addBMETRegistration(newReg);
+   136→    addNotification({
+   137→      id: 'n' + Date.now(),
+   138→      userId: currentUser.id,
+   139→      title: 'BMET Registration Submitted',
+   140→      message: `Your BMET registration (${regId}) has been submitted successfully. It is now under review.`,
+   141→      type: 'success',
+   142→      read: false,
+   143→      createdAt: new Date().toISOString(),
+   144→    });
+   145→    addNotification({
+   146→      id: 'n' + (Date.now() + 1),
+   147→      userId: 'u14',
+   148→      title: 'New BMET Registration',
+   149→      message: `A new BMET registration has been submitted by ${form.fullNameEnglish}. Registration ID: ${regId}`,
+   150→      type: 'info',
+   151→      read: false,
+   152→      createdAt: new Date().toISOString(),
+   153→    });
+   154→    setShowSuccess(true);
+   155→  };
+   156→
+   157→  const simulatePayment = () => {
+   158→    setProcessingPayment(true);
+   159→    setTimeout(() => {
+   160→      setProcessingPayment(false);
+   161→      handleSubmit();
+   162→    }, 2000);
+   163→  };
+   164→
+   165→  const isStepValid = (s: number): boolean => {
+   166→    switch (s) {
+   167→      case 1: return !!(form.fullNameEnglish && form.fatherName && form.motherName && form.gender && form.dateOfBirth && form.maritalStatus && form.nidNumber);
+   168→      case 2: return !!(form.passportNumber && form.passportIssueDate && form.passportExpiryDate);
+   169→      case 3: return !!(form.occupationCategory && form.yearsOfExperience > 0 && form.preferredCountry);
+   170→      case 4: return !!(form.passportCopy && form.nidCopy && form.passportPhoto);
+   171→      case 5: return !!form.paymentMethod;
+   172→      default: return true;
+   173→    }
+   174→  };
+   175→
+   176→  if (!currentUser) {
+   177→    return (
+   178→      <div className="min-h-screen flex items-center justify-center">
+   179→        <Card className="max-w-md w-full border-0 shadow-lg">
+   180→          <CardContent className="p-8 text-center">
+   181→            <IdCard className="h-16 w-16 text-emerald-300 mx-auto mb-4" />
+   182→            <h2 className="text-2xl font-bold text-gray-900 mb-2">BMET Registration</h2>
+   183→            <p className="text-gray-500 mb-6">Sign in as a Job Seeker to apply for BMET registration and get your digital Smart Card with QR verification.</p>
+   184→            <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={() => {
+   185→              const { setShowAuthDialog, setAuthMode } = useAppStore.getState();
+   186→              setShowAuthDialog(true); setAuthMode('login');
+   187→            }}>
+   188→              Sign In to Apply
+   189→            </Button>
+   190→          </CardContent>
+   191→        </Card>
+   192→      </div>
+   193→    );
+   194→  }
+   195→
+   196→  return (
+   197→    <div className="max-w-4xl mx-auto space-y-6">
+   198→      {/* Header */}
+   199→      <div className="bg-gradient-to-r from-emerald-700 to-teal-800 rounded-2xl p-6 text-white">
+   200→        <div className="flex items-center gap-3 mb-2">
+   201→          <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+   202→            <Shield className="h-6 w-6" />
+   203→          </div>
+   204→          <div>
+   205→            <h2 className="text-2xl font-bold">BMET Registration</h2>
+   206→            <p className="text-emerald-100 text-sm">Bureau of Manpower, Employment and Training - Digital Registration</p>
+   207→          </div>
+   208→        </div>
+   209→        <p className="text-emerald-100 text-sm mt-2">Apply for your official BMET registration. After approval, you will receive a digital Smart Card with QR code verification.</p>
+   210→      </div>
+   211→
+   212→      {/* Progress Steps */}
+   213→      <Card className="border-0 shadow-sm">
+   214→        <CardContent className="p-4">
+   215→          <div className="flex items-center justify-between">
+   216→            {STEPS.map((s, i) => (
+   217→              <div key={s.id} className="flex items-center">
+   218→                <div className={`flex items-center gap-2 ${step >= s.id ? 'text-emerald-700' : 'text-gray-400'}`}>
+   219→                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
+   220→                    step > s.id ? 'bg-emerald-500 text-white' :
+   221→                    step === s.id ? 'bg-emerald-100 text-emerald-700 ring-2 ring-emerald-500' :
+   222→                    'bg-gray-100 text-gray-400'
+   223→                  }`}>
+   224→                    {step > s.id ? <CheckCircle2 className="h-4 w-4" /> : s.id}
+   225→                  </div>
+   226→                  <span className="text-xs font-medium hidden sm:block">{s.label}</span>
+   227→                </div>
+   228→                {i < STEPS.length - 1 && (
+   229→                  <div className={`w-6 sm:w-12 h-0.5 mx-1 ${step > s.id ? 'bg-emerald-500' : 'bg-gray-200'}`} />
+   230→                )}
+   231→              </div>
+   232→            ))}
+   233→          </div>
+   234→        </CardContent>
+   235→      </Card>
+   236→
+   237→      {/* Step Content */}
+   238→      <Card className="border-0 shadow-sm">
+   239→        <CardContent className="p-6">
+   240→          {step === 1 && <PersonalInfoStep form={form} updateForm={updateForm} />}
+   241→          {step === 2 && <PassportInfoStep form={form} updateForm={updateForm} />}
+   242→          {step === 3 && <SkillInfoStep form={form} updateForm={updateForm} />}
+   243→          {step === 4 && <DocumentUploadStep form={form} updateForm={updateForm} />}
+   244→          {step === 5 && <PaymentStep form={form} updateForm={updateForm} />}
+   245→          {step === 6 && <ReviewStep form={form} />}
+   246→        </CardContent>
+   247→      </Card>
+   248→
+   249→      {/* Navigation */}
+   250→      <div className="flex justify-between">
+   251→        <Button variant="outline" onClick={() => setStep(Math.max(1, step - 1))} disabled={step === 1}>
+   252→          <ArrowLeft className="h-4 w-4 mr-2" /> Previous
+   253→        </Button>
+   254→        {step < 6 ? (
+   255→          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setStep(step + 1)} disabled={!isStepValid(step)}>
+   256→            Next <ArrowRight className="h-4 w-4 ml-2" />
+   257→          </Button>
+   258→        ) : (
+   259→          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={simulatePayment} disabled={processingPayment}>
+   260→            {processingPayment ? (
+   261→              <><span className="animate-spin mr-2">⟳</span> Processing Payment...</>
+   262→            ) : (
+   263→              <><CreditCard className="h-4 w-4 mr-2" /> Submit & Pay BDT 500</>
+   264→            )}
+   265→          </Button>
+   266→        )}
+   267→      </div>
+   268→
+   269→      {/* Success Dialog */}
+   270→      <Dialog open={showSuccess} onOpenChange={setShowSuccess}>
+   271→        <DialogContent className="sm:max-w-lg">
+   272→          <DialogHeader>
+   273→            <DialogTitle className="flex items-center gap-2 text-emerald-700">
+   274→              <CheckCircle2 className="h-6 w-6" /> Registration Submitted Successfully!
+   275→            </DialogTitle>
+   276→            <DialogDescription>Your BMET registration has been submitted for review.</DialogDescription>
+   277→          </DialogHeader>
+   278→          <div className="space-y-4">
+   279→            <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
+   280→              <div className="text-center">
+   281→                <p className="text-sm text-emerald-600 mb-1">Registration ID</p>
+   282→                <p className="text-2xl font-bold text-emerald-800">{successRegId}</p>
+   283→              </div>
+   284→            </div>
+   285→            <div className="space-y-2 text-sm text-gray-600">
+   286→              <div className="flex items-center gap-2"><Clock className="h-4 w-4 text-yellow-500" /> Your application is under review</div>
+   287→              <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Payment of BDT 500 completed</div>
+   288→              <div className="flex items-center gap-2"><AlertCircle className="h-4 w-4 text-blue-500" /> You will be notified once approved</div>
+   289→              <div className="flex items-center gap-2"><IdCard className="h-4 w-4 text-purple-500" /> Smart Card will be generated after approval</div>
+   290→            </div>
+   291→            <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={() => { setShowSuccess(false); setCurrentView('candidate-dashboard'); }}>
+   292→              Go to Dashboard <ChevronRight className="h-4 w-4 ml-1" />
+   293→            </Button>
+   294→          </div>
+   295→        </DialogContent>
+   296→      </Dialog>
+   297→    </div>
+   298→  );
+   299→}
+   300→
+   301→// ===== Step Components =====
+   302→
+   303→function PersonalInfoStep({ form, updateForm }: { form: any; updateForm: (f: string, v: any) => void }) {
+   304→  return (
+   305→    <div className="space-y-6">
+   306→      <div>
+   307→        <h3 className="text-lg font-semibold mb-1">Personal Information</h3>
+   308→        <p className="text-sm text-gray-500">Please fill in your personal details as per your passport and NID.</p>
+   309→      </div>
+   310→      <div className="grid sm:grid-cols-2 gap-4">
+   311→        <div className="sm:col-span-2">
+   312→          <Label className="mb-1.5 block">Full Name (English) *</Label>
+   313→          <Input value={form.fullNameEnglish} onChange={e => updateForm('fullNameEnglish', e.target.value)} placeholder="As per passport" />
+   314→        </div>
+   315→        <div>
+   316→          <Label className="mb-1.5 block">Father&apos;s Name *</Label>
+   317→          <Input value={form.fatherName} onChange={e => updateForm('fatherName', e.target.value)} placeholder="Father's full name" />
+   318→        </div>
+   319→        <div>
+   320→          <Label className="mb-1.5 block">Mother&apos;s Name *</Label>
+   321→          <Input value={form.motherName} onChange={e => updateForm('motherName', e.target.value)} placeholder="Mother's full name" />
+   322→        </div>
+   323→        <div>
+   324→          <Label className="mb-1.5 block">Gender *</Label>
+   325→          <Select value={form.gender} onValueChange={v => updateForm('gender', v)}>
+   326→            <SelectTrigger><SelectValue placeholder="Select Gender" /></SelectTrigger>
+   327→            <SelectContent>{GENDER_OPTIONS.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
+   328→          </Select>
+   329→        </div>
+   330→        <div>
+   331→          <Label className="mb-1.5 block">Date of Birth *</Label>
+   332→          <Input type="date" value={form.dateOfBirth} onChange={e => updateForm('dateOfBirth', e.target.value)} />
+   333→        </div>
+   334→        <div>
+   335→          <Label className="mb-1.5 block">Marital Status *</Label>
+   336→          <Select value={form.maritalStatus} onValueChange={v => updateForm('maritalStatus', v)}>
+   337→            <SelectTrigger><SelectValue placeholder="Select Status" /></SelectTrigger>
+   338→            <SelectContent>{MARITAL_OPTIONS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+   339→          </Select>
+   340→        </div>
+   341→        <div>
+   342→          <Label className="mb-1.5 block">Nationality</Label>
+   343→          <Select value={form.nationality} onValueChange={v => updateForm('nationality', v)}>
+   344→            <SelectTrigger><SelectValue /></SelectTrigger>
+   345→            <SelectContent>{NATIONALITY_OPTIONS.map(n => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
+   346→          </Select>
+   347→        </div>
+   348→        <div>
+   349→          <Label className="mb-1.5 block">Religion *</Label>
+   350→          <Select value={form.religion} onValueChange={v => updateForm('religion', v)}>
+   351→            <SelectTrigger><SelectValue placeholder="Select Religion" /></SelectTrigger>
+   352→            <SelectContent>{RELIGION_OPTIONS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+   353→          </Select>
+   354→        </div>
+   355→        <div>
+   356→          <Label className="mb-1.5 block">NID Number *</Label>
+   357→          <Input value={form.nidNumber} onChange={e => updateForm('nidNumber', e.target.value)} placeholder="National ID Number" />
+   358→        </div>
+   359→        <div>
+   360→          <Label className="mb-1.5 block">Birth Registration Number</Label>
+   361→          <Input value={form.birthRegNumber} onChange={e => updateForm('birthRegNumber', e.target.value)} placeholder="Optional" />
+   362→        </div>
+   363→      </div>
+   364→    </div>
+   365→  );
+   366→}
+   367→
+   368→function PassportInfoStep({ form, updateForm }: { form: any; updateForm: (f: string, v: any) => void }) {
+   369→  return (
+   370→    <div className="space-y-6">
+   371→      <div>
+   372→        <h3 className="text-lg font-semibold mb-1">Passport Information</h3>
+   373→        <p className="text-sm text-gray-500">Enter your passport details exactly as they appear on your passport.</p>
+   374→      </div>
+   375→      <div className="grid sm:grid-cols-2 gap-4">
+   376→        <div className="sm:col-span-2">
+   377→          <Label className="mb-1.5 block">Passport Number *</Label>
+   378→          <Input value={form.passportNumber} onChange={e => updateForm('passportNumber', e.target.value.toUpperCase())} placeholder="e.g., AB1234567" className="uppercase" />
+   379→        </div>
+   380→        <div>
+   381→          <Label className="mb-1.5 block">Passport Type</Label>
+   382→          <Select value={form.passportType} onValueChange={v => updateForm('passportType', v)}>
+   383→            <SelectTrigger><SelectValue /></SelectTrigger>
+   384→            <SelectContent>{PASSPORT_TYPES.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+   385→          </Select>
+   386→        </div>
+   387→        <div />
+   388→        <div>
+   389→          <Label className="mb-1.5 block">Date of Issue *</Label>
+   390→          <Input type="date" value={form.passportIssueDate} onChange={e => updateForm('passportIssueDate', e.target.value)} />
+   391→        </div>
+   392→        <div>
+   393→          <Label className="mb-1.5 block">Date of Expiry *</Label>
+   394→          <Input type="date" value={form.passportExpiryDate} onChange={e => updateForm('passportExpiryDate', e.target.value)} />
+   395→        </div>
+   396→      </div>
+   397→    </div>
+   398→  );
+   399→}
+   400→
+   401→function SkillInfoStep({ form, updateForm }: { form: any; updateForm: (f: string, v: any) => void }) {
+   402→  return (
+   403→    <div className="space-y-6">
+   404→      <div>
+   405→        <h3 className="text-lg font-semibold mb-1">Skill Information</h3>
+   406→        <p className="text-sm text-gray-500">Provide details about your occupation and skills for overseas employment.</p>
+   407→      </div>
+   408→      <div className="grid sm:grid-cols-2 gap-4">
+   409→        <div>
+   410→          <Label className="mb-1.5 block">Occupation Category *</Label>
+   411→          <Select value={form.occupationCategory} onValueChange={v => updateForm('occupationCategory', v)}>
+   412→            <SelectTrigger><SelectValue placeholder="Select Category" /></SelectTrigger>
+   413→            <SelectContent>{OCCUPATION_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+   414→          </Select>
+   415→        </div>
+   416→        <div>
+   417→          <Label className="mb-1.5 block">Skill Type</Label>
+   418→          <Select value={form.skillType} onValueChange={v => updateForm('skillType', v)}>
+   419→            <SelectTrigger><SelectValue /></SelectTrigger>
+   420→            <SelectContent>{SKILL_TYPES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+   421→          </Select>
+   422→        </div>
+   423→        <div>
+   424→          <Label className="mb-1.5 block">Years of Experience *</Label>
+   425→          <Input type="number" min={0} max={50} value={form.yearsOfExperience} onChange={e => updateForm('yearsOfExperience', parseInt(e.target.value) || 0)} />
+   426→        </div>
+   427→        <div>
+   428→          <Label className="mb-1.5 block">Previous Overseas Experience</Label>
+   429→          <Select value={form.previousOverseasExperience ? 'yes' : 'no'} onValueChange={v => updateForm('previousOverseasExperience', v === 'yes')}>
+   430→            <SelectTrigger><SelectValue /></SelectTrigger>
+   431→            <SelectContent>
+   432→              <SelectItem value="yes">Yes</SelectItem>
+   433→              <SelectItem value="no">No</SelectItem>
+   434→            </SelectContent>
+   435→          </Select>
+   436→        </div>
+   437→        <div className="sm:col-span-2">
+   438→          <Label className="mb-1.5 block">Preferred Country *</Label>
+   439→          <Select value={form.preferredCountry} onValueChange={v => updateForm('preferredCountry', v)}>
+   440→            <SelectTrigger><SelectValue placeholder="Select Preferred Country" /></SelectTrigger>
+   441→            <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{countryFlagsMap[c] || ''} {c}</SelectItem>)}</SelectContent>
+   442→          </Select>
+   443→        </div>
+   444→      </div>
+   445→    </div>
+   446→  );
+   447→}
+   448→
+   449→function DocumentUploadStep({ form, updateForm }: { form: any; updateForm: (f: string, v: any) => void }) {
+   450→  const docs = [
+   451→    { key: 'passportCopy', label: 'Passport Copy', mandatory: true },
+   452→    { key: 'nidCopy', label: 'NID Copy', mandatory: true },
+   453→    { key: 'passportPhoto', label: 'Passport Size Photo', mandatory: true },
+   454→    { key: 'trainingCertificate', label: 'Training Certificate', mandatory: false },
+   455→    { key: 'experienceCertificate', label: 'Experience Certificate', mandatory: false },
+   456→  ];
+   457→
+   458→  return (
+   459→    <div className="space-y-6">
+   460→      <div>
+   461→        <h3 className="text-lg font-semibold mb-1">Document Upload</h3>
+   462→        <p className="text-sm text-gray-500">Upload required documents for your BMET registration. Click &quot;Upload&quot; to simulate file upload.</p>
+   463→      </div>
+   464→      <div className="space-y-3">
+   465→        {docs.map(doc => (
+   466→          <div key={doc.key} className="flex items-center justify-between p-4 border rounded-xl hover:bg-gray-50 transition-colors">
+   467→            <div className="flex items-center gap-3">
+   468→              <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${form[doc.key] ? 'bg-emerald-100' : 'bg-gray-100'}`}>
+   469→                {form[doc.key] ? <CheckCircle2 className="h-5 w-5 text-emerald-600" /> : <Upload className="h-5 w-5 text-gray-400" />}
+   470→              </div>
+   471→              <div>
+   472→                <p className="font-medium text-sm">{doc.label}</p>
+   473→                <p className="text-xs text-gray-500">{doc.mandatory ? 'Mandatory' : 'Optional'}</p>
+   474→              </div>
+   475→            </div>
+   476→            <Button size="sm" variant={form[doc.key] ? 'ghost' : 'outline'} className={form[doc.key] ? 'text-emerald-600' : ''} onClick={() => updateForm(doc.key, !form[doc.key])}>
+   477→              {form[doc.key] ? 'Uploaded ✓' : 'Upload'}
+   478→            </Button>
+   479→          </div>
+   480→        ))}
+   481→      </div>
+   482→    </div>
+   483→  );
+   484→}
+   485→
+   486→function PaymentStep({ form, updateForm }: { form: any; updateForm: (f: string, v: any) => void }) {
+   487→  return (
+   488→    <div className="space-y-6">
+   489→      <div>
+   490→        <h3 className="text-lg font-semibold mb-1">Payment</h3>
+   491→        <p className="text-sm text-gray-500">Select your preferred payment method for the BMET registration fee.</p>
+   492→      </div>
+   493→      <div className="bg-blue-50 rounded-xl p-4 border border-blue-200 mb-4">
+   494→        <div className="flex justify-between items-center">
+   495→          <div>
+   496→            <p className="text-sm text-blue-600">BMET Registration Fee</p>
+   497→            <p className="text-2xl font-bold text-blue-800">BDT 500</p>
+   498→          </div>
+   499→          <Badge className="bg-blue-100 text-blue-700">One-time payment</Badge>
+   500→        </div>
+   501→      </div>
+   502→      <div className="grid gap-3">
+   503→        {PAYMENT_METHODS.map(pm => (
+   504→          <div key={pm.id} onClick={() => updateForm('paymentMethod', pm.id)}
+   505→            className={`flex items-center gap-4 p-4 border-2 rounded-xl cursor-pointer transition-all ${
+   506→              form.paymentMethod === pm.id ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 hover:border-gray-300'
+   507→            }`}>
+   508→            <div className={`w-10 h-10 rounded-lg ${pm.color} text-white flex items-center justify-center font-bold text-sm`}>
+   509→              {pm.icon}
+   510→            </div>
+   511→            <div className="flex-1">
+   512→              <p className="font-medium">{pm.name}</p>
+   513→              <p className="text-xs text-gray-500">Pay BDT 500 via {pm.name}</p>
+   514→            </div>
+   515→            <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+   516→              form.paymentMethod === pm.id ? 'border-emerald-500' : 'border-gray-300'
+   517→            }`}>
+   518→              {form.paymentMethod === pm.id && <div className="w-3 h-3 rounded-full bg-emerald-500" />}
+   519→            </div>
+   520→          </div>
+   521→        ))}
+   522→      </div>
+   523→    </div>
+   524→  );
+   525→}
+   526→
+   527→function ReviewStep({ form }: { form: any }) {
+   528→  return (
+   529→    <div className="space-y-6">
+   530→      <div>
+   531→        <h3 className="text-lg font-semibold mb-1">Review Application</h3>
+   532→        <p className="text-sm text-gray-500">Please review all information before submitting your BMET registration.</p>
+   533→      </div>
+   534→      <div className="space-y-4">
+   535→        <ReviewSection title="Personal Information" items={[
+   536→          { label: 'Full Name', value: form.fullNameEnglish },
+   537→          { label: "Father's Name", value: form.fatherName },
+   538→          { label: "Mother's Name", value: form.motherName },
+   539→          { label: 'Gender', value: form.gender },
+   540→          { label: 'Date of Birth', value: form.dateOfBirth },
+   541→          { label: 'Marital Status', value: form.maritalStatus },
+   542→          { label: 'Nationality', value: form.nationality },
+   543→          { label: 'Religion', value: form.religion },
+   544→          { label: 'NID Number', value: form.nidNumber },
+   545→        ]} />
+   546→        <ReviewSection title="Passport Information" items={[
+   547→          { label: 'Passport Number', value: form.passportNumber },
+   548→          { label: 'Passport Type', value: form.passportType },
+   549→          { label: 'Date of Issue', value: form.passportIssueDate },
+   550→          { label: 'Date of Expiry', value: form.passportExpiryDate },
+   551→        ]} />
+   552→        <ReviewSection title="Skill Information" items={[
+   553→          { label: 'Occupation Category', value: form.occupationCategory },
+   554→          { label: 'Skill Type', value: form.skillType },
+   555→          { label: 'Years of Experience', value: String(form.yearsOfExperience) },
+   556→          { label: 'Previous Overseas Experience', value: form.previousOverseasExperience ? 'Yes' : 'No' },
+   557→          { label: 'Preferred Country', value: form.preferredCountry },
+   558→        ]} />
+   559→        <div className="bg-gray-50 rounded-xl p-4">
+   560→          <h4 className="font-semibold text-sm mb-2">Documents</h4>
+   561→          <div className="flex flex-wrap gap-2">
+   562→            {form.passportCopy && <Badge className="bg-emerald-100 text-emerald-700">Passport Copy ✓</Badge>}
+   563→            {form.nidCopy && <Badge className="bg-emerald-100 text-emerald-700">NID Copy ✓</Badge>}
+   564→            {form.passportPhoto && <Badge className="bg-emerald-100 text-emerald-700">Photo ✓</Badge>}
+   565→            {form.trainingCertificate && <Badge className="bg-blue-100 text-blue-700">Training Certificate ✓</Badge>}
+   566→            {form.experienceCertificate && <Badge className="bg-blue-100 text-blue-700">Experience Certificate ✓</Badge>}
+   567→          </div>
+   568→        </div>
+   569→        <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
+   570→          <div className="flex justify-between items-center">
+   571→            <div>
+   572→              <p className="text-sm text-emerald-600">Payment via {PAYMENT_METHODS.find(p => p.id === form.paymentMethod)?.name}</p>
+   573→              <p className="text-xl font-bold text-emerald-800">BDT 500</p>
+   574→            </div>
+   575→            <Badge className="bg-emerald-100 text-emerald-700">Ready to Pay</Badge>
+   576→          </div>
+   577→        </div>
+   578→      </div>
+   579→    </div>
+   580→  );
+   581→}
+   582→
+   583→function ReviewSection({ title, items }: { title: string; items: { label: string; value: string }[] }) {
+   584→  return (
+   585→    <div className="bg-gray-50 rounded-xl p-4">
+   586→      <h4 className="font-semibold text-sm mb-3">{title}</h4>
+   587→      <div className="grid sm:grid-cols-2 gap-2">
+   588→        {items.map(item => (
+   589→          <div key={item.label}>
+   590→            <span className="text-xs text-gray-500">{item.label}:</span>
+   591→            <span className="text-sm font-medium ml-1">{item.value || '-'}</span>
+   592→          </div>
+   593→        ))}
+   594→      </div>
+   595→    </div>
+   596→  );
+   597→}
+   598→

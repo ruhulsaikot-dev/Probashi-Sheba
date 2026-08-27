@@ -6,8 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Plane, Users, Clock, CheckCircle, Ticket, FileCheck } from 'lucide-react';
 import type { Application } from '@/lib/types';
+import { useI18n, translateText } from '@/lib/i18n';
 
 export default function TicketingDashboard() {
+  const { t } = useI18n();
   const { currentUser, getApplicationsByTicketAgency, updateApplication, addNotification } = useAppStore();
   if (!currentUser) return null;
 
@@ -17,17 +19,17 @@ export default function TicketingDashboard() {
   const completed = myApps.filter(a => a.ticketStatus === 'completed').length;
 
   const stats = [
-    { label: 'Total Assigned', value: myApps.length, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Docs Verified', value: processing, icon: FileCheck, color: 'text-yellow-600', bg: 'bg-yellow-50' },
-    { label: 'Tickets Issued', value: issued, icon: Ticket, color: 'text-purple-600', bg: 'bg-purple-50' },
-    { label: 'Completed', value: completed, icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: t('ticket.total_assigned', 'Total Assigned'), value: myApps.length, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: t('ticket.docs_verified', 'Docs Verified'), value: processing, icon: FileCheck, color: 'text-yellow-600', bg: 'bg-yellow-50' },
+    { label: t('ticket.tickets_issued', 'Tickets Issued'), value: issued, icon: Ticket, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: t('common.completed', 'Completed'), value: completed, icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50' },
   ];
 
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-cyan-600 to-teal-700 rounded-2xl p-6 text-white">
         <h2 className="text-2xl font-bold mb-1">{currentUser.agency || currentUser.name}</h2>
-        <p className="text-cyan-100">Process travel tickets and manage departure logistics.</p>
+        <p className="text-cyan-100">{t('ticket.subtitle', 'Process travel tickets and manage departure logistics.')}</p>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -45,12 +47,12 @@ export default function TicketingDashboard() {
       </div>
 
       <Card className="border-0 shadow-sm">
-        <CardHeader><CardTitle className="text-lg">Ticket Processing</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg">{t('ticket.processing', 'Ticket Processing')}</CardTitle></CardHeader>
         <CardContent>
           {myApps.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <Plane className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-              <p>No ticketing assignments yet</p>
+              <p>{t('ticket.no_assignments', 'No ticketing assignments yet')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -66,6 +68,7 @@ export default function TicketingDashboard() {
 }
 
 function TicketCard({ app }: { app: Application }) {
+  const { t } = useI18n();
   const { updateApplication, addNotification } = useAppStore();
   const candidate = app.candidate;
   const job = app.job;
@@ -96,45 +99,45 @@ function TicketCard({ app }: { app: Application }) {
           </div>
           <div>
             <h4 className="font-semibold text-gray-900">{candidate?.name}</h4>
-            <p className="text-sm text-gray-500">{job?.title} • {countryFlagsMap[job?.country || '']} {job?.country}</p>
-            <p className="text-xs text-gray-400">Passport: {candidate?.passportNo}</p>
+            <p className="text-sm text-gray-500">{job?.title} • {countryFlagsMap[job?.country || '']} {translateText(job?.country || '', t)}</p>
+            <p className="text-xs text-gray-400">{t('ticket.passport', 'Passport')}: {candidate?.passportNo}</p>
           </div>
         </div>
         <Badge className={STATUS_COLORS[app.ticketStatus]}>
-          {STATUS_LABELS[app.ticketStatus]}
+          {translateText(STATUS_LABELS[app.ticketStatus] || app.ticketStatus, t)}
         </Badge>
       </div>
 
       {/* Travel Docs */}
       <div className="bg-gray-50 rounded-lg p-3 mb-3">
-        <p className="text-xs font-medium text-gray-600 mb-2">Travel Documents:</p>
+        <p className="text-xs font-medium text-gray-600 mb-2">{t('ticket.travel_documents', 'Travel Documents:')}</p>
         <div className="grid grid-cols-2 gap-1 text-xs">
-          <DocItem label="Passport" verified />
-          <DocItem label="Visa Approval" verified />
-          <DocItem label="Medical Certificate" verified={app.ticketStatus !== 'pending'} />
-          <DocItem label="Employment Contract" verified={app.ticketStatus !== 'pending'} />
+          <DocItem label={t('ticket.doc_passport', 'Passport')} verified />
+          <DocItem label={t('ticket.doc_visa_approval', 'Visa Approval')} verified />
+          <DocItem label={t('ticket.doc_medical', 'Medical Certificate')} verified={app.ticketStatus !== 'pending'} />
+          <DocItem label={t('ticket.doc_employment_contract', 'Employment Contract')} verified={app.ticketStatus !== 'pending'} />
         </div>
       </div>
 
       <div className="flex gap-2 flex-wrap">
         {app.ticketStatus === 'pending' && (
           <Button size="sm" className="bg-cyan-600 hover:bg-cyan-700" onClick={() => updateTicketStatus('documents_verified')}>
-            <FileCheck className="h-3 w-3 mr-1" /> Verify Documents
+            <FileCheck className="h-3 w-3 mr-1" /> {t('ticket.verify_documents', 'Verify Documents')}
           </Button>
         )}
         {app.ticketStatus === 'documents_verified' && (
           <Button size="sm" className="bg-purple-600 hover:bg-purple-700" onClick={() => updateTicketStatus('ticket_issued')}>
-            <Ticket className="h-3 w-3 mr-1" /> Issue Ticket
+            <Ticket className="h-3 w-3 mr-1" /> {t('ticket.issue_ticket', 'Issue Ticket')}
           </Button>
         )}
         {app.ticketStatus === 'ticket_issued' && (
           <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => updateTicketStatus('completed')}>
-            <CheckCircle className="h-3 w-3 mr-1" /> Mark Complete
+            <CheckCircle className="h-3 w-3 mr-1" /> {t('ticket.mark_complete', 'Mark Complete')}
           </Button>
         )}
         {app.ticketStatus === 'completed' && (
           <div className="flex items-center gap-1 text-emerald-600 text-sm font-medium">
-            <CheckCircle className="h-4 w-4" /> Travel Complete
+            <CheckCircle className="h-4 w-4" /> {t('ticket.travel_complete', 'Travel Complete')}
           </div>
         )}
       </div>

@@ -1,0 +1,873 @@
+     1→     1→'use client';
+     2→     2→
+     3→     3→import { useAppStore, countryFlagsMap, STATUS_COLORS, STATUS_LABELS } from '@/lib/store';
+     4→     4→import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+     5→     5→import { Button } from '@/components/ui/button';
+     6→     6→import { Badge } from '@/components/ui/badge';
+     7→     7→import { Progress } from '@/components/ui/progress';
+     8→     8→import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+     9→     9→import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle, Globe, UserCheck, XCircle, IdCard, CreditCard, Eye, Printer, Bell, Calendar, Users, AlertTriangle, ClipboardList } from 'lucide-react';
+    10→    10→import { Separator } from '@/components/ui/separator';
+    11→    11→import { useState } from 'react';
+    12→    12→import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+    13→    13→import { Textarea } from '@/components/ui/textarea';
+    14→    14→import { BMETRegistrationStatus } from '@/components/modules/bmet-smart-card';
+    15→    15→
+    16→    16→export default function CandidateDashboard() {
+    17→    17→  const { currentUser, getApplicationsByCandidate, setCurrentView, setSelectedJobId, getJobById,
+    18→    18→          getEnrollmentsByCandidate, setSelectedTrainingId, updateTrainingEnrollment, addNotification,
+    19→    19→          returnees, bmetRegistrations, getBMETRegistrationsByUser, probashiCards, getProbashiCardsByUser,
+    20→    20→          getAssignmentsByCandidate, trainingAssignments } = useAppStore();
+    21→    21→  const [showFeedback, setShowFeedback] = useState<string | null>(null);
+    22→    22→  const [feedbackText, setFeedbackText] = useState('');
+    23→    23→  const [feedbackRating, setFeedbackRating] = useState(0);
+    24→    24→  const [showCert, setShowCert] = useState<{ name: string; course: string; score: number; date: string; certId: string } | null>(null);
+    25→    25→
+    26→    26→  if (!currentUser) return null;
+    27→    27→
+    28→    28→  const applications = getApplicationsByCandidate(currentUser.id);
+    29→    29→  const trainingEnrollments = getEnrollmentsByCandidate(currentUser.id);
+    30→    30→  const myTrainingAssignments = getAssignmentsByCandidate(currentUser.id);
+    31→    31→  const myReturneeProfile = returnees.find(r => r.userId === currentUser.id);
+    32→    32→  const myBMETRegistrations = getBMETRegistrationsByUser(currentUser.id);
+    33→    33→  const myProbashiCards = getProbashiCardsByUser(currentUser.id);
+    34→    34→
+    35→    35→  const stats = [
+    36→    36→    { label: 'Total Applications', value: applications.length, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50' },
+    37→    37→    { label: 'In Progress', value: applications.filter(a => !['completed', 'rejected'].includes(a.status)).length, icon: Clock, color: 'text-yellow-600', bg: 'bg-yellow-50' },
+    38→    38→    { label: 'Training Programs', value: trainingEnrollments.length, icon: GraduationCap, color: 'text-purple-600', bg: 'bg-purple-50' },
+    39→    39→    { label: 'Completed', value: applications.filter(a => a.status === 'completed').length, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    40→    40→  ];
+    41→    41→
+    42→    42→  const handleDownloadCert = (enrollment: any) => {
+    43→    43→    const course = enrollment.course;
+    44→    44→    const certId = `CERT-${new Date().getFullYear()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    45→    45→    setShowCert({
+    46→    46→      name: currentUser.name,
+    47→    47→      course: course?.title || 'Training Course',
+    48→    48→      score: enrollment.assessmentScore || 100,
+    49→    49→      date: enrollment.certificateGeneratedAt ? new Date(enrollment.certificateGeneratedAt).toLocaleDateString() : new Date().toLocaleDateString(),
+    50→    50→      certId,
+    51→    51→    });
+    52→    52→  };
+    53→    53→
+    54→    54→  return (
+    55→    55→    <div className="space-y-6">
+    56→    56→      {/* Welcome Header */}
+    57→    57→      <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white">
+    58→    58→        <h2 className="text-2xl font-bold mb-1">Welcome back, {currentUser.name}!</h2>
+    59→    59→        <p className="text-emerald-100">Track your applications and manage your overseas employment journey.</p>
+    60→    60→      </div>
+    61→    61→
+    62→    62→      {/* Stats */}
+    63→    63→      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    64→    64→        {stats.map((s, i) => (
+    65→    65→          <Card key={i} className="border-0 shadow-sm">
+    66→    66→            <CardContent className="p-4">
+    67→    67→              <div className={`w-10 h-10 rounded-lg ${s.bg} flex items-center justify-center mb-3`}>
+    68→    68→                <s.icon className={`h-5 w-5 ${s.color}`} />
+    69→    69→              </div>
+    70→    70→              <div className="text-2xl font-bold">{s.value}</div>
+    71→    71→              <div className="text-sm text-gray-500">{s.label}</div>
+    72→    72→            </CardContent>
+    73→    73→          </Card>
+    74→    74→        ))}
+    75→    75→      </div>
+    76→    76→
+    77→    77→      <Tabs defaultValue="applications" className="space-y-4">
+    78→    78→        <TabsList>
+    79→    79→          <TabsTrigger value="applications">My Applications ({applications.length})</TabsTrigger>
+    80→    80→          <TabsTrigger value="training">My Training ({trainingEnrollments.length + myTrainingAssignments.length})</TabsTrigger>
+    81→    81→          <TabsTrigger value="bmet">BMET Registration {myBMETRegistrations.length > 0 ? (myBMETRegistrations.some(r => r.status === 'approved') ? '✅' : myBMETRegistrations.some(r => r.status === 'under_review') ? '⏳' : '') : ''}</TabsTrigger>
+    82→    82→          <TabsTrigger value="probashi">Probashi Card {myProbashiCards.length > 0 ? (myProbashiCards.some(c => c.status === 'card_generated') ? '✅' : myProbashiCards.some(c => c.status === 'under_review' || c.status === 'submitted') ? '⏳' : '') : ''}</TabsTrigger>
+    83→    83→          <TabsTrigger value="returnee">Returnee Profile {myReturneeProfile ? (myReturneeProfile.approvalStatus === 'pending' ? '⏳' : myReturneeProfile.approvalStatus === 'approved' ? '✅' : '❌') : ''}</TabsTrigger>
+    84→    84→        </TabsList>
+    85→    85→
+    86→    86→        {/* ===== Probashi Card Tab ===== */}
+    87→    87→        <TabsContent value="probashi">
+    88→    88→          <div className="space-y-4">
+    89→    89→            <div className="flex items-center justify-between">
+    90→    90→              <h3 className="text-lg font-semibold">My Probashi Card</h3>
+    91→    91→              {myProbashiCards.length === 0 && (
+    92→    92→                <Button className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
+    93→    93→                  <CreditCard className="h-4 w-4 mr-2" /> Apply for Probashi Card
+    94→    94→                </Button>
+    95→    95→              )}
+    96→    96→            </div>
+    97→    97→
+    98→    98→            {myProbashiCards.length === 0 ? (
+    99→    99→              <Card className="border-0 shadow-sm">
+   100→   100→                <CardContent className="py-12 text-center">
+   101→   101→                  <CreditCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+   102→   102→                  <h3 className="text-lg font-semibold text-gray-600">No Probashi Card Application</h3>
+   103→   103→                  <p className="text-gray-400 mb-4 max-w-md mx-auto">Apply for a Probashi Card to get your government-recognized expatriate identity with remittance-based benefits, fast-track immigration, and digital verification.</p>
+   104→   104→                  <Button className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
+   105→   105→                    <CreditCard className="h-4 w-4 mr-2" /> Apply for Probashi Card
+   106→   106→                  </Button>
+   107→   107→                </CardContent>
+   108→   108→              </Card>
+   109→   109→            ) : (
+   110→   110→              <div className="space-y-4">
+   111→   111→                {/* Status summary */}
+   112→   112→                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+   113→   113→                  {[
+   114→   114→                    { label: 'Total', count: myProbashiCards.length, color: 'bg-gray-100 text-gray-700' },
+   115→   115→                    { label: 'Under Review', count: myProbashiCards.filter(c => c.status === 'submitted' || c.status === 'under_review').length, color: 'bg-purple-100 text-purple-700' },
+   116→   116→                    { label: 'Approved', count: myProbashiCards.filter(c => c.status === 'approved' || c.status === 'card_generated').length, color: 'bg-emerald-100 text-emerald-700' },
+   117→   117→                    { label: 'Rejected', count: myProbashiCards.filter(c => c.status === 'rejected').length, color: 'bg-red-100 text-red-700' },
+   118→   118→                  ].map(s => (
+   119→   119→                    <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
+   120→   120→                      <div className="text-2xl font-bold">{s.count}</div>
+   121→   121→                      <div className="text-xs font-medium">{s.label}</div>
+   122→   122→                    </div>
+   123→   123→                  ))}
+   124→   124→                </div>
+   125→   125→
+   126→   126→                {/* Card Applications */}
+   127→   127→                {myProbashiCards.map(card => {
+   128→   128→                  const statusConfig: Record<string, { color: string; bg: string; icon: any }> = {
+   129→   129→                    draft: { color: 'text-gray-700', bg: 'bg-gray-100', icon: FileCheck },
+   130→   130→                    submitted: { color: 'text-blue-700', bg: 'bg-blue-100', icon: Clock },
+   131→   131→                    under_review: { color: 'text-purple-700', bg: 'bg-purple-100', icon: Eye },
+   132→   132→                    approved: { color: 'text-emerald-700', bg: 'bg-emerald-100', icon: CheckCircle2 },
+   133→   133→                    rejected: { color: 'text-red-700', bg: 'bg-red-100', icon: XCircle },
+   134→   134→                    card_generated: { color: 'text-green-700', bg: 'bg-green-100', icon: CreditCard },
+   135→   135→                  };
+   136→   136→                  const conf = statusConfig[card.status] || statusConfig.draft;
+   137→   137→                  return (
+   138→   138→                    <Card key={card.id} className="border-0 shadow-sm border-l-4 border-l-green-500">
+   139→   139→                      <CardContent className="p-5">
+   140→   140→                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+   141→   141→                          <div className="flex items-start gap-3">
+   142→   142→                            <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center shrink-0">
+   143→   143→                              <CreditCard className="h-5 w-5 text-green-600" />
+   144→   144→                            </div>
+   145→   145→                            <div>
+   146→   146→                              <h4 className="font-semibold text-gray-900">{card.fullName}</h4>
+   147→   147→                              <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
+   148→   148→                                <span>{card.currentCountry}</span>
+   149→   149→                                <span>•</span>
+   150→   150→                                <span>{card.jobCategory}</span>
+   151→   151→                                <span>•</span>
+   152→   152→                                <span className="font-medium">{card.cardTier} Tier</span>
+   153→   153→                              </div>
+   154→   154→                              {card.probashiCardId && (
+   155→   155→                                <p className="text-xs text-green-700 font-mono mt-1">{card.probashiCardId}</p>
+   156→   156→                              )}
+   157→   157→                            </div>
+   158→   158→                          </div>
+   159→   159→                          <Badge className={`${conf.bg} ${conf.color}`}>
+   160→   160→                            {card.status === 'card_generated' ? 'Card Generated' :
+   161→   161→                             card.status === 'under_review' ? 'Under Review' :
+   162→   162→                             card.status.charAt(0).toUpperCase() + card.status.slice(1).replace(/_/g, ' ')}
+   163→   163→                          </Badge>
+   164→   164→                        </div>
+   165→   165→
+   166→   166→                        {/* Card info */}
+   167→   167→                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-3">
+   168→   168→                          <div>
+   169→   169→                            <span className="text-gray-400 text-xs">Passport</span>
+   170→   170→                            <p className="font-medium font-mono text-xs">{card.passportNumber}</p>
+   171→   171→                          </div>
+   172→   172→                          <div>
+   173→   173→                            <span className="text-gray-400 text-xs">Remittance</span>
+   174→   174→                            <p className="font-medium">${card.monthlyRemittanceAmount}/mo</p>
+   175→   175→                          </div>
+   176→   176→                          <div>
+   177→   177→                            <span className="text-gray-400 text-xs">Channel</span>
+   178→   178→                            <p className="font-medium text-xs">{card.remittanceChannel.replace(/_/g, ' ')}</p>
+   179→   179→                          </div>
+   180→   180→                          <div>
+   181→   181→                            <span className="text-gray-400 text-xs">Applied</span>
+   182→   182→                            <p className="font-medium text-xs">{card.submittedAt ? new Date(card.submittedAt).toLocaleDateString() : '-'}</p>
+   183→   183→                          </div>
+   184→   184→                        </div>
+   185→   185→
+   186→   186→                        {/* Rejection reason */}
+   187→   187→                        {card.status === 'rejected' && card.rejectionReason && (
+   188→   188→                          <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-3">
+   189→   189→                            <p className="text-sm text-red-700"><strong>Rejection Reason:</strong> {card.rejectionReason}</p>
+   190→   190→                          </div>
+   191→   191→                        )}
+   192→   192→
+   193→   193→                        {/* Actions */}
+   194→   194→                        <div className="flex gap-2 flex-wrap">
+   195→   195→                          {card.status === 'card_generated' && (
+   196→   196→                            <>
+   197→   197→                              <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
+   198→   198→                                <Eye className="h-3 w-3 mr-1" /> View Card
+   199→   199→                              </Button>
+   200→   200→                              <Button size="sm" variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
+   201→   201→                                <Download className="h-3 w-3 mr-1" /> Download
+   202→   202→                              </Button>
+   203→   203→                              <Button size="sm" variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
+   204→   204→                                <Printer className="h-3 w-3 mr-1" /> Print
+   205→   205→                              </Button>
+   206→   206→                            </>
+   207→   207→                          )}
+   208→   208→                          {card.status === 'approved' && !card.probashiCardId && (
+   209→   209→                            <Badge className="bg-emerald-100 text-emerald-700">Card is being generated...</Badge>
+   210→   210→                          )}
+   211→   211→                        </div>
+   212→   212→                      </CardContent>
+   213→   213→                    </Card>
+   214→   214→                  );
+   215→   215→                })}
+   216→   216→
+   217→   217→                {/* Apply for new card */}
+   218→   218→                {!myProbashiCards.some(c => ['submitted', 'under_review', 'approved', 'card_generated'].includes(c.status)) && (
+   219→   219→                  <div className="text-center pt-2">
+   220→   220→                    <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
+   221→   221→                      <CreditCard className="h-4 w-4 mr-2" /> Apply for New Probashi Card
+   222→   222→                    </Button>
+   223→   223→                  </div>
+   224→   224→                )}
+   225→   225→              </div>
+   226→   226→            )}
+   227→   227→          </div>
+   228→   228→        </TabsContent>
+   229→   229→
+   230→   230→        {/* Applications Tab */}
+   231→   231→        <TabsContent value="applications">
+   232→   232→          <Card className="border-0 shadow-sm">
+   233→   233→            <CardHeader className="flex flex-row items-center justify-between pb-2">
+   234→   234→              <CardTitle className="text-lg font-semibold">My Applications</CardTitle>
+   235→   235→              <Button variant="ghost" size="sm" className="text-emerald-600" onClick={() => setCurrentView('landing')}>
+   236→   236→                Browse More Jobs <ArrowRight className="ml-1 h-4 w-4" />
+   237→   237→              </Button>
+   238→   238→            </CardHeader>
+   239→   239→            <CardContent>
+   240→   240→              {applications.length === 0 ? (
+   241→   241→                <div className="text-center py-8">
+   242→   242→                  <Briefcase className="h-10 w-10 text-gray-300 mx-auto mb-3" />
+   243→   243→                  <p className="text-gray-500">No applications yet. Start browsing jobs!</p>
+   244→   244→                  <Button className="mt-3 bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('landing')}>Browse Jobs</Button>
+   245→   245→                </div>
+   246→   246→              ) : (
+   247→   247→                <div className="space-y-4">
+   248→   248→                  {applications.map((app) => {
+   249→   249→                    const job = app.job || getJobById(app.jobId);
+   250→   250→                    if (!job) return null;
+   251→   251→                    const workflowSteps = ['applied', 'screening', 'training_required', 'training_assigned', 'training_completed', 'visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'];
+   252→   252→                    const currentStepIdx = workflowSteps.indexOf(app.status);
+   253→   253→                    const progress = app.status === 'completed' ? 100 : app.status === 'rejected' ? 0 : Math.max(10, Math.round((currentStepIdx / (workflowSteps.length - 1)) * 100));
+   254→   254→
+   255→   255→                    return (
+   256→   256→                      <div key={app.id} className="border rounded-xl p-4 hover:shadow-sm transition-shadow">
+   257→   257→                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+   258→   258→                          <div>
+   259→   259→                            <h4 className="font-semibold text-gray-900">{job.title}</h4>
+   260→   260→                            <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+   261→   261→                              <span>{countryFlagsMap[job.country]} {job.country}</span>
+   262→   262→                              <span>•</span>
+   263→   263→                              <span>{job.category}</span>
+   264→   264→                            </div>
+   265→   265→                          </div>
+   266→   266→                          <Badge className={`${STATUS_COLORS[app.status] || 'bg-gray-100 text-gray-800'}`}>
+   267→   267→                            {STATUS_LABELS[app.status] || app.status}
+   268→   268→                          </Badge>
+   269→   269→                        </div>
+   270→   270→                        <div className="space-y-2">
+   271→   271→                          <div className="flex items-center justify-between text-xs text-gray-500">
+   272→   272→                            <span>Application Progress</span>
+   273→   273→                            <span>{progress}%</span>
+   274→   274→                          </div>
+   275→   275→                          <Progress value={progress} className="h-2" />
+   276→   276→                        </div>
+   277→   277→                        <div className="flex items-center gap-1 mt-3 flex-wrap">
+   278→   278→                          <WorkflowStep label="Applied" done={true} active={app.status === 'applied'} />
+   279→   279→                          <WorkflowStep label="Screening" done={currentStepIdx >= 1} active={app.status === 'screening'} />
+   280→   280→                          {app.trainingRequired && (
+   281→   281→                            <WorkflowStep
+   282→   282→                              label="Training Assigned"
+   283→   283→                              done={['training_completed', 'visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)}
+   284→   284→                              active={['training_required', 'training_assigned'].includes(app.status)}
+   285→   285→                              subText={(() => {
+   286→   286→                                const relatedAssignment = myTrainingAssignments.find((a: any) => a.jobId === app.jobId);
+   287→   287→                                if (relatedAssignment) {
+   288→   288→                                  const agencyName = relatedAssignment.trainingAgency?.name || relatedAssignment.trainingAgency?.agency || relatedAssignment.trainingAgencyId;
+   289→   289→                                  return `Agency: ${agencyName}`;
+   290→   290→                                }
+   291→   291→                                return undefined;
+   292→   292→                              })()}
+   293→   293→                            />
+   294→   294→                          )}
+   295→   295→                          {app.trainingRequired && (
+   296→   296→                            <WorkflowStep
+   297→   297→                              label="Training Completed"
+   298→   298→                              done={['visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)}
+   299→   299→                              active={app.status === 'training_completed'}
+   300→   300→                            />
+   301→   301→                          )}
+   302→   302→                          <WorkflowStep label="Visa" done={['visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)} active={['visa_assigned', 'visa_processing'].includes(app.status)} />
+   303→   303→                          <WorkflowStep label="Ticket" done={['ticket_completed', 'completed'].includes(app.status)} active={app.status === 'ticket_assigned'} />
+   304→   304→                          <WorkflowStep label="Completed" done={app.status === 'completed'} active={false} />
+   305→   305→                        </div>
+   306→   306→                      </div>
+   307→   307→                    );
+   308→   308→                  })}
+   309→   309→                </div>
+   310→   310→              )}
+   311→   311→            </CardContent>
+   312→   312→          </Card>
+   313→   313→        </TabsContent>
+   314→   314→
+   315→   315→        {/* ===== Enhanced Training Tab ===== */}
+   316→   316→        <TabsContent value="training">
+   317→   317→          <div className="space-y-4">
+   318→   318→            <div className="flex items-center justify-between">
+   319→   319→              <h3 className="text-lg font-semibold">My Training Programs</h3>
+   320→   320→              <Button variant="outline" size="sm" className="text-purple-600 border-purple-200 hover:bg-purple-50"
+   321→   321→                onClick={() => setCurrentView('training-listing')}>
+   322→   322→                <GraduationCap className="h-4 w-4 mr-1" /> Browse Training
+   323→   323→              </Button>
+   324→   324→            </div>
+   325→   325→
+   326→   326→            {trainingEnrollments.length === 0 && myTrainingAssignments.length === 0 ? (
+   327→   327→              <Card className="border-0 shadow-sm">
+   328→   328→                <CardContent className="py-12 text-center">
+   329→   329→                  <GraduationCap className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+   330→   330→                  <h3 className="text-lg font-semibold text-gray-600">No training enrollments yet</h3>
+   331→   331→                  <p className="text-gray-400 mb-4">Browse available training programs to boost your skills and improve your job prospects.</p>
+   332→   332→                  <Button className="bg-purple-600 hover:bg-purple-700" onClick={() => setCurrentView('training-listing')}>
+   333→   333→                    Explore Training Programs
+   334→   334→                  </Button>
+   335→   335→                </CardContent>
+   336→   336→              </Card>
+   337→   337→            ) : (
+   338→   338→              <div className="space-y-4">
+   339→   339→                {/* ===== Training Assignments Section ===== */}
+   340→   340→                {myTrainingAssignments.length > 0 && (
+   341→   341→                  <div className="space-y-3">
+   342→   342→                    <div className="flex items-center gap-2">
+   343→   343→                      <ClipboardList className="h-5 w-5 text-amber-600" />
+   344→   344→                      <h4 className="font-semibold text-gray-900">📋 Training Assignments</h4>
+   345→   345→                      <Badge className="bg-amber-100 text-amber-700">{myTrainingAssignments.length}</Badge>
+   346→   346→                    </div>
+   347→   347→                    {myTrainingAssignments.map((assignment: any) => {
+   348→   348→                      const isDeadlinePassed = assignment.deadline && new Date(assignment.deadline) < new Date();
+   349→   349→                      const isDeadlineApproaching = assignment.deadline && !isDeadlinePassed &&
+   350→   350→                        (new Date(assignment.deadline).getTime() - new Date().getTime()) < 7 * 24 * 60 * 60 * 1000;
+   351→   351→                      const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
+   352→   352→                        pending: { label: 'Awaiting Course Assignment', color: 'text-yellow-700', bg: 'bg-yellow-100' },
+   353→   353→                        course_assigned: { label: 'Course Assigned', color: 'text-blue-700', bg: 'bg-blue-100' },
+   354→   354→                        in_progress: { label: 'Training In Progress', color: 'text-purple-700', bg: 'bg-purple-100' },
+   355→   355→                        completed: { label: 'Training Completed', color: 'text-emerald-700', bg: 'bg-emerald-100' },
+   356→   356→                      };
+   357→   357→                      const statusConf = statusConfig[assignment.status] || statusConfig.pending;
+   358→   358→                      const recruiterName = assignment.recruiter?.name || assignment.recruiter?.agency || 'Unknown Agency';
+   359→   359→                      const trainingAgencyName = assignment.trainingAgency?.name || assignment.trainingAgency?.agency || 'Pending Assignment';
+   360→   360→                      const courseName = assignment.course?.title || assignment.assignedCourseId;
+   361→   361→
+   362→   362→                      return (
+   363→   363→                        <Card key={assignment.id} className="border-0 shadow-sm border-l-4 border-l-amber-400 bg-amber-50/30">
+   364→   364→                          <CardContent className="p-5">
+   365→   365→                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+   366→   366→                              <div className="flex items-start gap-3">
+   367→   367→                                <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
+   368→   368→                                  <ClipboardList className="h-5 w-5 text-amber-600" />
+   369→   369→                                </div>
+   370→   370→                                <div>
+   371→   371→                                  <h4 className="font-semibold text-gray-900">{assignment.requiredSkill}</h4>
+   372→   372→                                  <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
+   373→   373→                                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> Recruiter: {recruiterName}</span>
+   374→   374→                                    <span>•</span>
+   375→   375→                                    <span className="flex items-center gap-1"><GraduationCap className="h-3 w-3" /> Training: {trainingAgencyName}</span>
+   376→   376→                                  </div>
+   377→   377→                                </div>
+   378→   378→                              </div>
+   379→   379→                              <Badge className={`${statusConf.bg} ${statusConf.color}`}>
+   380→   380→                                {statusConf.label}
+   381→   381→                              </Badge>
+   382→   382→                            </div>
+   383→   383→
+   384→   384→                            {/* Deadline & Warnings */}
+   385→   385→                            {assignment.deadline && (
+   386→   386→                              <div className={`flex items-center gap-2 text-sm mb-3 ${isDeadlinePassed ? 'text-red-700' : isDeadlineApproaching ? 'text-amber-700' : 'text-gray-600'}`}>
+   387→   387→                                <Calendar className="h-4 w-4" />
+   388→   388→                                <span>Deadline: {new Date(assignment.deadline).toLocaleDateString()}</span>
+   389→   389→                                {isDeadlinePassed && (
+   390→   390→                                  <span className="flex items-center gap-1 text-xs font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
+   391→   391→                                    🔴 Deadline passed
+   392→   392→                                  </span>
+   393→   393→                                )}
+   394→   394→                                {isDeadlineApproaching && !isDeadlinePassed && (
+   395→   395→                                  <span className="flex items-center gap-1 text-xs font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
+   396→   396→                                    ⚠️ Deadline approaching
+   397→   397→                                  </span>
+   398→   398→                                )}
+   399→   399→                              </div>
+   400→   400→                            )}
+   401→   401→
+   402→   402→                            {/* Remarks */}
+   403→   403→                            {assignment.remarks && (
+   404→   404→                              <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 mb-3">
+   405→   405→                                <p className="text-xs text-amber-800"><strong>Remarks:</strong> {assignment.remarks}</p>
+   406→   406→                              </div>
+   407→   407→                            )}
+   408→   408→
+   409→   409→                            {/* Assigned Course Details */}
+   410→   410→                            {(assignment.status === 'course_assigned' || assignment.status === 'in_progress' || assignment.status === 'completed') && courseName && (
+   411→   411→                              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+   412→   412→                                <div className="bg-white/70 rounded-lg p-2">
+   413→   413→                                  <p className="text-xs text-gray-500">Course</p>
+   414→   414→                                  <p className="font-semibold text-sm truncate">{courseName}</p>
+   415→   415→                                </div>
+   416→   416→                                {assignment.assignedBatch && (
+   417→   417→                                  <div className="bg-white/70 rounded-lg p-2">
+   418→   418→                                    <p className="text-xs text-gray-500">Batch</p>
+   419→   419→                                    <p className="font-semibold text-sm">{assignment.assignedBatch}</p>
+   420→   420→                                  </div>
+   421→   421→                                )}
+   422→   422→                                {assignment.startDate && (
+   423→   423→                                  <div className="bg-white/70 rounded-lg p-2">
+   424→   424→                                    <p className="text-xs text-gray-500">Start Date</p>
+   425→   425→                                    <p className="font-semibold text-sm">{new Date(assignment.startDate).toLocaleDateString()}</p>
+   426→   426→                                  </div>
+   427→   427→                                )}
+   428→   428→                                {assignment.endDate && (
+   429→   429→                                  <div className="bg-white/70 rounded-lg p-2">
+   430→   430→                                    <p className="text-xs text-gray-500">End Date</p>
+   431→   431→                                    <p className="font-semibold text-sm">{new Date(assignment.endDate).toLocaleDateString()}</p>
+   432→   432→                                  </div>
+   433→   433→                                )}
+   434→   434→                              </div>
+   435→   435→                            )}
+   436→   436→                          </CardContent>
+   437→   437→                        </Card>
+   438→   438→                      );
+   439→   439→                    })}
+   440→   440→                  </div>
+   441→   441→                )}
+   442→   442→
+   443→   443→                {/* Status summary */}
+   444→   444→                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+   445→   445→                  {[
+   446→   446→                    { label: 'Pending', count: trainingEnrollments.filter(e => e.status === 'pending').length, color: 'bg-gray-100 text-gray-700' },
+   447→   447→                    { label: 'Approved', count: trainingEnrollments.filter(e => e.status === 'approved').length, color: 'bg-blue-100 text-blue-700' },
+   448→   448→                    { label: 'Ongoing', count: trainingEnrollments.filter(e => e.status === 'ongoing').length, color: 'bg-purple-100 text-purple-700' },
+   449→   449→                    { label: 'Completed', count: trainingEnrollments.filter(e => e.status === 'completed').length, color: 'bg-emerald-100 text-emerald-700' },
+   450→   450→                    { label: 'Certified', count: trainingEnrollments.filter(e => e.status === 'certified').length, color: 'bg-amber-100 text-amber-700' },
+   451→   451→                  ].map(s => (
+   452→   452→                    <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
+   453→   453→                      <div className="text-2xl font-bold">{s.count}</div>
+   454→   454→                      <div className="text-xs font-medium">{s.label}</div>
+   455→   455→                    </div>
+   456→   456→                  ))}
+   457→   457→                </div>
+   458→   458→
+   459→   459→                {/* Enrollment Cards */}
+   460→   460→                {trainingEnrollments.map(enrollment => {
+   461→   461→                  const course = enrollment.course;
+   462→   462→                  const totalLessons = course?.curriculum?.reduce((a: number, m: any) => a + m.lessons.length, 0) || 0;
+   463→   463→                  const completedLessonsCount = enrollment.completedLessons?.length || 0;
+   464→   464→                  const relatedAssignment = enrollment.enrollmentType === 'recruiter_assigned'
+   465→   465→                    ? trainingAssignments.find((a: any) => a.candidateId === currentUser.id && a.assignedCourseId === enrollment.courseId)
+   466→   466→                    : null;
+   467→   467→                  const recruiterAgencyName = relatedAssignment?.recruiter?.name || relatedAssignment?.recruiter?.agency;
+   468→   468→
+   469→   469→                  return (
+   470→   470→                    <Card key={enrollment.id} className="border-0 shadow-sm border-l-4 border-l-purple-400">
+   471→   471→                      <CardContent className="p-5">
+   472→   472→                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+   473→   473→                          <div>
+   474→   474→                            <h4 className="font-semibold text-gray-900">{course?.title || 'Training Course'}</h4>
+   475→   475→                            <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
+   476→   476→                              <span>{course?.agencyName}</span>
+   477→   477→                              <span>•</span>
+   478→   478→                              <span>{course?.duration}</span>
+   479→   479→                              <span>•</span>
+   480→   480→                              <span>{enrollment.enrollmentType === 'self' ? 'Self-enrolled' : 'Recruiter assigned'}</span>
+   481→   481→                              {course?.level && (
+   482→   482→                                <>
+   483→   483→                                  <span>•</span>
+   484→   484→                                  <Badge variant="outline" className="text-xs">{course.level}</Badge>
+   485→   485→                                </>
+   486→   486→                              )}
+   487→   487→                            </div>
+   488→   488→                            {recruiterAgencyName && (
+   489→   489→                              <p className="text-xs text-amber-700 mt-1 flex items-center gap-1">
+   490→   490→                                <Users className="h-3 w-3" /> Assigned by: {recruiterAgencyName}
+   491→   491→                              </p>
+   492→   492→                            )}
+   493→   493→                            {enrollment.batch && <p className="text-xs text-gray-400 mt-1">Batch: {enrollment.batch}</p>}
+   494→   494→                          </div>
+   495→   495→                          <Badge className={`${STATUS_COLORS[enrollment.status] || 'bg-gray-100 text-gray-800'}`}>
+   496→   496→                            {STATUS_LABELS[enrollment.status] || enrollment.status}
+   497→   497→                          </Badge>
+   498→   498→                        </div>
+   499→   499→
+   500→   500→                        {/* Progress bar */}
+   501→   501→                        {enrollment.progress > 0 && (
+   502→   502→                          <div className="mb-3">
+   503→   503→                            <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+   504→   504→                              <span>{completedLessonsCount} of {totalLessons} lessons completed</span>
+   505→   505→                              <span className="font-medium">{enrollment.progress}%</span>
+   506→   506→                            </div>
+   507→   507→                            <Progress value={enrollment.progress} className="h-2" />
+   508→   508→                          </div>
+   509→   509→                        )}
+   510→   510→
+   511→   511→                        {/* Detail stats */}
+   512→   512→                        {(enrollment.status === 'ongoing' || enrollment.status === 'completed' || enrollment.status === 'certified') && (
+   513→   513→                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+   514→   514→                            {enrollment.progress > 0 && (
+   515→   515→                              <div className="bg-gray-50 rounded-lg p-2">
+   516→   516→                                <p className="text-xs text-gray-500">Progress</p>
+   517→   517→                                <p className="font-semibold text-sm">{enrollment.progress}%</p>
+   518→   518→                              </div>
+   519→   519→                            )}
+   520→   520→                            {enrollment.completedModules && enrollment.completedModules.length > 0 && (
+   521→   521→                              <div className="bg-gray-50 rounded-lg p-2">
+   522→   522→                                <p className="text-xs text-gray-500">Modules Done</p>
+   523→   523→                                <p className="font-semibold text-sm">{enrollment.completedModules.length}/{course?.curriculum?.length || 0}</p>
+   524→   524→                              </div>
+   525→   525→                            )}
+   526→   526→                            {enrollment.assessmentScore !== undefined && (
+   527→   527→                              <div className="bg-gray-50 rounded-lg p-2">
+   528→   528→                                <p className="text-xs text-gray-500">Assessment</p>
+   529→   529→                                <p className="font-semibold text-sm">{enrollment.assessmentScore}%</p>
+   530→   530→                              </div>
+   531→   531→                            )}
+   532→   532→                            {enrollment.attendance !== undefined && enrollment.attendance > 0 && (
+   533→   533→                              <div className="bg-gray-50 rounded-lg p-2">
+   534→   534→                                <p className="text-xs text-gray-500">Attendance</p>
+   535→   535→                                <p className="font-semibold text-sm">{enrollment.attendance}%</p>
+   536→   536→                              </div>
+   537→   537→                            )}
+   538→   538→                          </div>
+   539→   539→                        )}
+   540→   540→
+   541→   541→                        {/* Actions */}
+   542→   542→                        <div className="flex gap-2 flex-wrap">
+   543→   543→                          {enrollment.status === 'ongoing' && (
+   544→   544→                            <Button size="sm" className="bg-purple-600 hover:bg-purple-700"
+   545→   545→                              onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
+   546→   546→                              <PlayCircle className="h-3 w-3 mr-1" /> Continue Learning
+   547→   547→                            </Button>
+   548→   548→                          )}
+   549→   549→                          {(enrollment.status === 'approved') && (
+   550→   550→                            <Button size="sm" variant="outline" className="text-purple-600 border-purple-200 hover:bg-purple-50"
+   551→   551→                              onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
+   552→   552→                              <BookOpen className="h-3 w-3 mr-1" /> View Course
+   553→   553→                            </Button>
+   554→   554→                          )}
+   555→   555→                          {(enrollment.status === 'certified' || (enrollment.status === 'completed' && enrollment.certificateUrl)) && (
+   556→   556→                            <Button size="sm" variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50"
+   557→   557→                              onClick={() => handleDownloadCert(enrollment)}>
+   558→   558→                              <Download className="h-3 w-3 mr-1" /> Download Certificate
+   559→   559→                            </Button>
+   560→   560→                          )}
+   561→   561→                          {(enrollment.status === 'completed' || enrollment.status === 'certified') && !enrollment.candidateFeedback && (
+   562→   562→                            <Button size="sm" variant="outline" className="text-purple-600 border-purple-200 hover:bg-purple-50"
+   563→   563→                              onClick={() => { setShowFeedback(enrollment.id); setFeedbackText(''); setFeedbackRating(0); }}>
+   564→   564→                              <MessageSquare className="h-3 w-3 mr-1" /> Submit Feedback
+   565→   565→                            </Button>
+   566→   566→                          )}
+   567→   567→                          {enrollment.candidateFeedback && (
+   568→   568→                            <div className="text-xs text-gray-500 flex items-center gap-1">
+   569→   569→                              <MessageSquare className="h-3 w-3" /> Feedback submitted
+   570→   570→                            </div>
+   571→   571→                          )}
+   572→   572→                          {(enrollment.status === 'completed' || enrollment.status === 'certified') && relatedAssignment && (
+   573→   573→                            <Button size="sm" variant="outline" className="text-amber-600 border-amber-200 hover:bg-amber-50"
+   574→   574→                              onClick={() => {
+   575→   575→                                addNotification({
+   576→   576→                                  id: `notif-${Date.now()}`,
+   577→   577→                                  userId: relatedAssignment.recruiterId,
+   578→   578→                                  title: 'Training Completed',
+   579→   579→                                  message: `${currentUser.name} has completed the training for ${course?.title || relatedAssignment?.requiredSkill || 'the assigned course'}.`,
+   580→   580→                                  type: 'training_completed',
+   581→   581→                                  read: false,
+   582→   582→                                  createdAt: new Date().toISOString(),
+   583→   583→                                });
+   584→   584→                              }}>
+   585→   585→                              <Bell className="h-3 w-3 mr-1" /> Notify Recruiter
+   586→   586→                            </Button>
+   587→   587→                          )}
+   588→   588→                          {enrollment.status !== 'ongoing' && enrollment.status !== 'approved' && enrollment.status !== 'completed' && enrollment.status !== 'certified' && (
+   589→   589→                            <Button size="sm" variant="ghost" className="text-purple-600"
+   590→   590→                              onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
+   591→   591→                              View Course
+   592→   592→                            </Button>
+   593→   593→                          )}
+   594→   594→                        </div>
+   595→   595→                      </CardContent>
+   596→   596→                    </Card>
+   597→   597→                  );
+   598→   598→                })}
+   599→   599→              </div>
+   600→   600→            )}
+   601→   601→          </div>
+   602→   602→        </TabsContent>
+   603→   603→
+   604→   604→        {/* ===== BMET Registration Tab ===== */}
+   605→   605→        <TabsContent value="bmet">
+   606→   606→          <div className="space-y-4">
+   607→   607→            <div className="flex items-center justify-between">
+   608→   608→              <h3 className="text-lg font-semibold">My BMET Registration</h3>
+   609→   609→              {myBMETRegistrations.length === 0 && (
+   610→   610→                <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('bmet-registration')}>
+   611→   611→                  <IdCard className="h-4 w-4 mr-2" /> Apply for BMET Registration
+   612→   612→                </Button>
+   613→   613→              )}
+   614→   614→            </div>
+   615→   615→
+   616→   616→            {myBMETRegistrations.length === 0 ? (
+   617→   617→              <Card className="border-0 shadow-sm">
+   618→   618→                <CardContent className="py-12 text-center">
+   619→   619→                  <IdCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+   620→   620→                  <h3 className="text-lg font-semibold text-gray-600">No BMET Registration</h3>
+   621→   621→                  <p className="text-gray-400 mb-4 max-w-md mx-auto">Apply for BMET registration to get your official digital Smart Card with QR code verification. This is required for overseas employment from Bangladesh.</p>
+   622→   622→                  <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('bmet-registration')}>
+   623→   623→                    <IdCard className="h-4 w-4 mr-2" /> Apply for BMET Registration
+   624→   624→                  </Button>
+   625→   625→                </CardContent>
+   626→   626→              </Card>
+   627→   627→            ) : (
+   628→   628→              <div className="space-y-4">
+   629→   629→                {/* Status summary */}
+   630→   630→                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+   631→   631→                  {[
+   632→   632→                    { label: 'Total', count: myBMETRegistrations.length, color: 'bg-gray-100 text-gray-700' },
+   633→   633→                    { label: 'Under Review', count: myBMETRegistrations.filter(r => r.status === 'under_review' || r.status === 'payment_completed').length, color: 'bg-purple-100 text-purple-700' },
+   634→   634→                    { label: 'Approved', count: myBMETRegistrations.filter(r => r.status === 'approved').length, color: 'bg-emerald-100 text-emerald-700' },
+   635→   635→                    { label: 'Rejected', count: myBMETRegistrations.filter(r => r.status === 'rejected').length, color: 'bg-red-100 text-red-700' },
+   636→   636→                  ].map(s => (
+   637→   637→                    <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
+   638→   638→                      <div className="text-2xl font-bold">{s.count}</div>
+   639→   639→                      <div className="text-xs font-medium">{s.label}</div>
+   640→   640→                    </div>
+   641→   641→                  ))}
+   642→   642→                </div>
+   643→   643→
+   644→   644→                {/* Registration Cards */}
+   645→   645→                {myBMETRegistrations.map(reg => (
+   646→   646→                  <BMETRegistrationStatus key={reg.id} registration={reg} />
+   647→   647→                ))}
+   648→   648→
+   649→   649→                {/* Apply for new registration */}
+   650→   650→                {!myBMETRegistrations.some(r => ['under_review', 'payment_completed', 'submitted', 'draft'].includes(r.status)) && (
+   651→   651→                  <div className="text-center pt-2">
+   652→   652→                    <Button variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50" onClick={() => setCurrentView('bmet-registration')}>
+   653→   653→                      <IdCard className="h-4 w-4 mr-2" /> Apply for New Registration
+   654→   654→                    </Button>
+   655→   655→                  </div>
+   656→   656→                )}
+   657→   657→              </div>
+   658→   658→            )}
+   659→   659→          </div>
+   660→   660→        </TabsContent>
+   661→   661→
+   662→   662→        {/* ===== Returnee Profile Tab ===== */}
+   663→   663→        <TabsContent value="returnee">
+   664→   664→          <div className="space-y-4">
+   665→   665→            {myReturneeProfile ? (
+   666→   666→              <Card className="border-0 shadow-sm border-l-4 border-l-amber-500">
+   667→   667→                <CardContent className="p-6">
+   668→   668→                  <div className="flex items-start justify-between mb-4">
+   669→   669→                    <div className="flex items-start gap-4">
+   670→   670→                      <div className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-xl shrink-0">
+   671→   671→                        {myReturneeProfile.fullName?.charAt(0) || '?'}
+   672→   672→                      </div>
+   673→   673→                      <div>
+   674→   674→                        <h3 className="text-lg font-semibold text-gray-900">{myReturneeProfile.fullName}</h3>
+   675→   675→                        <p className="text-sm text-gray-500">{myReturneeProfile.previousJobRole} • {myReturneeProfile.experienceYears} years experience</p>
+   676→   676→                        <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
+   677→   677→                          <Globe className="h-3 w-3" /> {myReturneeProfile.previousCountry}
+   678→   678→                          <span className="mx-1">•</span>
+   679→   679→                          <span>Age: {myReturneeProfile.age}</span>
+   680→   680→                          <span className="mx-1">•</span>
+   681→   681→                          <span>Passport: {myReturneeProfile.passportNo}</span>
+   682→   682→                        </div>
+   683→   683→                      </div>
+   684→   684→                    </div>
+   685→   685→                    <div className="flex flex-col items-end gap-2">
+   686→   686→                      {myReturneeProfile.approvalStatus === 'approved' && (
+   687→   687→                        <Badge className="bg-emerald-100 text-emerald-700 text-sm px-3 py-1"><CheckCircle2 className="h-4 w-4 mr-1" />Approved</Badge>
+   688→   688→                      )}
+   689→   689→                      {myReturneeProfile.approvalStatus === 'pending' && (
+   690→   690→                        <Badge className="bg-yellow-100 text-yellow-700 text-sm px-3 py-1"><Clock className="h-4 w-4 mr-1" />Pending Approval</Badge>
+   691→   691→                      )}
+   692→   692→                      {myReturneeProfile.approvalStatus === 'rejected' && (
+   693→   693→                        <Badge className="bg-red-100 text-red-700 text-sm px-3 py-1"><XCircle className="h-4 w-4 mr-1" />Rejected</Badge>
+   694→   694→                      )}
+   695→   695→                      {myReturneeProfile.available && myReturneeProfile.approvalStatus === 'approved' && (
+   696→   696→                        <Badge className="bg-blue-50 text-blue-700">Available for Hiring</Badge>
+   697→   697→                      )}
+   698→   698→                    </div>
+   699→   699→                  </div>
+   700→   700→
+   701→   701→                  <Separator className="my-4" />
+   702→   702→
+   703→   703→                  <div className="grid sm:grid-cols-2 gap-4 mb-4">
+   704→   704→                    <div className="bg-gray-50 rounded-lg p-3">
+   705→   705→                      <p className="text-xs text-gray-500 mb-1">Experience Details</p>
+   706→   706→                      <p className="text-sm text-gray-700">{myReturneeProfile.experienceDetails || 'No details provided'}</p>
+   707→   707→                    </div>
+   708→   708→                    <div>
+   709→   709→                      <p className="text-xs text-gray-500 mb-2">Skills</p>
+   710→   710→                      <div className="flex flex-wrap gap-1">
+   711→   711→                        {myReturneeProfile.skills?.map(s => (
+   712→   712→                          <Badge key={s} variant="outline" className="text-xs">{s}</Badge>
+   713→   713→                        ))}
+   714→   714→                      </div>
+   715→   715→                    </div>
+   716→   716→                  </div>
+   717→   717→
+   718→   718→                  {myReturneeProfile.certificationFile && (
+   719→   719→                    <div className="bg-blue-50 rounded-lg p-3 mb-4 flex items-center gap-2">
+   720→   720→                      <Award className="h-4 w-4 text-blue-600" />
+   721→   721→                      <span className="text-sm text-blue-700">Certification: {myReturneeProfile.certificationFile}</span>
+   722→   722→                    </div>
+   723→   723→                  )}
+   724→   724→
+   725→   725→                  {myReturneeProfile.approvalStatus === 'pending' && (
+   726→   726→                    <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+   727→   727→                      <div className="flex items-start gap-2">
+   728→   728→                        <Clock className="h-5 w-5 text-yellow-600 mt-0.5" />
+   729→   729→                        <div>
+   730→   730→                          <p className="font-medium text-yellow-800">Registration Under Review</p>
+   731→   731→                          <p className="text-sm text-yellow-700 mt-1">Your returnee migrant registration is currently being reviewed by the system administrator. You will be notified once a decision is made. This typically takes 1-3 business days.</p>
+   732→   732→                        </div>
+   733→   733→                      </div>
+   734→   734→                    </div>
+   735→   735→                  )}
+   736→   736→
+   737→   737→                  {myReturneeProfile.approvalStatus === 'approved' && (
+   738→   738→                    <div className="bg-emerald-50 rounded-lg p-4 border border-emerald-200">
+   739→   739→                      <div className="flex items-start gap-2">
+   740→   740→                        <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5" />
+   741→   741→                        <div>
+   742→   742→                          <p className="font-medium text-emerald-800">Registration Approved</p>
+   743→   743→                          <p className="text-sm text-emerald-700 mt-1">Your returnee migrant registration has been approved. You are now visible in the Returnee Registry and recruiters can find you for suitable positions.</p>
+   744→   744→                          {myReturneeProfile.approvedAt && (
+   745→   745→                            <p className="text-xs text-emerald-600 mt-1">Approved on: {new Date(myReturneeProfile.approvedAt).toLocaleDateString()}</p>
+   746→   746→                          )}
+   747→   747→                        </div>
+   748→   748→                      </div>
+   749→   749→                    </div>
+   750→   750→                  )}
+   751→   751→
+   752→   752→                  {myReturneeProfile.approvalStatus === 'rejected' && (
+   753→   753→                    <div className="bg-red-50 rounded-lg p-4 border border-red-200">
+   754→   754→                      <div className="flex items-start gap-2">
+   755→   755→                        <XCircle className="h-5 w-5 text-red-600 mt-0.5" />
+   756→   756→                        <div>
+   757→   757→                          <p className="font-medium text-red-800">Registration Rejected</p>
+   758→   758→                          <p className="text-sm text-red-700 mt-1">Your returnee migrant registration was not approved.</p>
+   759→   759→                          {myReturneeProfile.approvalRemarks && (
+   760→   760→                            <p className="text-sm text-red-600 mt-1"><strong>Reason:</strong> {myReturneeProfile.approvalRemarks}</p>
+   761→   761→                          )}
+   762→   762→                        </div>
+   763→   763→                      </div>
+   764→   764→                    </div>
+   765→   765→                  )}
+   766→   766→
+   767→   767→                  <div className="mt-4 text-xs text-gray-400">
+   768→   768→                    Registered on: {new Date(myReturneeProfile.createdAt).toLocaleDateString()}
+   769→   769→                  </div>
+   770→   770→                </CardContent>
+   771→   771→              </Card>
+   772→   772→            ) : (
+   773→   773→              <Card className="border-0 shadow-sm">
+   774→   774→                <CardContent className="py-12 text-center">
+   775→   775→                  <Globe className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+   776→   776→                  <h3 className="text-lg font-semibold text-gray-600">No Returnee Profile</h3>
+   777→   777→                  <p className="text-gray-400 mb-4 max-w-md mx-auto">If you have previously worked overseas, register as a returnee migrant to leverage your experience for better job matching and faster placement.</p>
+   778→   778→                  <Button className="bg-amber-600 hover:bg-amber-700" onClick={() => setCurrentView('returnee-registry')}>
+   779→   779→                    <UserCheck className="h-4 w-4 mr-2" /> Register as Returnee
+   780→   780→                  </Button>
+   781→   781→                </CardContent>
+   782→   782→              </Card>
+   783→   783→            )}
+   784→   784→          </div>
+   785→   785→        </TabsContent>
+   786→   786→      </Tabs>
+   787→   787→
+   788→   788→      {/* Feedback Dialog */}
+   789→   789→      <Dialog open={!!showFeedback} onOpenChange={() => setShowFeedback(null)}>
+   790→   790→        <DialogContent className="sm:max-w-md">
+   791→   791→          <DialogHeader>
+   792→   792→            <DialogTitle>Submit Training Feedback</DialogTitle>
+   793→   793→            <DialogDescription>Share your experience with this training program.</DialogDescription>
+   794→   794→          </DialogHeader>
+   795→   795→          <div className="space-y-4">
+   796→   796→            <div>
+   797→   797→              <label className="text-sm font-medium mb-2 block">Rating</label>
+   798→   798→              <div className="flex gap-1">
+   799→   799→                {Array.from({ length: 5 }).map((_, i) => (
+   800→   800→                  <button key={i} onClick={() => setFeedbackRating(i + 1)} className="p-1">
+   801→   801→                    <Star className={`h-6 w-6 ${i < feedbackRating ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'} hover:text-yellow-400 transition-colors`} />
+   802→   802→                  </button>
+   803→   803→                ))}
+   804→   804→              </div>
+   805→   805→            </div>
+   806→   806→            <div>
+   807→   807→              <label className="text-sm font-medium mb-2 block">Your Feedback</label>
+   808→   808→              <Textarea value={feedbackText} onChange={e => setFeedbackText(e.target.value)}
+   809→   809→                placeholder="Tell us about your training experience..." rows={4} />
+   810→   810→            </div>
+   811→   811→            <Button className="w-full bg-purple-600 hover:bg-purple-700" onClick={() => {
+   812→   812→              if (showFeedback) {
+   813→   813→                const { updateTrainingEnrollment } = useAppStore.getState();
+   814→   814→                updateTrainingEnrollment(showFeedback, { candidateFeedback: feedbackText, performanceRating: feedbackRating });
+   815→   815→              }
+   816→   816→              setShowFeedback(null);
+   817→   817→            }}>Submit Feedback</Button>
+   818→   818→          </div>
+   819→   819→        </DialogContent>
+   820→   820→      </Dialog>
+   821→   821→
+   822→   822→      {/* Certificate Display */}
+   823→   823→      <Dialog open={!!showCert} onOpenChange={() => setShowCert(null)}>
+   824→   824→        <DialogContent className="sm:max-w-2xl">
+   825→   825→          <DialogHeader>
+   826→   826→            <DialogTitle>Certificate of Completion</DialogTitle>
+   827→   827→            <DialogDescription>Your verified training certificate.</DialogDescription>
+   828→   828→          </DialogHeader>
+   829→   829→          <div className="border-4 border-double border-purple-300 rounded-xl p-8 text-center bg-gradient-to-b from-purple-50 to-white">
+   830→   830→            <Award className="h-12 w-12 text-purple-500 mx-auto mb-4" />
+   831→   831→            <p className="text-sm text-gray-500 uppercase tracking-widest mb-2">Certificate of Completion</p>
+   832→   832→            <h3 className="text-2xl font-bold text-gray-900 mb-1">{showCert?.course}</h3>
+   833→   833→            <Separator className="my-4" />
+   834→   834→            <p className="text-sm text-gray-500 mb-1">This is to certify that</p>
+   835→   835→            <p className="text-xl font-bold text-gray-900 mb-1">{showCert?.name}</p>
+   836→   836→            <p className="text-sm text-gray-500 mb-4">has successfully completed the training program</p>
+   837→   837→            <div className="flex justify-center gap-8 text-sm text-gray-500">
+   838→   838→              <div><span className="font-medium text-gray-700">Score:</span> {showCert?.score}%</div>
+   839→   839→              <div><span className="font-medium text-gray-700">Date:</span> {showCert?.date}</div>
+   840→   840→            </div>
+   841→   841→            <div className="mt-3">
+   842→   842→              <p className="text-xs text-gray-400">Certificate ID: {showCert?.certId || 'N/A'}</p>
+   843→   843→            </div>
+   844→   844→            <div className="mt-6 flex gap-3 justify-center">
+   845→   845→              <Button variant="outline" className="border-purple-300 text-purple-700">
+   846→   846→                <Download className="h-4 w-4 mr-2" /> Download Certificate
+   847→   847→              </Button>
+   848→   848→            </div>
+   849→   849→          </div>
+   850→   850→        </DialogContent>
+   851→   851→      </Dialog>
+   852→   852→    </div>
+   853→   853→  );
+   854→   854→}
+   855→   855→
+   856→   856→function WorkflowStep({ label, done, active, subText }: { label: string; done: boolean; active: boolean; subText?: string }) {
+   857→   857→  return (
+   858→   858→    <div className={`flex flex-col px-2 py-1 rounded text-xs font-medium transition-all ${
+   859→   859→      done ? 'bg-emerald-100 text-emerald-700' :
+   860→   860→      active ? 'bg-yellow-100 text-yellow-700 ring-2 ring-yellow-300 animate-pulse' :
+   861→   861→      'bg-gray-100 text-gray-400'
+   862→   862→    }`} title={subText}>
+   863→   863→      <div className="flex items-center gap-1">
+   864→   864→        {done ? <CheckCircle2 className="h-3 w-3" /> : <div className="h-3 w-3 rounded-full border border-current" />}
+   865→   865→        <span>{label}</span>
+   866→   866→      </div>
+   867→   867→      {subText && (
+   868→   868→        <span className="text-[10px] opacity-70 leading-tight mt-0.5">{subText}</span>
+   869→   869→      )}
+   870→   870→    </div>
+   871→   871→  );
+   872→   872→}
+   873→   873→

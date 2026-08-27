@@ -9,15 +9,17 @@ import {
   Building2, Users, ArrowRightLeft, Shield, TrendingUp,
   DollarSign, Clock, CheckCircle, Upload, AlertCircle, FileText, BarChart3
 } from 'lucide-react';
+import { useI18n, translateText } from '@/lib/i18n';
 
 export default function CorporateDashboard() {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState('overview');
 
   const stats = [
-    { label: 'Monthly Volume', value: '$125,000', change: '+18%', icon: DollarSign, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Active Employees', value: '45', change: '3 pending', icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Avg Transfer Time', value: '2.3 hrs', change: '-15 min', icon: Clock, color: 'text-purple-600', bg: 'bg-purple-50' },
-    { label: 'Compliance Score', value: '98%', change: 'Excellent', icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { labelKey: 'remittance.monthly_volume', value: '$125,000', change: '+18%', icon: DollarSign, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { labelKey: 'remittance.active_employees', value: '45', change: t('remittance.corporate_stat_pending', '{count} pending').replace('{count}', '3'), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { labelKey: 'remittance.avg_transfer_time', value: '2.3 hrs', change: '-15 min', icon: Clock, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { labelKey: 'remittance.compliance_score', value: '98%', change: t('remittance.excellent'), icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
   ];
 
   const recentBulk = [
@@ -36,18 +38,18 @@ export default function CorporateDashboard() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Corporate Dashboard</h2>
-          <p className="text-gray-500 mt-1">Manage bulk salary disbursements and corporate transfers</p>
+          <h2 className="text-2xl font-bold text-gray-900">{t('remittance.corporate_title')}</h2>
+          <p className="text-gray-500 mt-1">{t('remittance.corporate_subtitle')}</p>
         </div>
         <Button className="bg-emerald-600 hover:bg-emerald-700 gap-2">
-          <ArrowRightLeft className="h-4 w-4" /> New Bulk Transfer
+          <ArrowRightLeft className="h-4 w-4" /> {t('remittance.new_bulk_transfer')}
         </Button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map(m => (
-          <Card key={m.label} className="border-0 shadow-sm">
+          <Card key={m.labelKey} className="border-0 shadow-sm">
             <CardContent className="p-5">
               <div className="flex items-start justify-between mb-3">
                 <div className={`w-10 h-10 rounded-lg ${m.bg} flex items-center justify-center`}>
@@ -56,7 +58,7 @@ export default function CorporateDashboard() {
                 <Badge variant="secondary" className="text-xs">{m.change}</Badge>
               </div>
               <p className="text-2xl font-bold text-gray-900">{m.value}</p>
-              <p className="text-sm text-gray-500">{m.label}</p>
+              <p className="text-sm text-gray-500">{t(m.labelKey)}</p>
             </CardContent>
           </Card>
         ))}
@@ -64,15 +66,15 @@ export default function CorporateDashboard() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="signatories">Signatories</TabsTrigger>
-          <TabsTrigger value="compliance">Compliance</TabsTrigger>
+          <TabsTrigger value="overview">{t('remittance.overview')}</TabsTrigger>
+          <TabsTrigger value="signatories">{t('remittance.signatories')}</TabsTrigger>
+          <TabsTrigger value="compliance">{t('remittance.compliance_tab')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4 mt-4">
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Recent Bulk Transfers</CardTitle>
+              <CardTitle className="text-lg">{t('remittance.recent_bulk_transfers')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {recentBulk.map(b => (
@@ -86,14 +88,14 @@ export default function CorporateDashboard() {
                        <Clock className="h-5 w-5 text-gray-400" />}
                     </div>
                     <div>
-                      <p className="font-medium text-sm">{b.id} · {b.employees} employees</p>
+                      <p className="font-medium text-sm">{b.id} · {b.employees} {t('remittance.employees')}</p>
                       <p className="text-xs text-gray-500">{b.date}</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="font-semibold text-sm">{b.total}</p>
                     <Badge className={`text-xs ${b.status === 'completed' ? 'bg-emerald-100 text-emerald-700' : b.status === 'processing' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}`}>
-                      {b.status}
+                      {translateText(b.status, t)}
                     </Badge>
                   </div>
                 </div>
@@ -106,8 +108,8 @@ export default function CorporateDashboard() {
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">Authorized Signatories</CardTitle>
-                <Button variant="outline" size="sm">Add Signatory</Button>
+                <CardTitle className="text-lg">{t('remittance.authorized_signatories')}</CardTitle>
+                <Button variant="outline" size="sm">{t('remittance.add_signatory')}</Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -123,7 +125,7 @@ export default function CorporateDashboard() {
                     </div>
                   </div>
                   <Badge className={s.status === 'verified' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}>
-                    {s.status}
+                    {translateText(s.status, t)}
                   </Badge>
                 </div>
               ))}
@@ -136,35 +138,35 @@ export default function CorporateDashboard() {
             <CardContent className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <h3 className="font-semibold mb-4">Transfer Limits</h3>
+                  <h3 className="font-semibold mb-4">{t('remittance.transfer_limits')}</h3>
                   <div className="space-y-3">
                     <div className="flex justify-between p-3 rounded-lg bg-gray-50">
-                      <span className="text-sm text-gray-600">Monthly Limit</span>
+                      <span className="text-sm text-gray-600">{t('remittance.monthly_limit')}</span>
                       <span className="font-semibold text-sm">$250,000</span>
                     </div>
                     <div className="flex justify-between p-3 rounded-lg bg-gray-50">
-                      <span className="text-sm text-gray-600">Used This Month</span>
+                      <span className="text-sm text-gray-600">{t('remittance.used_this_month')}</span>
                       <span className="font-semibold text-sm text-emerald-600">$125,000</span>
                     </div>
                     <div className="flex justify-between p-3 rounded-lg bg-gray-50">
-                      <span className="text-sm text-gray-600">Single Transfer Limit</span>
+                      <span className="text-sm text-gray-600">{t('remittance.single_transfer_limit')}</span>
                       <span className="font-semibold text-sm">$50,000</span>
                     </div>
                   </div>
                 </div>
                 <div>
-                  <h3 className="font-semibold mb-4">Compliance Status</h3>
+                  <h3 className="font-semibold mb-4">{t('remittance.compliance_status')}</h3>
                   <div className="space-y-3">
                     <div className="flex items-center justify-between p-3 rounded-lg bg-emerald-50">
-                      <span className="text-sm">AML/KYC Compliance</span>
+                      <span className="text-sm">{t('remittance.aml_kyc')}</span>
                       <CheckCircle className="h-5 w-5 text-emerald-600" />
                     </div>
                     <div className="flex items-center justify-between p-3 rounded-lg bg-emerald-50">
-                      <span className="text-sm">Business License</span>
+                      <span className="text-sm">{t('remittance.business_license')}</span>
                       <CheckCircle className="h-5 w-5 text-emerald-600" />
                     </div>
                     <div className="flex items-center justify-between p-3 rounded-lg bg-amber-50">
-                      <span className="text-sm">Annual Audit Report</span>
+                      <span className="text-sm">{t('remittance.annual_audit')}</span>
                       <Upload className="h-5 w-5 text-amber-500" />
                     </div>
                   </div>

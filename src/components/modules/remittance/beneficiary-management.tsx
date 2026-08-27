@@ -15,6 +15,7 @@ import {
   Banknote, Trash2, Edit2, Search, User, CheckCircle2, AlertCircle, Heart, MoreVertical
 } from 'lucide-react';
 import type { RemittanceBeneficiary, BeneficiaryType } from '@/lib/types';
+import { useI18n, translateText } from '@/lib/i18n';
 
 const initialBeneficiaries: RemittanceBeneficiary[] = [
   { id: 'b1', userId: 'u1', fullName: 'Amina Begum', country: 'Bangladesh', address: 'House 12, Road 5, Dhanmondi, Dhaka 1205', mobileNumber: '+880171234567', type: 'bank_account', bankName: 'Dutch-Bangla Bank', branch: 'Dhanmondi Branch', accountNumber: '1234567890', swiftCode: 'DBBLBDDH', isFavorite: true, isVerified: true, createdAt: '2025-01-15T10:00:00Z', updatedAt: '2025-01-15T10:00:00Z' },
@@ -28,6 +29,7 @@ const walletProviders = ['bKash', 'Nagad', 'Rocket', 'Upay'];
 
 export default function BeneficiaryManagement() {
   const { setCurrentView } = useAppStore();
+  const { t } = useI18n();
   const [beneficiaries, setBeneficiaries] = useState(initialBeneficiaries);
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
@@ -113,9 +115,9 @@ export default function BeneficiaryManagement() {
 
   const getTypeLabel = (type: BeneficiaryType) => {
     switch (type) {
-      case 'bank_account': return 'Bank Account';
-      case 'mobile_wallet': return 'Mobile Wallet';
-      case 'cash_pickup': return 'Cash Pickup';
+      case 'bank_account': return t('remittance.bank_account');
+      case 'mobile_wallet': return t('remittance.mobile_wallet');
+      case 'cash_pickup': return t('remittance.cash_pickup');
     }
   };
 
@@ -126,16 +128,16 @@ export default function BeneficiaryManagement() {
         <div className="max-w-6xl mx-auto px-4">
           <div className="flex items-center gap-3 mb-2">
             <Button variant="ghost" size="sm" className="text-white hover:bg-white/10" onClick={() => setCurrentView('remittance-dashboard')}>
-              <ArrowLeft className="h-4 w-4 mr-1" /> Back
+              <ArrowLeft className="h-4 w-4 mr-1" /> {t('common.back')}
             </Button>
           </div>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold">Beneficiaries</h1>
-              <p className="text-emerald-100">Manage your transfer recipients</p>
+              <h1 className="text-2xl font-bold">{t('remittance.beneficiaries_title')}</h1>
+              <p className="text-emerald-100">{t('remittance.manage_recipients')}</p>
             </div>
             <Button className="bg-yellow-400 text-emerald-900 hover:bg-yellow-300 font-semibold" onClick={openAdd}>
-              <Plus className="h-4 w-4 mr-1" /> Add Beneficiary
+              <Plus className="h-4 w-4 mr-1" /> {t('remittance.add_beneficiary')}
             </Button>
           </div>
         </div>
@@ -146,18 +148,18 @@ export default function BeneficiaryManagement() {
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input placeholder="Search by name or mobile..." value={search} onChange={e => setSearch(e.target.value)}
+            <Input placeholder={t('remittance.search_beneficiary')} value={search} onChange={e => setSearch(e.target.value)}
               className="pl-10 h-11" />
           </div>
           <Select value={filterType} onValueChange={setFilterType}>
             <SelectTrigger className="h-11 w-full sm:w-48">
-              <SelectValue placeholder="All Types" />
+              <SelectValue placeholder={t('remittance.all_types')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="bank_account">🏦 Bank Account</SelectItem>
-              <SelectItem value="mobile_wallet">📱 Mobile Wallet</SelectItem>
-              <SelectItem value="cash_pickup">💵 Cash Pickup</SelectItem>
+              <SelectItem value="all">{t('remittance.all_types')}</SelectItem>
+              <SelectItem value="bank_account">🏦 {t('remittance.bank_account')}</SelectItem>
+              <SelectItem value="mobile_wallet">📱 {t('remittance.mobile_wallet')}</SelectItem>
+              <SelectItem value="cash_pickup">💵 {t('remittance.cash_pickup')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -167,25 +169,25 @@ export default function BeneficiaryManagement() {
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold text-emerald-700">{beneficiaries.length}</p>
-              <p className="text-xs text-gray-500">Total Beneficiaries</p>
+              <p className="text-xs text-gray-500">{t('remittance.total_beneficiaries')}</p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold text-emerald-700">{beneficiaries.filter(b => b.isVerified).length}</p>
-              <p className="text-xs text-gray-500">Verified</p>
+              <p className="text-xs text-gray-500">{t('remittance.verified')}</p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold text-yellow-600">{beneficiaries.filter(b => b.isFavorite).length}</p>
-              <p className="text-xs text-gray-500">Favorites</p>
+              <p className="text-xs text-gray-500">{t('remittance.favorites')}</p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold text-gray-700">{beneficiaries.filter(b => !b.isVerified).length}</p>
-              <p className="text-xs text-gray-500">Pending Verification</p>
+              <p className="text-xs text-gray-500">{t('remittance.pending_verification')}</p>
             </CardContent>
           </Card>
         </div>
@@ -205,9 +207,9 @@ export default function BeneficiaryManagement() {
                         <h3 className="font-semibold text-lg">{b.fullName}</h3>
                         {b.isFavorite && <Heart className="h-4 w-4 text-red-400 fill-red-400" />}
                         {b.isVerified ? (
-                          <Badge className="bg-emerald-100 text-emerald-700 text-xs"><CheckCircle2 className="h-3 w-3 mr-1" /> Verified</Badge>
+                          <Badge className="bg-emerald-100 text-emerald-700 text-xs"><CheckCircle2 className="h-3 w-3 mr-1" /> {t('remittance.verified')}</Badge>
                         ) : (
-                          <Badge className="bg-yellow-100 text-yellow-700 text-xs"><AlertCircle className="h-3 w-3 mr-1" /> Pending</Badge>
+                          <Badge className="bg-yellow-100 text-yellow-700 text-xs"><AlertCircle className="h-3 w-3 mr-1" /> {t('common.pending')}</Badge>
                         )}
                       </div>
                       <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
@@ -223,10 +225,10 @@ export default function BeneficiaryManagement() {
                           {getTypeIcon(b.type)} {getTypeLabel(b.type)}
                         </Badge>
                         {b.type === 'bank_account' && (
-                          <span className="text-xs text-gray-400">{b.bankName} ••• {b.accountNumber?.slice(-4)}</span>
+                          <span className="text-xs text-gray-400">{translateText(b.bankName || '', t)} ••• {b.accountNumber?.slice(-4)}</span>
                         )}
                         {b.type === 'mobile_wallet' && (
-                          <span className="text-xs text-gray-400">{b.walletProvider} • {b.walletNumber}</span>
+                          <span className="text-xs text-gray-400">{translateText(b.walletProvider || '', t)} • {b.walletNumber}</span>
                         )}
                       </div>
                     </div>
@@ -250,10 +252,10 @@ export default function BeneficiaryManagement() {
           {filtered.length === 0 && (
             <div className="text-center py-12">
               <User className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-600">No beneficiaries found</h3>
-              <p className="text-gray-400 mb-4">Add a beneficiary to start sending money</p>
+              <h3 className="text-lg font-semibold text-gray-600">{t('remittance.no_beneficiaries_found')}</h3>
+              <p className="text-gray-400 mb-4">{t('remittance.add_to_start')}</p>
               <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={openAdd}>
-                <Plus className="h-4 w-4 mr-1" /> Add Beneficiary
+                <Plus className="h-4 w-4 mr-1" /> {t('remittance.add_beneficiary')}
               </Button>
             </div>
           )}
@@ -264,53 +266,53 @@ export default function BeneficiaryManagement() {
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingBeneficiary ? 'Edit Beneficiary' : 'Add New Beneficiary'}</DialogTitle>
+            <DialogTitle>{editingBeneficiary ? t('remittance.edit_beneficiary') : t('remittance.add_new_beneficiary')}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Full Name *</Label>
-                <Input value={formName} onChange={e => setFormName(e.target.value)} placeholder="Full name" className="mt-1" />
+                <Label>{t('remittance.full_name')} *</Label>
+                <Input value={formName} onChange={e => setFormName(e.target.value)} placeholder={t('remittance.full_name')} className="mt-1" />
               </div>
               <div>
-                <Label>Mobile Number *</Label>
+                <Label>{t('remittance.mobile_number')} *</Label>
                 <Input value={formMobile} onChange={e => setFormMobile(e.target.value)} placeholder="+880..." className="mt-1" />
               </div>
             </div>
             <div>
-              <Label>Address</Label>
-              <Input value={formAddress} onChange={e => setFormAddress(e.target.value)} placeholder="Full address" className="mt-1" />
+              <Label>{t('remittance.address')}</Label>
+              <Input value={formAddress} onChange={e => setFormAddress(e.target.value)} placeholder={t('remittance.address')} className="mt-1" />
             </div>
             <div>
-              <Label>Beneficiary Type *</Label>
+              <Label>{t('remittance.beneficiary_type')} *</Label>
               <Select value={formType} onValueChange={(v) => setFormType(v as BeneficiaryType)}>
                 <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="bank_account">🏦 Bank Account</SelectItem>
-                  <SelectItem value="mobile_wallet">📱 Mobile Wallet</SelectItem>
-                  <SelectItem value="cash_pickup">💵 Cash Pickup</SelectItem>
+                  <SelectItem value="bank_account">🏦 {t('remittance.bank_account')}</SelectItem>
+                  <SelectItem value="mobile_wallet">📱 {t('remittance.mobile_wallet')}</SelectItem>
+                  <SelectItem value="cash_pickup">💵 {t('remittance.cash_pickup')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {formType === 'bank_account' && (
               <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
-                <h4 className="font-medium text-sm">Bank Details</h4>
+                <h4 className="font-medium text-sm">{t('remittance.bank_details')}</h4>
                 <div className="grid grid-cols-2 gap-4">
-                  <div><Label>Bank Name</Label><Input value={formBankName} onChange={e => setFormBankName(e.target.value)} placeholder="Bank name" className="mt-1" /></div>
-                  <div><Label>Branch</Label><Input value={formBranch} onChange={e => setFormBranch(e.target.value)} placeholder="Branch name" className="mt-1" /></div>
+                  <div><Label>{t('remittance.bank_name')}</Label><Input value={formBankName} onChange={e => setFormBankName(e.target.value)} placeholder={t('remittance.bank_name')} className="mt-1" /></div>
+                  <div><Label>{t('remittance.branch')}</Label><Input value={formBranch} onChange={e => setFormBranch(e.target.value)} placeholder={t('remittance.branch')} className="mt-1" /></div>
                 </div>
-                <div><Label>Account Number</Label><Input value={formAccountNumber} onChange={e => setFormAccountNumber(e.target.value)} placeholder="Account number" className="mt-1" /></div>
-                <div><Label>SWIFT Code</Label><Input value={formSwiftCode} onChange={e => setFormSwiftCode(e.target.value)} placeholder="SWIFT code" className="mt-1" /></div>
+                <div><Label>{t('remittance.account_number')}</Label><Input value={formAccountNumber} onChange={e => setFormAccountNumber(e.target.value)} placeholder={t('remittance.account_number')} className="mt-1" /></div>
+                <div><Label>{t('remittance.swift_code')}</Label><Input value={formSwiftCode} onChange={e => setFormSwiftCode(e.target.value)} placeholder={t('remittance.swift_code')} className="mt-1" /></div>
               </div>
             )}
 
             {formType === 'mobile_wallet' && (
               <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
-                <h4 className="font-medium text-sm">Mobile Wallet Details</h4>
+                <h4 className="font-medium text-sm">{t('remittance.wallet_details')}</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Wallet Provider</Label>
+                    <Label>{t('remittance.wallet_provider')}</Label>
                     <Select value={formWalletProvider} onValueChange={setFormWalletProvider}>
                       <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -318,16 +320,16 @@ export default function BeneficiaryManagement() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div><Label>Wallet Number</Label><Input value={formWalletNumber} onChange={e => setFormWalletNumber(e.target.value)} placeholder="+880..." className="mt-1" /></div>
+                  <div><Label>{t('remittance.wallet_number')}</Label><Input value={formWalletNumber} onChange={e => setFormWalletNumber(e.target.value)} placeholder="+880..." className="mt-1" /></div>
                 </div>
               </div>
             )}
           </div>
           <DialogFooter className="flex gap-3">
-            <Button variant="outline" className="flex-1" onClick={() => { setShowAddDialog(false); resetForm(); }}>Cancel</Button>
+            <Button variant="outline" className="flex-1" onClick={() => { setShowAddDialog(false); resetForm(); }}>{t('common.cancel')}</Button>
             <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white" onClick={handleSave}
               disabled={!formName || !formMobile}>
-              {editingBeneficiary ? 'Save Changes' : 'Add Beneficiary'}
+              {editingBeneficiary ? t('remittance.save_changes') : t('remittance.add_beneficiary')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -337,13 +339,13 @@ export default function BeneficiaryManagement() {
       <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Delete Beneficiary?</DialogTitle>
+            <DialogTitle>{t('remittance.delete_beneficiary_title')}</DialogTitle>
           </DialogHeader>
-          <p className="text-gray-600 text-sm">This action cannot be undone. The beneficiary will be permanently removed.</p>
+          <p className="text-gray-600 text-sm">{t('remittance.delete_beneficiary_desc')}</p>
           <DialogFooter className="flex gap-3">
-            <Button variant="outline" className="flex-1" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
+            <Button variant="outline" className="flex-1" onClick={() => setDeleteConfirm(null)}>{t('common.cancel')}</Button>
             <Button className="flex-1 bg-red-600 hover:bg-red-700 text-white" onClick={() => deleteConfirm && handleDelete(deleteConfirm)}>
-              Delete
+              {t('common.delete')}
             </Button>
           </DialogFooter>
         </DialogContent>

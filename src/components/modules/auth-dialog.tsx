@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useAppStore, ROLE_LABELS } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +14,7 @@ import { LogIn, UserPlus, Mail, Lock, User, CreditCard, Phone } from 'lucide-rea
 
 export default function AuthDialog() {
   const { showAuthDialog, setShowAuthDialog, authMode, setAuthMode, users, setCurrentUser, setCurrentView, addUser } = useAppStore();
+  const { t } = useI18n();
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [regName, setRegName] = useState('');
@@ -40,18 +42,18 @@ export default function AuthDialog() {
       };
       setCurrentView(viewMap[user.role] as any);
     } else {
-      setError('User not found. Try one of the demo accounts.');
+      setError(t('auth.user_not_found', 'User not found. Try one of the demo accounts.'));
     }
   };
 
   const handleRegister = () => {
     setError('');
     if (!regName || !regEmail || !regPassport) {
-      setError('Please fill in all required fields.');
+      setError(t('auth.fill_required', 'Please fill in all required fields.'));
       return;
     }
     if (users.find(u => u.passportNo === regPassport)) {
-      setError('A user with this passport number already exists.');
+      setError(t('auth.passport_exists', 'A user with this passport number already exists.'));
       return;
     }
     const newUser = {
@@ -80,13 +82,13 @@ export default function AuthDialog() {
   };
 
   const quickLoginAccounts = [
-    { email: 'rahim@example.com', role: 'candidate', label: 'Job Seeker (Rahim)' },
-    { email: 'global.recruit@example.com', role: 'recruiter', label: 'Recruiter (Global)' },
-    { email: 'techtrain@example.com', role: 'training_agency', label: 'Training (TechSkill)' },
-    { email: 'visapro@example.com', role: 'visa_agency', label: 'Visa (VisaPro)' },
-    { email: 'flyaway@example.com', role: 'ticketing_agency', label: 'Ticketing (FlyAway)' },
-    { email: 'dr.aminul@health.bd', role: 'doctor', label: 'Doctor (Aminul)' },
-    { email: 'admin@migrantplatform.gov', role: 'admin', label: 'Admin' },
+    { email: 'rahim@example.com', role: 'candidate', label: 'auth.demo_candidate' },
+    { email: 'global.recruit@example.com', role: 'recruiter', label: 'auth.demo_recruiter' },
+    { email: 'techtrain@example.com', role: 'training_agency', label: 'auth.demo_training' },
+    { email: 'visapro@example.com', role: 'visa_agency', label: 'auth.demo_visa' },
+    { email: 'flyaway@example.com', role: 'ticketing_agency', label: 'auth.demo_ticketing' },
+    { email: 'dr.aminul@health.bd', role: 'doctor', label: 'auth.demo_doctor' },
+    { email: 'admin@migrantplatform.gov', role: 'admin', label: 'auth.demo_admin' },
   ];
 
   return (
@@ -94,28 +96,28 @@ export default function AuthDialog() {
       <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-center">
-            {authMode === 'login' ? 'Welcome Back' : 'Create Account'}
+            {authMode === 'login' ? t('auth.welcome_back', 'Welcome Back') : t('auth.create_account', 'Create Account')}
           </DialogTitle>
           <DialogDescription className="text-center">
-            {authMode === 'login' ? 'Sign in to your account' : 'Join the Migrant Workforce Platform'}
+            {authMode === 'login' ? t('auth.sign_in_subtitle', 'Sign in to your account') : t('auth.join_platform', 'Join the Migrant Workforce Platform')}
           </DialogDescription>
         </DialogHeader>
 
         <Tabs value={authMode} onValueChange={(v) => setAuthMode(v as 'login' | 'register')} className="mt-2">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login"><LogIn className="h-4 w-4 mr-1" /> Login</TabsTrigger>
-            <TabsTrigger value="register"><UserPlus className="h-4 w-4 mr-1" /> Register</TabsTrigger>
+            <TabsTrigger value="login"><LogIn className="h-4 w-4 mr-1" /> {t('auth.login_title')}</TabsTrigger>
+            <TabsTrigger value="register"><UserPlus className="h-4 w-4 mr-1" /> {t('auth.register_title')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="login" className="space-y-4 mt-4">
             {/* Quick Demo Login */}
             <div className="bg-emerald-50 rounded-lg p-3">
-              <p className="text-xs font-medium text-emerald-800 mb-2">Quick Demo Login:</p>
+              <p className="text-xs font-medium text-emerald-800 mb-2">{t('auth.demo_accounts')}:</p>
               <div className="grid grid-cols-2 gap-2">
                 {quickLoginAccounts.map((acc) => (
                   <Button key={acc.email} variant="outline" size="sm" className="text-xs h-8 justify-start"
                     onClick={() => { setLoginEmail(acc.email); }}>
-                    {acc.label}
+                    {t(acc.label)}
                   </Button>
                 ))}
               </div>
@@ -123,18 +125,18 @@ export default function AuthDialog() {
 
             <div className="space-y-3">
               <div>
-                <Label htmlFor="login-email">Email</Label>
+                <Label htmlFor="login-email">{t('auth.email')}</Label>
                 <div className="relative mt-1">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input id="login-email" placeholder="Enter your email" value={loginEmail}
+                  <Input id="login-email" placeholder={t('auth.enter_email', 'Enter your email')} value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)} className="pl-10" />
                 </div>
               </div>
               <div>
-                <Label htmlFor="login-pass">Password</Label>
+                <Label htmlFor="login-pass">{t('auth.password')}</Label>
                 <div className="relative mt-1">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input id="login-pass" type="password" placeholder="Any password works for demo" value={loginPassword}
+                  <Input id="login-pass" type="password" placeholder={t('auth.enter_password', 'Any password works for demo')} value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)} className="pl-10" />
                 </div>
               </div>
@@ -143,41 +145,41 @@ export default function AuthDialog() {
             {error && <p className="text-sm text-red-500">{error}</p>}
 
             <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={handleLogin}>
-              <LogIn className="h-4 w-4 mr-2" /> Sign In
+              <LogIn className="h-4 w-4 mr-2" /> {t('auth.login_button')}
             </Button>
           </TabsContent>
 
           <TabsContent value="register" className="space-y-4 mt-4">
             <div className="space-y-3">
               <div>
-                <Label htmlFor="reg-role">I am a</Label>
+                <Label htmlFor="reg-role">{t('auth.i_am_a', 'I am a')}</Label>
                 <Select value={regRole} onValueChange={(v) => setRegRole(v as UserRole)}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="candidate">Job Seeker (Migrant)</SelectItem>
-                    <SelectItem value="recruiter">Recruitment Agency</SelectItem>
-                    <SelectItem value="training_agency">Training Agency</SelectItem>
-                    <SelectItem value="visa_agency">Visa Processing Agency</SelectItem>
-                    <SelectItem value="ticketing_agency">Ticketing Agency</SelectItem>
-                    <SelectItem value="doctor">Doctor (Healthcare)</SelectItem>
+                    <SelectItem value="candidate">{t('auth.job_seeker_migrant', 'Job Seeker (Migrant)')}</SelectItem>
+                    <SelectItem value="recruiter">{t('auth.demo_recruiter')}</SelectItem>
+                    <SelectItem value="training_agency">{t('auth.demo_training')}</SelectItem>
+                    <SelectItem value="visa_agency">{t('auth.visa_processing_agency', 'Visa Processing Agency')}</SelectItem>
+                    <SelectItem value="ticketing_agency">{t('auth.demo_ticketing')}</SelectItem>
+                    <SelectItem value="doctor">{t('auth.doctor_healthcare', 'Doctor (Healthcare)')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div>
-                <Label htmlFor="reg-name">Full Name / Agency Name</Label>
+                <Label htmlFor="reg-name">{t('auth.full_name_agency', 'Full Name / Agency Name')}</Label>
                 <div className="relative mt-1">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input id="reg-name" placeholder="Enter your full name" value={regName}
+                  <Input id="reg-name" placeholder={t('auth.enter_full_name', 'Enter your full name')} value={regName}
                     onChange={(e) => setRegName(e.target.value)} className="pl-10" />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="reg-email">Email</Label>
+                <Label htmlFor="reg-email">{t('auth.email')}</Label>
                 <div className="relative mt-1">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input id="reg-email" type="email" placeholder="Enter your email" value={regEmail}
+                  <Input id="reg-email" type="email" placeholder={t('auth.enter_email', 'Enter your email')} value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)} className="pl-10" />
                 </div>
               </div>
@@ -185,15 +187,15 @@ export default function AuthDialog() {
               {regRole === 'candidate' && (
                 <>
                   <div>
-                    <Label htmlFor="reg-passport">Passport Number</Label>
+                    <Label htmlFor="reg-passport">{t('auth.passport_number', 'Passport Number')}</Label>
                     <div className="relative mt-1">
                       <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                      <Input id="reg-passport" placeholder="Enter passport number" value={regPassport}
+                      <Input id="reg-passport" placeholder={t('auth.enter_passport', 'Enter passport number')} value={regPassport}
                         onChange={(e) => setRegPassport(e.target.value)} className="pl-10" />
                     </div>
                   </div>
                   <div>
-                    <Label htmlFor="reg-phone">Phone Number</Label>
+                    <Label htmlFor="reg-phone">{t('auth.phone_number', 'Phone Number')}</Label>
                     <div className="relative mt-1">
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <Input id="reg-phone" placeholder="+880..." value={regPhone}
@@ -205,8 +207,8 @@ export default function AuthDialog() {
 
               {regRole !== 'candidate' && regRole !== 'admin' && (
                 <div>
-                  <Label htmlFor="reg-agency">Agency Name</Label>
-                  <Input id="reg-agency" placeholder="Enter agency name" value={regAgency}
+                  <Label htmlFor="reg-agency">{t('auth.agency_name', 'Agency Name')}</Label>
+                  <Input id="reg-agency" placeholder={t('auth.enter_agency_name', 'Enter agency name')} value={regAgency}
                     onChange={(e) => setRegAgency(e.target.value)} className="mt-1" />
                 </div>
               )}
@@ -215,7 +217,7 @@ export default function AuthDialog() {
             {error && <p className="text-sm text-red-500">{error}</p>}
 
             <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={handleRegister}>
-              <UserPlus className="h-4 w-4 mr-2" /> Create Account
+              <UserPlus className="h-4 w-4 mr-2" /> {t('auth.create_account', 'Create Account')}
             </Button>
           </TabsContent>
         </Tabs>

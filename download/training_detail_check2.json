@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "চাকরি তালিকা বিভাগে নিম্নলিখিত ইংরেজি টেক্সটগুলো রয়েছে যা অনুবাদ করা হয়নি:\n\n*   Senior Welder - Oil & Gas Project\n*   Head Chef - Luxury Hotel\n*   Registered Nurse - Hospital\n*   Heavy Vehicle Driver - Logistics\n*   Construction Electrician\n*   Domestic Helper - Family Household\n*   Scaffold Builder - Industrial Plant\n*   AC Technician - HVAC Company\n*   Plumber - Hotel Resort\n*   Caregiver - Aged Care Facility",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787546047,
+  "id": "2026082412340321068eafda534408",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "2026082412340321068eafda534408",
+  "usage": {
+    "completion_tokens": 172,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 5802,
+    "prompt_tokens_details": {
+      "cached_tokens": 2
+    },
+    "total_tokens": 5974
+  }
+}

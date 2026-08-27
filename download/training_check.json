@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "হ্যাঁ, এই স্ক্রিনশটে বেশ কিছু ইংরেজি টেক্সট রয়েছে। নিচে সেগুলোর তালিকা দেওয়া হলো:\n\n**ওয়েবসাইটের নাম এবং নেভিগেশন:**\n*   MigrantJobs\n*   English\n\n**চাকরির পদবি (Job Titles):**\n*   Heavy Vehicle Driver - Logistics\n*   Construction Electrician\n*   Domestic Helper - Family Household\n*   Scaffold Builder - Industrial Plant\n*   AC Technician - HVAC Company\n*   Plumber - Hotel Resort\n*   Caregiver - Aged Care Facility\n\n**অন্যান্য তথ্য (Fees, Currencies, IDs):**\n*   SAR 3,500-4,500/month\n*   AED 5,000-7,000/month\n*   MYR 3,000-4,500/month\n*   SAR 2,800-3,500/month\n*   QAR 3,000-4,000/month\n*   OMR 150-200/month\n*   KWD 250-350/month\n*   AED 3,000-4,000/month\n*   USD 600-800/month\n*   AUD 2,500-3,200/fortnight\n*   1,500 SAR\n*   1 SAR = 31.55 BDT\n*   47,325 BDT\n*   -1,183 BDT\n*   48,508 BDT\n*   BMET\n*   Rahim Uddin\n*   BMET-2025-001234\n*   AB1234567\n*   GOLD\n*   PK-A987-8209-D1E5-F4B6",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787545876,
+  "id": "2026082412310584eb2c37a56c4706",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "2026082412310584eb2c37a56c4706",
+  "usage": {
+    "completion_tokens": 486,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 5711,
+    "prompt_tokens_details": {
+      "cached_tokens": 2
+    },
+    "total_tokens": 6197
+  }
+}

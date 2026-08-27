@@ -13,17 +13,19 @@ import {
   DollarSign, TrendingUp, BarChart3, Eye, XCircle, FileText,
   Search, ChevronRight
 } from 'lucide-react';
+import { useI18n, translateText } from '@/lib/i18n';
 
 export default function AdminRemittance() {
   const { currentUser } = useAppStore();
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState('overview');
   const [reviewDialog, setReviewDialog] = useState<{ type: 'kyc' | 'compliance'; id: string; data?: any } | null>(null);
 
   const stats = [
-    { label: 'Total Volume', value: '$2.4M', change: '+22%', icon: DollarSign, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Pending KYC', value: '12', change: 'needs review', icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Flagged', value: '3', change: 'compliance', icon: Flag, color: 'text-red-600', bg: 'bg-red-50' },
-    { label: 'Success Rate', value: '98.5%', change: '+0.3%', icon: TrendingUp, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { labelKey: 'remittance.total_volume', value: '$2.4M', change: '+22%', icon: DollarSign, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { labelKey: 'remittance.pending_kyc', value: '12', change: t('remittance.needs_review'), icon: Shield, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { labelKey: 'status.flagged', value: '3', change: t('remittance.compliance_tab'), icon: Flag, color: 'text-red-600', bg: 'bg-red-50' },
+    { labelKey: 'remittance.success_rate', value: '98.5%', change: '+0.3%', icon: TrendingUp, color: 'text-blue-600', bg: 'bg-blue-50' },
   ];
 
   const pendingKYC = [
@@ -33,9 +35,9 @@ export default function AdminRemittance() {
   ];
 
   const flaggedTransfers = [
-    { id: 'TXF001', from: 'Rahim Uddin', amount: '$5,000', reason: 'Amount exceeds threshold', risk: 'medium' },
-    { id: 'TXF002', from: 'Unknown User', amount: '$12,000', reason: 'Multiple rapid transfers', risk: 'high' },
-    { id: 'TXF003', from: 'Karim Hossain', amount: '$3,500', reason: 'New beneficiary - high amount', risk: 'low' },
+    { id: 'TXF001', from: 'Rahim Uddin', amount: '$5,000', reasonKey: 'remittance.amount_exceeds_threshold', risk: 'medium' },
+    { id: 'TXF002', from: 'Unknown User', amount: '$12,000', reasonKey: 'remittance.multiple_rapid_transfers', risk: 'high' },
+    { id: 'TXF003', from: 'Karim Hossain', amount: '$3,500', reasonKey: 'remittance.new_beneficiary_high_amount', risk: 'low' },
   ];
 
   const analytics = {
@@ -52,19 +54,26 @@ export default function AdminRemittance() {
     ],
   };
 
+  const activityItems = [
+    { textKey: 'remittance.kyc_activity_approved', textParams: { name: 'Fatima Begum' }, timeKey: 'admin.5_min_ago', time: '5 min ago', type: 'success' },
+    { textKey: 'remittance.transfer_flagged_activity', textParams: { id: 'TXF001' }, timeKey: 'admin.1_hr_ago', time: '1 hr ago', type: 'warning' },
+    { textKey: 'remittance.new_corporate_account', textParams: {}, timeKey: 'admin.3_hrs_ago', time: '3 hrs ago', type: 'info' },
+    { textKey: 'remittance.monthly_compliance_report', textParams: {}, timeKey: 'admin.1_day_ago', time: '1 day ago', type: 'info' },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Remittance Admin</h2>
-          <p className="text-gray-500 mt-1">Monitor and manage remittance operations</p>
+          <h2 className="text-2xl font-bold text-gray-900">{t('remittance.admin_remit_title')}</h2>
+          <p className="text-gray-500 mt-1">{t('remittance.admin_subtitle')}</p>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map(m => (
-          <Card key={m.label} className="border-0 shadow-sm">
+          <Card key={m.labelKey} className="border-0 shadow-sm">
             <CardContent className="p-5">
               <div className="flex items-start justify-between mb-3">
                 <div className={`w-10 h-10 rounded-lg ${m.bg} flex items-center justify-center`}>
@@ -73,7 +82,7 @@ export default function AdminRemittance() {
                 <Badge variant="secondary" className="text-xs">{m.change}</Badge>
               </div>
               <p className="text-2xl font-bold text-gray-900">{m.value}</p>
-              <p className="text-sm text-gray-500">{m.label}</p>
+              <p className="text-sm text-gray-500">{t(m.labelKey)}</p>
             </CardContent>
           </Card>
         ))}
@@ -81,42 +90,43 @@ export default function AdminRemittance() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="kyc">KYC Reviews</TabsTrigger>
-          <TabsTrigger value="compliance">Compliance</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="overview">{t('remittance.overview')}</TabsTrigger>
+          <TabsTrigger value="kyc">{t('remittance.kyc_reviews')}</TabsTrigger>
+          <TabsTrigger value="compliance">{t('remittance.compliance_tab')}</TabsTrigger>
+          <TabsTrigger value="analytics">{t('remittance.analytics')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4 mt-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card className="border-0 shadow-sm">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Recent Activity</CardTitle>
+                <CardTitle className="text-lg">{t('remittance.recent_activity')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {[
-                  { text: 'KYC approved for Fatima Begum', time: '5 min ago', type: 'success' },
-                  { text: 'Transfer TXF001 flagged for review', time: '1 hr ago', type: 'warning' },
-                  { text: 'New corporate account registered', time: '3 hrs ago', type: 'info' },
-                  { text: 'Monthly compliance report generated', time: '1 day ago', type: 'info' },
-                ].map((a, i) => (
-                  <div key={i} className="flex items-center gap-3 p-2">
-                    <div className={`w-2 h-2 rounded-full ${a.type === 'success' ? 'bg-emerald-500' : a.type === 'warning' ? 'bg-amber-500' : 'bg-blue-500'}`} />
-                    <span className="text-sm flex-1">{a.text}</span>
-                    <span className="text-xs text-gray-400">{a.time}</span>
-                  </div>
-                ))}
+                {activityItems.map((a, i) => {
+                  let text = t(a.textKey, a.text);
+                  Object.entries(a.textParams).forEach(([key, val]) => {
+                    text = text.replace(`{${key}}`, val as string);
+                  });
+                  return (
+                    <div key={i} className="flex items-center gap-3 p-2">
+                      <div className={`w-2 h-2 rounded-full ${a.type === 'success' ? 'bg-emerald-500' : a.type === 'warning' ? 'bg-amber-500' : 'bg-blue-500'}`} />
+                      <span className="text-sm flex-1">{text}</span>
+                      <span className="text-xs text-gray-400">{a.time}</span>
+                    </div>
+                  );
+                })}
               </CardContent>
             </Card>
             <Card className="border-0 shadow-sm">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Top Corridors</CardTitle>
+                <CardTitle className="text-lg">{t('remittance.top_corridors')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {analytics.topCorridors.map(c => (
                   <div key={c.from} className="space-y-1">
                     <div className="flex justify-between text-sm">
-                      <span>{c.from} → {c.to}</span>
+                      <span>{translateText(c.from, t)} {t('remittance.corridor_to')}</span>
                       <span className="font-medium">{c.volume}</span>
                     </div>
                     <div className="w-full bg-gray-100 rounded-full h-2">
@@ -133,8 +143,8 @@ export default function AdminRemittance() {
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">Pending KYC Reviews</CardTitle>
-                <Badge className="bg-amber-100 text-amber-700">{pendingKYC.length} pending</Badge>
+                <CardTitle className="text-lg">{t('remittance.pending_kyc_reviews')}</CardTitle>
+                <Badge className="bg-amber-100 text-amber-700">{t('remittance.corporate_stat_pending', '{count} pending').replace('{count}', String(pendingKYC.length))}</Badge>
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -142,16 +152,16 @@ export default function AdminRemittance() {
                 <div key={k.id} className="flex items-center justify-between p-4 rounded-lg border">
                   <div>
                     <p className="font-medium text-sm">{k.name}</p>
-                    <p className="text-xs text-gray-500">Submitted: {k.submitted}</p>
+                    <p className="text-xs text-gray-500">{t('remittance.submitted')}: {k.submitted}</p>
                     <div className="flex gap-2 mt-2">
-                      <Badge className={`text-[10px] ${k.passport ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>Passport</Badge>
-                      <Badge className={`text-[10px] ${k.nid ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>NID</Badge>
-                      <Badge className={`text-[10px] ${k.selfie ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>Selfie</Badge>
+                      <Badge className={`text-[10px] ${k.passport ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>{t('remittance.passport_doc')}</Badge>
+                      <Badge className={`text-[10px] ${k.nid ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>{t('remittance.nid_doc')}</Badge>
+                      <Badge className={`text-[10px] ${k.selfie ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>{t('remittance.selfie_doc')}</Badge>
                     </div>
                   </div>
                   <div className="flex gap-2">
                     <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setReviewDialog({ type: 'kyc', id: k.id })}>
-                      <Eye className="h-4 w-4 mr-1" /> Review
+                      <Eye className="h-4 w-4 mr-1" /> {t('remittance.review_btn')}
                     </Button>
                   </div>
                 </div>
@@ -164,8 +174,8 @@ export default function AdminRemittance() {
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">Flagged Transfers</CardTitle>
-                <Badge className="bg-red-100 text-red-700">{flaggedTransfers.length} flagged</Badge>
+                <CardTitle className="text-lg">{t('remittance.flagged_transfers')}</CardTitle>
+                <Badge className="bg-red-100 text-red-700">{t('remittance.flagged_count', '{count} flagged').replace('{count}', String(flaggedTransfers.length))}</Badge>
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -173,17 +183,17 @@ export default function AdminRemittance() {
                 <div key={f.id} className="flex items-center justify-between p-4 rounded-lg border border-red-100 bg-red-50/50">
                   <div>
                     <p className="font-medium text-sm">{f.id} · {f.from}</p>
-                    <p className="text-xs text-gray-500">{f.reason}</p>
+                    <p className="text-xs text-gray-500">{t(f.reasonKey)}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="text-right">
                       <p className="font-semibold text-sm">{f.amount}</p>
                       <Badge className={`text-[10px] ${f.risk === 'high' ? 'bg-red-100 text-red-700' : f.risk === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-700'}`}>
-                        {f.risk} risk
+                        {t('remittance.risk_label', '{risk} risk').replace('{risk}', translateText(f.risk, t))}
                       </Badge>
                     </div>
                     <Button size="sm" variant="outline" onClick={() => setReviewDialog({ type: 'compliance', id: f.id })}>
-                      Review
+                      {t('remittance.review_btn')}
                     </Button>
                   </div>
                 </div>
@@ -196,7 +206,7 @@ export default function AdminRemittance() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card className="border-0 shadow-sm">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Monthly Volume</CardTitle>
+                <CardTitle className="text-lg">{t('remittance.monthly_volume_chart')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
@@ -214,17 +224,17 @@ export default function AdminRemittance() {
             </Card>
             <Card className="border-0 shadow-sm">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Key Metrics</CardTitle>
+                <CardTitle className="text-lg">{t('remittance.key_metrics')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {[
-                  { label: 'Revenue (Fees)', value: '$48,200', trend: '+15%' },
-                  { label: 'Avg Transfer Size', value: '$1,250', trend: '+5%' },
-                  { label: 'Approval Rate', value: '94.2%', trend: '+1.1%' },
-                  { label: 'Customer Satisfaction', value: '4.7/5', trend: '+0.2' },
+                  { labelKey: 'remittance.revenue_fees', value: '$48,200', trend: '+15%' },
+                  { labelKey: 'remittance.avg_transfer_size', value: '$1,250', trend: '+5%' },
+                  { labelKey: 'remittance.approval_rate', value: '94.2%', trend: '+1.1%' },
+                  { labelKey: 'remittance.customer_satisfaction', value: '4.7/5', trend: '+0.2' },
                 ].map(m => (
-                  <div key={m.label} className="flex items-center justify-between p-3 rounded-lg bg-gray-50">
-                    <span className="text-sm text-gray-600">{m.label}</span>
+                  <div key={m.labelKey} className="flex items-center justify-between p-3 rounded-lg bg-gray-50">
+                    <span className="text-sm text-gray-600">{t(m.labelKey)}</span>
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-sm">{m.value}</span>
                       <Badge className="text-[10px] bg-emerald-100 text-emerald-700">{m.trend}</Badge>
@@ -241,21 +251,21 @@ export default function AdminRemittance() {
       <Dialog open={!!reviewDialog} onOpenChange={() => setReviewDialog(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{reviewDialog?.type === 'kyc' ? 'KYC Review' : 'Compliance Review'}</DialogTitle>
+            <DialogTitle>{reviewDialog?.type === 'kyc' ? t('remittance.kyc_review_title') : t('remittance.compliance_review_title')}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="p-4 rounded-lg bg-gray-50 space-y-2">
-              <p className="text-sm"><strong>ID:</strong> {reviewDialog?.id}</p>
-              <p className="text-sm text-gray-600">Review the submitted documents and approve or reject.</p>
+              <p className="text-sm"><strong>{t('remittance.id_label')}:</strong> {reviewDialog?.id}</p>
+              <p className="text-sm text-gray-600">{t('remittance.review_docs_note')}</p>
             </div>
-            <Textarea placeholder="Add review notes (required for rejection)..." />
+            <Textarea placeholder={t('remittance.review_notes_placeholder')} />
           </div>
           <DialogFooter className="gap-2">
             <Button variant="destructive" size="sm" onClick={() => setReviewDialog(null)}>
-              <XCircle className="h-4 w-4 mr-1" /> Reject
+              <XCircle className="h-4 w-4 mr-1" /> {t('remittance.reject')}
             </Button>
             <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setReviewDialog(null)}>
-              <CheckCircle className="h-4 w-4 mr-1" /> Approve
+              <CheckCircle className="h-4 w-4 mr-1" /> {t('remittance.approve')}
             </Button>
           </DialogFooter>
         </DialogContent>

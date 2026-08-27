@@ -6,9 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, Upload, Camera, Loader2, Shield, AlertCircle, FileText, User } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 export default function KYCVerification() {
   const { currentUser } = useAppStore();
+  const { t } = useI18n();
   const [kycStatus, setKycStatus] = useState<'not_started' | 'in_progress' | 'submitted' | 'approved' | 'rejected'>('not_started');
   const [steps, setSteps] = useState({
     passport: 'idle' as 'idle' | 'uploading' | 'done',
@@ -27,18 +29,20 @@ export default function KYCVerification() {
   const allDone = Object.values(steps).every(s => s === 'done');
 
   const kycSteps = [
-    { key: 'passport' as const, label: 'Passport Upload', icon: FileText, desc: 'Upload a clear photo of your passport information page', field: 'passportUploaded' },
-    { key: 'nid' as const, label: 'National ID Upload', icon: Shield, desc: 'Upload front and back of your National ID card', field: 'nidUploaded' },
-    { key: 'selfie' as const, label: 'Selfie Verification', icon: Camera, desc: 'Take a selfie holding your passport for identity verification', field: 'selfieVerified' },
-    { key: 'address' as const, label: 'Address Verification', icon: User, desc: 'Upload a utility bill or bank statement as proof of address', field: 'addressVerified' },
+    { key: 'passport' as const, labelKey: 'remittance.kyc_passport', descKey: 'remittance.kyc_passport_desc', icon: FileText, field: 'passportUploaded' },
+    { key: 'nid' as const, labelKey: 'remittance.kyc_nid', descKey: 'remittance.kyc_nid_desc', icon: Shield, field: 'nidUploaded' },
+    { key: 'selfie' as const, labelKey: 'remittance.kyc_selfie', descKey: 'remittance.kyc_selfie_desc', icon: Camera, field: 'selfieVerified' },
+    { key: 'address' as const, labelKey: 'remittance.kyc_address', descKey: 'remittance.kyc_address_desc', icon: User, field: 'addressVerified' },
   ];
+
+  const completedCount = Object.values(steps).filter(s => s === 'done').length;
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">KYC Verification</h2>
-          <p className="text-gray-500 mt-1">Complete identity verification to unlock full remittance features</p>
+          <h2 className="text-2xl font-bold text-gray-900">{t('remittance.kyc_title')}</h2>
+          <p className="text-gray-500 mt-1">{t('remittance.kyc_subtitle')}</p>
         </div>
         <Badge className={`text-sm px-3 py-1 ${
           kycStatus === 'approved' ? 'bg-emerald-100 text-emerald-700' :
@@ -46,10 +50,10 @@ export default function KYCVerification() {
           kycStatus === 'rejected' ? 'bg-red-100 text-red-700' :
           'bg-gray-100 text-gray-700'
         }`}>
-          {kycStatus === 'approved' ? 'Verified' :
-           kycStatus === 'submitted' ? 'Under Review' :
-           kycStatus === 'rejected' ? 'Rejected' :
-           'Not Started'}
+          {kycStatus === 'approved' ? t('status.verified') :
+           kycStatus === 'submitted' ? t('status.under_review') :
+           kycStatus === 'rejected' ? t('common.rejected') :
+           t('status.not_started')}
         </Badge>
       </div>
 
@@ -57,11 +61,11 @@ export default function KYCVerification() {
       <Card>
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-sm font-medium text-gray-700">Verification Progress</span>
-            <span className="text-sm text-gray-500">{Object.values(steps).filter(s => s === 'done').length} of 4 completed</span>
+            <span className="text-sm font-medium text-gray-700">{t('remittance.verification_progress')}</span>
+            <span className="text-sm text-gray-500">{t('remittance.of_4_completed', '{count} of 4 completed').replace('{count}', String(completedCount))}</span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2.5">
-            <div className="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style={{ width: `${(Object.values(steps).filter(s => s === 'done').length / 4) * 100}%` }} />
+            <div className="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style={{ width: `${(completedCount / 4) * 100}%` }} />
           </div>
         </CardContent>
       </Card>
@@ -86,25 +90,25 @@ export default function KYCVerification() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-1">
-                  <h3 className="font-semibold text-gray-900">Step {idx + 1}: {step.label}</h3>
+                  <h3 className="font-semibold text-gray-900">{t('remittance.step_n', 'Step {n}: {label}').replace('{n}', String(idx + 1)).replace('{label}', t(step.labelKey))}</h3>
                   {steps[step.key] === 'done' && (
-                    <Badge className="bg-emerald-100 text-emerald-700 text-xs">Completed</Badge>
+                    <Badge className="bg-emerald-100 text-emerald-700 text-xs">{t('common.completed')}</Badge>
                   )}
                 </div>
-                <p className="text-sm text-gray-500 mb-4">{step.desc}</p>
+                <p className="text-sm text-gray-500 mb-4">{t(step.descKey)}</p>
                 {steps[step.key] === 'idle' && (
                   <Button variant="outline" size="sm" className="gap-2" onClick={() => simulateUpload(step.key)}>
-                    <Upload className="h-4 w-4" /> Upload Document
+                    <Upload className="h-4 w-4" /> {t('remittance.upload_document')}
                   </Button>
                 )}
                 {steps[step.key] === 'uploading' && (
                   <div className="flex items-center gap-2 text-sm text-blue-600">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Processing document...
+                    <Loader2 className="h-4 w-4 animate-spin" /> {t('remittance.processing_document')}
                   </div>
                 )}
                 {steps[step.key] === 'done' && (
                   <div className="flex items-center gap-2 text-sm text-emerald-600">
-                    <CheckCircle className="h-4 w-4" /> Document verified successfully
+                    <CheckCircle className="h-4 w-4" /> {t('remittance.document_verified')}
                   </div>
                 )}
               </div>
@@ -120,8 +124,8 @@ export default function KYCVerification() {
             <CardContent className="p-4 flex items-start gap-3">
               <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-red-800">Verification Rejected</p>
-                <p className="text-sm text-red-600">Your documents could not be verified. Please re-upload clear, legible documents.</p>
+                <p className="font-medium text-red-800">{t('remittance.verification_rejected')}</p>
+                <p className="text-sm text-red-600">{t('remittance.verification_rejected_desc')}</p>
               </div>
             </CardContent>
           </Card>
@@ -132,7 +136,7 @@ export default function KYCVerification() {
           disabled={!allDone || kycStatus === 'submitted' || kycStatus === 'approved'}
           onClick={() => setKycStatus('submitted')}
         >
-          {kycStatus === 'submitted' ? 'Under Review' : kycStatus === 'approved' ? 'Verified' : 'Submit for Verification'}
+          {kycStatus === 'submitted' ? t('status.under_review') : kycStatus === 'approved' ? t('status.verified') : t('remittance.submit_verification')}
         </Button>
       </div>
     </div>

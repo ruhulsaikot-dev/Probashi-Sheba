@@ -1,0 +1,875 @@
+     1→     1→'use client';
+     2→     2→
+     3→     3→import { useAppStore, countryFlagsMap, STATUS_COLORS, STATUS_LABELS } from '@/lib/store';
+     4→     4→import { useI18n, translateText } from '@/lib/i18n';
+     5→     5→import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+     6→     6→import { Button } from '@/components/ui/button';
+     7→     7→import { Badge } from '@/components/ui/badge';
+     8→     8→import { Progress } from '@/components/ui/progress';
+     9→     9→import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+    10→    10→import { Briefcase, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowRight, GraduationCap, Award, Download, MessageSquare, Star, BookOpen, PlayCircle, Globe, UserCheck, XCircle, IdCard, CreditCard, Eye, Printer, Bell, Calendar, Users, AlertTriangle, ClipboardList } from 'lucide-react';
+    11→    11→import { Separator } from '@/components/ui/separator';
+    12→    12→import { useState } from 'react';
+    13→    13→import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+    14→    14→import { Textarea } from '@/components/ui/textarea';
+    15→    15→import { BMETRegistrationStatus } from '@/components/modules/bmet-smart-card';
+    16→    16→
+    17→    17→export default function CandidateDashboard() {
+    18→    18→  const { currentUser, getApplicationsByCandidate, setCurrentView, setSelectedJobId, getJobById,
+    19→    19→          getEnrollmentsByCandidate, setSelectedTrainingId, updateTrainingEnrollment, addNotification,
+    20→    20→          returnees, bmetRegistrations, getBMETRegistrationsByUser, probashiCards, getProbashiCardsByUser,
+    21→    21→          getAssignmentsByCandidate, trainingAssignments } = useAppStore();
+    22→    22→  const { t } = useI18n();
+    23→    23→  const [showFeedback, setShowFeedback] = useState<string | null>(null);
+    24→    24→  const [feedbackText, setFeedbackText] = useState('');
+    25→    25→  const [feedbackRating, setFeedbackRating] = useState(0);
+    26→    26→  const [showCert, setShowCert] = useState<{ name: string; course: string; score: number; date: string; certId: string } | null>(null);
+    27→    27→
+    28→    28→  if (!currentUser) return null;
+    29→    29→
+    30→    30→  const applications = getApplicationsByCandidate(currentUser.id);
+    31→    31→  const trainingEnrollments = getEnrollmentsByCandidate(currentUser.id);
+    32→    32→  const myTrainingAssignments = getAssignmentsByCandidate(currentUser.id);
+    33→    33→  const myReturneeProfile = returnees.find(r => r.userId === currentUser.id);
+    34→    34→  const myBMETRegistrations = getBMETRegistrationsByUser(currentUser.id);
+    35→    35→  const myProbashiCards = getProbashiCardsByUser(currentUser.id);
+    36→    36→
+    37→    37→  const stats = [
+    38→    38→    { label: t('candidate.total_applications'), value: applications.length, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50' },
+    39→    39→    { label: t('candidate.in_progress'), value: applications.filter(a => !['completed', 'rejected'].includes(a.status)).length, icon: Clock, color: 'text-yellow-600', bg: 'bg-yellow-50' },
+    40→    40→    { label: t('candidate.training_programs'), value: trainingEnrollments.length, icon: GraduationCap, color: 'text-purple-600', bg: 'bg-purple-50' },
+    41→    41→    { label: t('common.completed'), value: applications.filter(a => a.status === 'completed').length, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    42→    42→  ];
+    43→    43→
+    44→    44→  const handleDownloadCert = (enrollment: any) => {
+    45→    45→    const course = enrollment.course;
+    46→    46→    const certId = `CERT-${new Date().getFullYear()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    47→    47→    setShowCert({
+    48→    48→      name: currentUser.name,
+    49→    49→      course: course?.title || 'Training Course',
+    50→    50→      score: enrollment.assessmentScore || 100,
+    51→    51→      date: enrollment.certificateGeneratedAt ? new Date(enrollment.certificateGeneratedAt).toLocaleDateString() : new Date().toLocaleDateString(),
+    52→    52→      certId,
+    53→    53→    });
+    54→    54→  };
+    55→    55→
+    56→    56→  return (
+    57→    57→    <div className="space-y-6">
+    58→    58→      {/* Welcome Header */}
+    59→    59→      <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white">
+    60→    60→        <h2 className="text-2xl font-bold mb-1">{t('candidate.welcome_back')}, {currentUser.name}!</h2>
+    61→    61→        <p className="text-emerald-100">{t('candidate.track_journey')}</p>
+    62→    62→      </div>
+    63→    63→
+    64→    64→      {/* Stats */}
+    65→    65→      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    66→    66→        {stats.map((s, i) => (
+    67→    67→          <Card key={i} className="border-0 shadow-sm">
+    68→    68→            <CardContent className="p-4">
+    69→    69→              <div className={`w-10 h-10 rounded-lg ${s.bg} flex items-center justify-center mb-3`}>
+    70→    70→                <s.icon className={`h-5 w-5 ${s.color}`} />
+    71→    71→              </div>
+    72→    72→              <div className="text-2xl font-bold">{s.value}</div>
+    73→    73→              <div className="text-sm text-gray-500">{s.label}</div>
+    74→    74→            </CardContent>
+    75→    75→          </Card>
+    76→    76→        ))}
+    77→    77→      </div>
+    78→    78→
+    79→    79→      <Tabs defaultValue="applications" className="space-y-4">
+    80→    80→        <TabsList>
+    81→    81→          <TabsTrigger value="applications">{t('candidate.applications')} ({applications.length})</TabsTrigger>
+    82→    82→          <TabsTrigger value="training">{t('candidate.my_training')} ({trainingEnrollments.length + myTrainingAssignments.length})</TabsTrigger>
+    83→    83→          <TabsTrigger value="bmet">{t('candidate.bmet_registration_tab')} {myBMETRegistrations.length > 0 ? (myBMETRegistrations.some(r => r.status === 'approved') ? '✅' : myBMETRegistrations.some(r => r.status === 'under_review') ? '⏳' : '') : ''}</TabsTrigger>
+    84→    84→          <TabsTrigger value="probashi">{t('candidate.probashi_card_tab')} {myProbashiCards.length > 0 ? (myProbashiCards.some(c => c.status === 'card_generated') ? '✅' : myProbashiCards.some(c => c.status === 'under_review' || c.status === 'submitted') ? '⏳' : '') : ''}</TabsTrigger>
+    85→    85→          <TabsTrigger value="returnee">{t('candidate.returnee_tab')} {myReturneeProfile ? (myReturneeProfile.approvalStatus === 'pending' ? '⏳' : myReturneeProfile.approvalStatus === 'approved' ? '✅' : '❌') : ''}</TabsTrigger>
+    86→    86→        </TabsList>
+    87→    87→
+    88→    88→        {/* ===== Probashi Card Tab ===== */}
+    89→    89→        <TabsContent value="probashi">
+    90→    90→          <div className="space-y-4">
+    91→    91→            <div className="flex items-center justify-between">
+    92→    92→              <h3 className="text-lg font-semibold">{t('candidate.my_probashi_card')}</h3>
+    93→    93→              {myProbashiCards.length === 0 && (
+    94→    94→                <Button className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
+    95→    95→                  <CreditCard className="h-4 w-4 mr-2" /> {t('probashi.apply')}
+    96→    96→                </Button>
+    97→    97→              )}
+    98→    98→            </div>
+    99→    99→
+   100→   100→            {myProbashiCards.length === 0 ? (
+   101→   101→              <Card className="border-0 shadow-sm">
+   102→   102→                <CardContent className="py-12 text-center">
+   103→   103→                  <CreditCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+   104→   104→                  <h3 className="text-lg font-semibold text-gray-600">{t('candidate.no_probashi_card')}</h3>
+   105→   105→                  <p className="text-gray-400 mb-4 max-w-md mx-auto">{t('candidate.no_probashi_desc')}</p>
+   106→   106→                  <Button className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
+   107→   107→                    <CreditCard className="h-4 w-4 mr-2" /> {t('probashi.apply')}
+   108→   108→                  </Button>
+   109→   109→                </CardContent>
+   110→   110→              </Card>
+   111→   111→            ) : (
+   112→   112→              <div className="space-y-4">
+   113→   113→                {/* Status summary */}
+   114→   114→                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+   115→   115→                  {[
+   116→   116→                    { label: t('probashi.total'), count: myProbashiCards.length, color: 'bg-gray-100 text-gray-700' },
+   117→   117→                    { label: t('probashi.under_review'), count: myProbashiCards.filter(c => c.status === 'submitted' || c.status === 'under_review').length, color: 'bg-purple-100 text-purple-700' },
+   118→   118→                    { label: t('common.approved'), count: myProbashiCards.filter(c => c.status === 'approved' || c.status === 'card_generated').length, color: 'bg-emerald-100 text-emerald-700' },
+   119→   119→                    { label: t('common.rejected'), count: myProbashiCards.filter(c => c.status === 'rejected').length, color: 'bg-red-100 text-red-700' },
+   120→   120→                  ].map(s => (
+   121→   121→                    <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
+   122→   122→                      <div className="text-2xl font-bold">{s.count}</div>
+   123→   123→                      <div className="text-xs font-medium">{s.label}</div>
+   124→   124→                    </div>
+   125→   125→                  ))}
+   126→   126→                </div>
+   127→   127→
+   128→   128→                {/* Card Applications */}
+   129→   129→                {myProbashiCards.map(card => {
+   130→   130→                  const statusConfig: Record<string, { color: string; bg: string; icon: any }> = {
+   131→   131→                    draft: { color: 'text-gray-700', bg: 'bg-gray-100', icon: FileCheck },
+   132→   132→                    submitted: { color: 'text-blue-700', bg: 'bg-blue-100', icon: Clock },
+   133→   133→                    under_review: { color: 'text-purple-700', bg: 'bg-purple-100', icon: Eye },
+   134→   134→                    approved: { color: 'text-emerald-700', bg: 'bg-emerald-100', icon: CheckCircle2 },
+   135→   135→                    rejected: { color: 'text-red-700', bg: 'bg-red-100', icon: XCircle },
+   136→   136→                    card_generated: { color: 'text-green-700', bg: 'bg-green-100', icon: CreditCard },
+   137→   137→                  };
+   138→   138→                  const conf = statusConfig[card.status] || statusConfig.draft;
+   139→   139→                  return (
+   140→   140→                    <Card key={card.id} className="border-0 shadow-sm border-l-4 border-l-green-500">
+   141→   141→                      <CardContent className="p-5">
+   142→   142→                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+   143→   143→                          <div className="flex items-start gap-3">
+   144→   144→                            <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center shrink-0">
+   145→   145→                              <CreditCard className="h-5 w-5 text-green-600" />
+   146→   146→                            </div>
+   147→   147→                            <div>
+   148→   148→                              <h4 className="font-semibold text-gray-900">{card.fullName}</h4>
+   149→   149→                              <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
+   150→   150→                                <span>{translateText(card.currentCountry, t)}</span>
+   151→   151→                                <span>•</span>
+   152→   152→                                <span>{translateText(card.jobCategory, t)}</span>
+   153→   153→                                <span>•</span>
+   154→   154→                                <span className="font-medium">{translateText(card.cardTier, t)} {t('probashi.tier')}</span>
+   155→   155→                              </div>
+   156→   156→                              {card.probashiCardId && (
+   157→   157→                                <p className="text-xs text-green-700 font-mono mt-1">{card.probashiCardId}</p>
+   158→   158→                              )}
+   159→   159→                            </div>
+   160→   160→                          </div>
+   161→   161→                          <Badge className={`${conf.bg} ${conf.color}`}>
+   162→   162→                            {card.status === 'card_generated' ? t('probashi.card_generated') :
+   163→   163→                             card.status === 'under_review' ? t('probashi.under_review') :
+   164→   164→                             card.status.charAt(0).toUpperCase() + card.status.slice(1).replace(/_/g, ' ')}
+   165→   165→                          </Badge>
+   166→   166→                        </div>
+   167→   167→
+   168→   168→                        {/* Card info */}
+   169→   169→                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-3">
+   170→   170→                          <div>
+   171→   171→                            <span className="text-gray-400 text-xs">{t('probashi.passport_label')}</span>
+   172→   172→                            <p className="font-medium font-mono text-xs">{card.passportNumber}</p>
+   173→   173→                          </div>
+   174→   174→                          <div>
+   175→   175→                            <span className="text-gray-400 text-xs">{t('probashi.remittance_label')}</span>
+   176→   176→                            <p className="font-medium">${card.monthlyRemittanceAmount}/mo</p>
+   177→   177→                          </div>
+   178→   178→                          <div>
+   179→   179→                            <span className="text-gray-400 text-xs">{t('probashi.channel')}</span>
+   180→   180→                            <p className="font-medium text-xs">{card.remittanceChannel.replace(/_/g, ' ')}</p>
+   181→   181→                          </div>
+   182→   182→                          <div>
+   183→   183→                            <span className="text-gray-400 text-xs">{t('probashi.applied_label')}</span>
+   184→   184→                            <p className="font-medium text-xs">{card.submittedAt ? new Date(card.submittedAt).toLocaleDateString() : '-'}</p>
+   185→   185→                          </div>
+   186→   186→                        </div>
+   187→   187→
+   188→   188→                        {/* Rejection reason */}
+   189→   189→                        {card.status === 'rejected' && card.rejectionReason && (
+   190→   190→                          <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-3">
+   191→   191→                            <p className="text-sm text-red-700"><strong>{t('probashi.rejection_reason')}:</strong> {card.rejectionReason}</p>
+   192→   192→                          </div>
+   193→   193→                        )}
+   194→   194→
+   195→   195→                        {/* Actions */}
+   196→   196→                        <div className="flex gap-2 flex-wrap">
+   197→   197→                          {card.status === 'card_generated' && (
+   198→   198→                            <>
+   199→   199→                              <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => setCurrentView('probashi-card')}>
+   200→   200→                                <Eye className="h-3 w-3 mr-1" /> {t('probashi.view_card')}
+   201→   201→                              </Button>
+   202→   202→                              <Button size="sm" variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
+   203→   203→                                <Download className="h-3 w-3 mr-1" /> {t('common.download')}
+   204→   204→                              </Button>
+   205→   205→                              <Button size="sm" variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
+   206→   206→                                <Printer className="h-3 w-3 mr-1" /> {t('probashi.print')}
+   207→   207→                              </Button>
+   208→   208→                            </>
+   209→   209→                          )}
+   210→   210→                          {card.status === 'approved' && !card.probashiCardId && (
+   211→   211→                            <Badge className="bg-emerald-100 text-emerald-700">{t('probashi.being_generated')}</Badge>
+   212→   212→                          )}
+   213→   213→                        </div>
+   214→   214→                      </CardContent>
+   215→   215→                    </Card>
+   216→   216→                  );
+   217→   217→                })}
+   218→   218→
+   219→   219→                {/* Apply for new card */}
+   220→   220→                {!myProbashiCards.some(c => ['submitted', 'under_review', 'approved', 'card_generated'].includes(c.status)) && (
+   221→   221→                  <div className="text-center pt-2">
+   222→   222→                    <Button variant="outline" className="text-green-600 border-green-200 hover:bg-green-50" onClick={() => setCurrentView('probashi-card')}>
+   223→   223→                      <CreditCard className="h-4 w-4 mr-2" /> {t('probashi.apply_new_card')}
+   224→   224→                    </Button>
+   225→   225→                  </div>
+   226→   226→                )}
+   227→   227→              </div>
+   228→   228→            )}
+   229→   229→          </div>
+   230→   230→        </TabsContent>
+   231→   231→
+   232→   232→        {/* Applications Tab */}
+   233→   233→        <TabsContent value="applications">
+   234→   234→          <Card className="border-0 shadow-sm">
+   235→   235→            <CardHeader className="flex flex-row items-center justify-between pb-2">
+   236→   236→              <CardTitle className="text-lg font-semibold">{t('candidate.applications')}</CardTitle>
+   237→   237→              <Button variant="ghost" size="sm" className="text-emerald-600" onClick={() => setCurrentView('landing')}>
+   238→   238→                {t('candidate.browse_more_jobs')} <ArrowRight className="ml-1 h-4 w-4" />
+   239→   239→              </Button>
+   240→   240→            </CardHeader>
+   241→   241→            <CardContent>
+   242→   242→              {applications.length === 0 ? (
+   243→   243→                <div className="text-center py-8">
+   244→   244→                  <Briefcase className="h-10 w-10 text-gray-300 mx-auto mb-3" />
+   245→   245→                  <p className="text-gray-500">{t('candidate.no_applications_desc')}</p>
+   246→   246→                  <Button className="mt-3 bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('landing')}>{t('candidate.browse_jobs')}</Button>
+   247→   247→                </div>
+   248→   248→              ) : (
+   249→   249→                <div className="space-y-4">
+   250→   250→                  {applications.map((app) => {
+   251→   251→                    const job = app.job || getJobById(app.jobId);
+   252→   252→                    if (!job) return null;
+   253→   253→                    const workflowSteps = ['applied', 'screening', 'training_required', 'training_assigned', 'training_completed', 'visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'];
+   254→   254→                    const currentStepIdx = workflowSteps.indexOf(app.status);
+   255→   255→                    const progress = app.status === 'completed' ? 100 : app.status === 'rejected' ? 0 : Math.max(10, Math.round((currentStepIdx / (workflowSteps.length - 1)) * 100));
+   256→   256→
+   257→   257→                    return (
+   258→   258→                      <div key={app.id} className="border rounded-xl p-4 hover:shadow-sm transition-shadow">
+   259→   259→                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+   260→   260→                          <div>
+   261→   261→                            <h4 className="font-semibold text-gray-900">{job.title}</h4>
+   262→   262→                            <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+   263→   263→                              <span>{countryFlagsMap[job.country]} {translateText(job.country, t)}</span>
+   264→   264→                              <span>•</span>
+   265→   265→                              <span>{translateText(job.category, t)}</span>
+   266→   266→                            </div>
+   267→   267→                          </div>
+   268→   268→                          <Badge className={`${STATUS_COLORS[app.status] || 'bg-gray-100 text-gray-800'}`}>
+   269→   269→                            {translateText(STATUS_LABELS[app.status] || app.status, t)}
+   270→   270→                          </Badge>
+   271→   271→                        </div>
+   272→   272→                        <div className="space-y-2">
+   273→   273→                          <div className="flex items-center justify-between text-xs text-gray-500">
+   274→   274→                            <span>{t('candidate.application_progress')}</span>
+   275→   275→                            <span>{progress}%</span>
+   276→   276→                          </div>
+   277→   277→                          <Progress value={progress} className="h-2" />
+   278→   278→                        </div>
+   279→   279→                        <div className="flex items-center gap-1 mt-3 flex-wrap">
+   280→   280→                          <WorkflowStep label={t('status.applied')} done={true} active={app.status === 'applied'} />
+   281→   281→                          <WorkflowStep label={t('status.screening')} done={currentStepIdx >= 1} active={app.status === 'screening'} />
+   282→   282→                          {app.trainingRequired && (
+   283→   283→                            <WorkflowStep
+   284→   284→                              label={t('status.training_assigned')}
+   285→   285→                              done={['training_completed', 'visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)}
+   286→   286→                              active={['training_required', 'training_assigned'].includes(app.status)}
+   287→   287→                              subText={(() => {
+   288→   288→                                const relatedAssignment = myTrainingAssignments.find((a: any) => a.jobId === app.jobId);
+   289→   289→                                if (relatedAssignment) {
+   290→   290→                                  const agencyName = relatedAssignment.trainingAgency?.name || relatedAssignment.trainingAgency?.agency || relatedAssignment.trainingAgencyId;
+   291→   291→                                  return `${t('candidate.agency_colon')} ${agencyName}`;
+   292→   292→                                }
+   293→   293→                                return undefined;
+   294→   294→                              })()}
+   295→   295→                            />
+   296→   296→                          )}
+   297→   297→                          {app.trainingRequired && (
+   298→   298→                            <WorkflowStep
+   299→   299→                              label={t('status.training_completed')}
+   300→   300→                              done={['visa_assigned', 'visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)}
+   301→   301→                              active={app.status === 'training_completed'}
+   302→   302→                            />
+   303→   303→                          )}
+   304→   304→                          <WorkflowStep label={t('visa.title')} done={['visa_completed', 'ticket_assigned', 'ticket_completed', 'completed'].includes(app.status)} active={['visa_assigned', 'visa_processing'].includes(app.status)} />
+   305→   305→                          <WorkflowStep label={t('ticket.title')} done={['ticket_completed', 'completed'].includes(app.status)} active={app.status === 'ticket_assigned'} />
+   306→   306→                          <WorkflowStep label={t('common.completed')} done={app.status === 'completed'} active={false} />
+   307→   307→                        </div>
+   308→   308→                      </div>
+   309→   309→                    );
+   310→   310→                  })}
+   311→   311→                </div>
+   312→   312→              )}
+   313→   313→            </CardContent>
+   314→   314→          </Card>
+   315→   315→        </TabsContent>
+   316→   316→
+   317→   317→        {/* ===== Enhanced Training Tab ===== */}
+   318→   318→        <TabsContent value="training">
+   319→   319→          <div className="space-y-4">
+   320→   320→            <div className="flex items-center justify-between">
+   321→   321→              <h3 className="text-lg font-semibold">{t('candidate.my_training_programs')}</h3>
+   322→   322→              <Button variant="outline" size="sm" className="text-purple-600 border-purple-200 hover:bg-purple-50"
+   323→   323→                onClick={() => setCurrentView('training-listing')}>
+   324→   324→                <GraduationCap className="h-4 w-4 mr-1" /> {t('candidate.browse_training')}
+   325→   325→              </Button>
+   326→   326→            </div>
+   327→   327→
+   328→   328→            {trainingEnrollments.length === 0 && myTrainingAssignments.length === 0 ? (
+   329→   329→              <Card className="border-0 shadow-sm">
+   330→   330→                <CardContent className="py-12 text-center">
+   331→   331→                  <GraduationCap className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+   332→   332→                  <h3 className="text-lg font-semibold text-gray-600">{t('candidate.no_training_enrollments')}</h3>
+   333→   333→                  <p className="text-gray-400 mb-4">{t('candidate.no_training_desc')}</p>
+   334→   334→                  <Button className="bg-purple-600 hover:bg-purple-700" onClick={() => setCurrentView('training-listing')}>
+   335→   335→                    {t('candidate.explore_training')}
+   336→   336→                  </Button>
+   337→   337→                </CardContent>
+   338→   338→              </Card>
+   339→   339→            ) : (
+   340→   340→              <div className="space-y-4">
+   341→   341→                {/* ===== Training Assignments Section ===== */}
+   342→   342→                {myTrainingAssignments.length > 0 && (
+   343→   343→                  <div className="space-y-3">
+   344→   344→                    <div className="flex items-center gap-2">
+   345→   345→                      <ClipboardList className="h-5 w-5 text-amber-600" />
+   346→   346→                      <h4 className="font-semibold text-gray-900">{t('candidate.training_assignments')}</h4>
+   347→   347→                      <Badge className="bg-amber-100 text-amber-700">{myTrainingAssignments.length}</Badge>
+   348→   348→                    </div>
+   349→   349→                    {myTrainingAssignments.map((assignment: any) => {
+   350→   350→                      const isDeadlinePassed = assignment.deadline && new Date(assignment.deadline) < new Date();
+   351→   351→                      const isDeadlineApproaching = assignment.deadline && !isDeadlinePassed &&
+   352→   352→                        (new Date(assignment.deadline).getTime() - new Date().getTime()) < 7 * 24 * 60 * 60 * 1000;
+   353→   353→                      const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
+   354→   354→                        pending: { label: t('candidate.awaiting_course'), color: 'text-yellow-700', bg: 'bg-yellow-100' },
+   355→   355→                        course_assigned: { label: t('candidate.course_assigned'), color: 'text-blue-700', bg: 'bg-blue-100' },
+   356→   356→                        in_progress: { label: t('candidate.training_in_progress'), color: 'text-purple-700', bg: 'bg-purple-100' },
+   357→   357→                        completed: { label: t('candidate.training_completed_label'), color: 'text-emerald-700', bg: 'bg-emerald-100' },
+   358→   358→                      };
+   359→   359→                      const statusConf = statusConfig[assignment.status] || statusConfig.pending;
+   360→   360→                      const recruiterName = assignment.recruiter?.name || assignment.recruiter?.agency || t('candidate.unknown_agency');
+   361→   361→                      const trainingAgencyName = assignment.trainingAgency?.name || assignment.trainingAgency?.agency || t('candidate.pending_assignment');
+   362→   362→                      const courseName = assignment.course?.title || assignment.assignedCourseId;
+   363→   363→
+   364→   364→                      return (
+   365→   365→                        <Card key={assignment.id} className="border-0 shadow-sm border-l-4 border-l-amber-400 bg-amber-50/30">
+   366→   366→                          <CardContent className="p-5">
+   367→   367→                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+   368→   368→                              <div className="flex items-start gap-3">
+   369→   369→                                <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
+   370→   370→                                  <ClipboardList className="h-5 w-5 text-amber-600" />
+   371→   371→                                </div>
+   372→   372→                                <div>
+   373→   373→                                  <h4 className="font-semibold text-gray-900">{assignment.requiredSkill}</h4>
+   374→   374→                                  <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
+   375→   375→                                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {t('candidate.recruiter_label')}: {recruiterName}</span>
+   376→   376→                                    <span>•</span>
+   377→   377→                                    <span className="flex items-center gap-1"><GraduationCap className="h-3 w-3" /> {t('candidate.training_label')}: {trainingAgencyName}</span>
+   378→   378→                                  </div>
+   379→   379→                                </div>
+   380→   380→                              </div>
+   381→   381→                              <Badge className={`${statusConf.bg} ${statusConf.color}`}>
+   382→   382→                                {statusConf.label}
+   383→   383→                              </Badge>
+   384→   384→                            </div>
+   385→   385→
+   386→   386→                            {/* Deadline & Warnings */}
+   387→   387→                            {assignment.deadline && (
+   388→   388→                              <div className={`flex items-center gap-2 text-sm mb-3 ${isDeadlinePassed ? 'text-red-700' : isDeadlineApproaching ? 'text-amber-700' : 'text-gray-600'}`}>
+   389→   389→                                <Calendar className="h-4 w-4" />
+   390→   390→                                <span>{t('candidate.deadline_label')}: {new Date(assignment.deadline).toLocaleDateString()}</span>
+   391→   391→                                {isDeadlinePassed && (
+   392→   392→                                  <span className="flex items-center gap-1 text-xs font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
+   393→   393→                                    🔴 {t('candidate.deadline_passed')}
+   394→   394→                                  </span>
+   395→   395→                                )}
+   396→   396→                                {isDeadlineApproaching && !isDeadlinePassed && (
+   397→   397→                                  <span className="flex items-center gap-1 text-xs font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
+   398→   398→                                    ⚠️ {t('candidate.deadline_approaching')}
+   399→   399→                                  </span>
+   400→   400→                                )}
+   401→   401→                              </div>
+   402→   402→                            )}
+   403→   403→
+   404→   404→                            {/* Remarks */}
+   405→   405→                            {assignment.remarks && (
+   406→   406→                              <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 mb-3">
+   407→   407→                                <p className="text-xs text-amber-800"><strong>{t('candidate.remarks_label')}:</strong> {assignment.remarks}</p>
+   408→   408→                              </div>
+   409→   409→                            )}
+   410→   410→
+   411→   411→                            {/* Assigned Course Details */}
+   412→   412→                            {(assignment.status === 'course_assigned' || assignment.status === 'in_progress' || assignment.status === 'completed') && courseName && (
+   413→   413→                              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+   414→   414→                                <div className="bg-white/70 rounded-lg p-2">
+   415→   415→                                  <p className="text-xs text-gray-500">{t('candidate.course_label')}</p>
+   416→   416→                                  <p className="font-semibold text-sm truncate">{courseName}</p>
+   417→   417→                                </div>
+   418→   418→                                {assignment.assignedBatch && (
+   419→   419→                                  <div className="bg-white/70 rounded-lg p-2">
+   420→   420→                                    <p className="text-xs text-gray-500">{t('candidate.batch_label')}</p>
+   421→   421→                                    <p className="font-semibold text-sm">{assignment.assignedBatch}</p>
+   422→   422→                                  </div>
+   423→   423→                                )}
+   424→   424→                                {assignment.startDate && (
+   425→   425→                                  <div className="bg-white/70 rounded-lg p-2">
+   426→   426→                                    <p className="text-xs text-gray-500">{t('candidate.start_date')}</p>
+   427→   427→                                    <p className="font-semibold text-sm">{new Date(assignment.startDate).toLocaleDateString()}</p>
+   428→   428→                                  </div>
+   429→   429→                                )}
+   430→   430→                                {assignment.endDate && (
+   431→   431→                                  <div className="bg-white/70 rounded-lg p-2">
+   432→   432→                                    <p className="text-xs text-gray-500">{t('candidate.end_date')}</p>
+   433→   433→                                    <p className="font-semibold text-sm">{new Date(assignment.endDate).toLocaleDateString()}</p>
+   434→   434→                                  </div>
+   435→   435→                                )}
+   436→   436→                              </div>
+   437→   437→                            )}
+   438→   438→                          </CardContent>
+   439→   439→                        </Card>
+   440→   440→                      );
+   441→   441→                    })}
+   442→   442→                  </div>
+   443→   443→                )}
+   444→   444→
+   445→   445→                {/* Status summary */}
+   446→   446→                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+   447→   447→                  {[
+   448→   448→                    { label: t('common.pending'), count: trainingEnrollments.filter(e => e.status === 'pending').length, color: 'bg-gray-100 text-gray-700' },
+   449→   449→                    { label: t('common.approved'), count: trainingEnrollments.filter(e => e.status === 'approved').length, color: 'bg-blue-100 text-blue-700' },
+   450→   450→                    { label: t('recruiter.in_progress_short'), count: trainingEnrollments.filter(e => e.status === 'ongoing').length, color: 'bg-purple-100 text-purple-700' },
+   451→   451→                    { label: t('common.completed'), count: trainingEnrollments.filter(e => e.status === 'completed').length, color: 'bg-emerald-100 text-emerald-700' },
+   452→   452→                    { label: t('common.certified'), count: trainingEnrollments.filter(e => e.status === 'certified').length, color: 'bg-amber-100 text-amber-700' },
+   453→   453→                  ].map(s => (
+   454→   454→                    <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
+   455→   455→                      <div className="text-2xl font-bold">{s.count}</div>
+   456→   456→                      <div className="text-xs font-medium">{s.label}</div>
+   457→   457→                    </div>
+   458→   458→                  ))}
+   459→   459→                </div>
+   460→   460→
+   461→   461→                {/* Enrollment Cards */}
+   462→   462→                {trainingEnrollments.map(enrollment => {
+   463→   463→                  const course = enrollment.course;
+   464→   464→                  const totalLessons = course?.curriculum?.reduce((a: number, m: any) => a + m.lessons.length, 0) || 0;
+   465→   465→                  const completedLessonsCount = enrollment.completedLessons?.length || 0;
+   466→   466→                  const relatedAssignment = enrollment.enrollmentType === 'recruiter_assigned'
+   467→   467→                    ? trainingAssignments.find((a: any) => a.candidateId === currentUser.id && a.assignedCourseId === enrollment.courseId)
+   468→   468→                    : null;
+   469→   469→                  const recruiterAgencyName = relatedAssignment?.recruiter?.name || relatedAssignment?.recruiter?.agency;
+   470→   470→
+   471→   471→                  return (
+   472→   472→                    <Card key={enrollment.id} className="border-0 shadow-sm border-l-4 border-l-purple-400">
+   473→   473→                      <CardContent className="p-5">
+   474→   474→                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+   475→   475→                          <div>
+   476→   476→                            <h4 className="font-semibold text-gray-900">{course?.title || 'Training Course'}</h4>
+   477→   477→                            <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 flex-wrap">
+   478→   478→                              <span>{course?.agencyName}</span>
+   479→   479→                              <span>•</span>
+   480→   480→                              <span>{course?.duration}</span>
+   481→   481→                              <span>•</span>
+   482→   482→                              <span>{enrollment.enrollmentType === 'self' ? t('candidate.self_enrolled') : t('candidate.recruiter_assigned')}</span>
+   483→   483→                              {course?.level && (
+   484→   484→                                <>
+   485→   485→                                  <span>•</span>
+   486→   486→                                  <Badge variant="outline" className="text-xs">{translateText(course.level, t)}</Badge>
+   487→   487→                                </>
+   488→   488→                              )}
+   489→   489→                            </div>
+   490→   490→                            {recruiterAgencyName && (
+   491→   491→                              <p className="text-xs text-amber-700 mt-1 flex items-center gap-1">
+   492→   492→                                <Users className="h-3 w-3" /> {t('candidate.assigned_by')}: {recruiterAgencyName}
+   493→   493→                              </p>
+   494→   494→                            )}
+   495→   495→                            {enrollment.batch && <p className="text-xs text-gray-400 mt-1">{t('candidate.batch_label')}: {enrollment.batch}</p>}
+   496→   496→                          </div>
+   497→   497→                          <Badge className={`${STATUS_COLORS[enrollment.status] || 'bg-gray-100 text-gray-800'}`}>
+   498→   498→                            {translateText(STATUS_LABELS[enrollment.status] || enrollment.status, t)}
+   499→   499→                          </Badge>
+   500→   500→                        </div>
+   501→   501→
+   502→   502→                        {/* Progress bar */}
+   503→   503→                        {enrollment.progress > 0 && (
+   504→   504→                          <div className="mb-3">
+   505→   505→                            <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+   506→   506→                              <span>{completedLessonsCount} {t('candidate.lessons_completed')} {totalLessons}</span>
+   507→   507→                              <span className="font-medium">{enrollment.progress}%</span>
+   508→   508→                            </div>
+   509→   509→                            <Progress value={enrollment.progress} className="h-2" />
+   510→   510→                          </div>
+   511→   511→                        )}
+   512→   512→
+   513→   513→                        {/* Detail stats */}
+   514→   514→                        {(enrollment.status === 'ongoing' || enrollment.status === 'completed' || enrollment.status === 'certified') && (
+   515→   515→                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+   516→   516→                            {enrollment.progress > 0 && (
+   517→   517→                              <div className="bg-gray-50 rounded-lg p-2">
+   518→   518→                                <p className="text-xs text-gray-500">{t('candidate.progress_label')}</p>
+   519→   519→                                <p className="font-semibold text-sm">{enrollment.progress}%</p>
+   520→   520→                              </div>
+   521→   521→                            )}
+   522→   522→                            {enrollment.completedModules && enrollment.completedModules.length > 0 && (
+   523→   523→                              <div className="bg-gray-50 rounded-lg p-2">
+   524→   524→                                <p className="text-xs text-gray-500">{t('candidate.modules_done')}</p>
+   525→   525→                                <p className="font-semibold text-sm">{enrollment.completedModules.length}/{course?.curriculum?.length || 0}</p>
+   526→   526→                              </div>
+   527→   527→                            )}
+   528→   528→                            {enrollment.assessmentScore !== undefined && (
+   529→   529→                              <div className="bg-gray-50 rounded-lg p-2">
+   530→   530→                                <p className="text-xs text-gray-500">{t('candidate.assessment_label')}</p>
+   531→   531→                                <p className="font-semibold text-sm">{enrollment.assessmentScore}%</p>
+   532→   532→                              </div>
+   533→   533→                            )}
+   534→   534→                            {enrollment.attendance !== undefined && enrollment.attendance > 0 && (
+   535→   535→                              <div className="bg-gray-50 rounded-lg p-2">
+   536→   536→                                <p className="text-xs text-gray-500">{t('candidate.attendance_label')}</p>
+   537→   537→                                <p className="font-semibold text-sm">{enrollment.attendance}%</p>
+   538→   538→                              </div>
+   539→   539→                            )}
+   540→   540→                          </div>
+   541→   541→                        )}
+   542→   542→
+   543→   543→                        {/* Actions */}
+   544→   544→                        <div className="flex gap-2 flex-wrap">
+   545→   545→                          {enrollment.status === 'ongoing' && (
+   546→   546→                            <Button size="sm" className="bg-purple-600 hover:bg-purple-700"
+   547→   547→                              onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
+   548→   548→                              <PlayCircle className="h-3 w-3 mr-1" /> {t('candidate.continue_learning')}
+   549→   549→                            </Button>
+   550→   550→                          )}
+   551→   551→                          {(enrollment.status === 'approved') && (
+   552→   552→                            <Button size="sm" variant="outline" className="text-purple-600 border-purple-200 hover:bg-purple-50"
+   553→   553→                              onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
+   554→   554→                              <BookOpen className="h-3 w-3 mr-1" /> {t('candidate.view_course')}
+   555→   555→                            </Button>
+   556→   556→                          )}
+   557→   557→                          {(enrollment.status === 'certified' || (enrollment.status === 'completed' && enrollment.certificateUrl)) && (
+   558→   558→                            <Button size="sm" variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50"
+   559→   559→                              onClick={() => handleDownloadCert(enrollment)}>
+   560→   560→                              <Download className="h-3 w-3 mr-1" /> {t('candidate.download_certificate')}
+   561→   561→                            </Button>
+   562→   562→                          )}
+   563→   563→                          {(enrollment.status === 'completed' || enrollment.status === 'certified') && !enrollment.candidateFeedback && (
+   564→   564→                            <Button size="sm" variant="outline" className="text-purple-600 border-purple-200 hover:bg-purple-50"
+   565→   565→                              onClick={() => { setShowFeedback(enrollment.id); setFeedbackText(''); setFeedbackRating(0); }}>
+   566→   566→                              <MessageSquare className="h-3 w-3 mr-1" /> {t('candidate.submit_feedback')}
+   567→   567→                            </Button>
+   568→   568→                          )}
+   569→   569→                          {enrollment.candidateFeedback && (
+   570→   570→                            <div className="text-xs text-gray-500 flex items-center gap-1">
+   571→   571→                              <MessageSquare className="h-3 w-3" /> {t('candidate.feedback_submitted')}
+   572→   572→                            </div>
+   573→   573→                          )}
+   574→   574→                          {(enrollment.status === 'completed' || enrollment.status === 'certified') && relatedAssignment && (
+   575→   575→                            <Button size="sm" variant="outline" className="text-amber-600 border-amber-200 hover:bg-amber-50"
+   576→   576→                              onClick={() => {
+   577→   577→                                addNotification({
+   578→   578→                                  id: `notif-${Date.now()}`,
+   579→   579→                                  userId: relatedAssignment.recruiterId,
+   580→   580→                                  title: t('candidate.training_completed_label'),
+   581→   581→                                  message: `${currentUser.name} ${t('candidate.successfully_completed')} ${course?.title || relatedAssignment?.requiredSkill || ''}`,
+   582→   582→                                  type: 'training_completed',
+   583→   583→                                  read: false,
+   584→   584→                                  createdAt: new Date().toISOString(),
+   585→   585→                                });
+   586→   586→                              }}>
+   587→   587→                              <Bell className="h-3 w-3 mr-1" /> {t('candidate.notify_recruiter')}
+   588→   588→                            </Button>
+   589→   589→                          )}
+   590→   590→                          {enrollment.status !== 'ongoing' && enrollment.status !== 'approved' && enrollment.status !== 'completed' && enrollment.status !== 'certified' && (
+   591→   591→                            <Button size="sm" variant="ghost" className="text-purple-600"
+   592→   592→                              onClick={() => { setSelectedTrainingId(enrollment.courseId); setCurrentView('training-detail'); }}>
+   593→   593→                              {t('candidate.view_course')}
+   594→   594→                            </Button>
+   595→   595→                          )}
+   596→   596→                        </div>
+   597→   597→                      </CardContent>
+   598→   598→                    </Card>
+   599→   599→                  );
+   600→   600→                })}
+   601→   601→              </div>
+   602→   602→            )}
+   603→   603→          </div>
+   604→   604→        </TabsContent>
+   605→   605→
+   606→   606→        {/* ===== BMET Registration Tab ===== */}
+   607→   607→        <TabsContent value="bmet">
+   608→   608→          <div className="space-y-4">
+   609→   609→            <div className="flex items-center justify-between">
+   610→   610→              <h3 className="text-lg font-semibold">{t('candidate.my_bmet_registration')}</h3>
+   611→   611→              {myBMETRegistrations.length === 0 && (
+   612→   612→                <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('bmet-registration')}>
+   613→   613→                  <IdCard className="h-4 w-4 mr-2" /> {t('candidate.apply_bmet_registration')}
+   614→   614→                </Button>
+   615→   615→              )}
+   616→   616→            </div>
+   617→   617→
+   618→   618→            {myBMETRegistrations.length === 0 ? (
+   619→   619→              <Card className="border-0 shadow-sm">
+   620→   620→                <CardContent className="py-12 text-center">
+   621→   621→                  <IdCard className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+   622→   622→                  <h3 className="text-lg font-semibold text-gray-600">{t('candidate.no_bmet_registration')}</h3>
+   623→   623→                  <p className="text-gray-400 mb-4 max-w-md mx-auto">{t('candidate.no_bmet_desc')}</p>
+   624→   624→                  <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setCurrentView('bmet-registration')}>
+   625→   625→                    <IdCard className="h-4 w-4 mr-2" /> {t('candidate.apply_bmet_registration')}
+   626→   626→                  </Button>
+   627→   627→                </CardContent>
+   628→   628→              </Card>
+   629→   629→            ) : (
+   630→   630→              <div className="space-y-4">
+   631→   631→                {/* Status summary */}
+   632→   632→                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+   633→   633→                  {[
+   634→   634→                    { label: t('common.total'), count: myBMETRegistrations.length, color: 'bg-gray-100 text-gray-700' },
+   635→   635→                    { label: t('probashi.under_review'), count: myBMETRegistrations.filter(r => r.status === 'under_review' || r.status === 'payment_completed').length, color: 'bg-purple-100 text-purple-700' },
+   636→   636→                    { label: t('common.approved'), count: myBMETRegistrations.filter(r => r.status === 'approved').length, color: 'bg-emerald-100 text-emerald-700' },
+   637→   637→                    { label: t('common.rejected'), count: myBMETRegistrations.filter(r => r.status === 'rejected').length, color: 'bg-red-100 text-red-700' },
+   638→   638→                  ].map(s => (
+   639→   639→                    <div key={s.label} className={`${s.color} rounded-lg p-3 text-center`}>
+   640→   640→                      <div className="text-2xl font-bold">{s.count}</div>
+   641→   641→                      <div className="text-xs font-medium">{s.label}</div>
+   642→   642→                    </div>
+   643→   643→                  ))}
+   644→   644→                </div>
+   645→   645→
+   646→   646→                {/* Registration Cards */}
+   647→   647→                {myBMETRegistrations.map(reg => (
+   648→   648→                  <BMETRegistrationStatus key={reg.id} registration={reg} />
+   649→   649→                ))}
+   650→   650→
+   651→   651→                {/* Apply for new registration */}
+   652→   652→                {!myBMETRegistrations.some(r => ['under_review', 'payment_completed', 'submitted', 'draft'].includes(r.status)) && (
+   653→   653→                  <div className="text-center pt-2">
+   654→   654→                    <Button variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50" onClick={() => setCurrentView('bmet-registration')}>
+   655→   655→                      <IdCard className="h-4 w-4 mr-2" /> {t('candidate.apply_new_registration')}
+   656→   656→                    </Button>
+   657→   657→                  </div>
+   658→   658→                )}
+   659→   659→              </div>
+   660→   660→            )}
+   661→   661→          </div>
+   662→   662→        </TabsContent>
+   663→   663→
+   664→   664→        {/* ===== Returnee Profile Tab ===== */}
+   665→   665→        <TabsContent value="returnee">
+   666→   666→          <div className="space-y-4">
+   667→   667→            {myReturneeProfile ? (
+   668→   668→              <Card className="border-0 shadow-sm border-l-4 border-l-amber-500">
+   669→   669→                <CardContent className="p-6">
+   670→   670→                  <div className="flex items-start justify-between mb-4">
+   671→   671→                    <div className="flex items-start gap-4">
+   672→   672→                      <div className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-xl shrink-0">
+   673→   673→                        {myReturneeProfile.fullName?.charAt(0) || '?'}
+   674→   674→                      </div>
+   675→   675→                      <div>
+   676→   676→                        <h3 className="text-lg font-semibold text-gray-900">{myReturneeProfile.fullName}</h3>
+   677→   677→                        <p className="text-sm text-gray-500">{myReturneeProfile.previousJobRole} • {myReturneeProfile.experienceYears} {t('candidate.years_experience')}</p>
+   678→   678→                        <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
+   679→   679→                          <Globe className="h-3 w-3" /> {translateText(myReturneeProfile.previousCountry, t)}
+   680→   680→                          <span className="mx-1">•</span>
+   681→   681→                          <span>{t('candidate.age_label')}: {myReturneeProfile.age}</span>
+   682→   682→                          <span className="mx-1">•</span>
+   683→   683→                          <span>{t('candidate.passport_label')}: {myReturneeProfile.passportNo}</span>
+   684→   684→                        </div>
+   685→   685→                      </div>
+   686→   686→                    </div>
+   687→   687→                    <div className="flex flex-col items-end gap-2">
+   688→   688→                      {myReturneeProfile.approvalStatus === 'approved' && (
+   689→   689→                        <Badge className="bg-emerald-100 text-emerald-700 text-sm px-3 py-1"><CheckCircle2 className="h-4 w-4 mr-1" />{t('common.approved')}</Badge>
+   690→   690→                      )}
+   691→   691→                      {myReturneeProfile.approvalStatus === 'pending' && (
+   692→   692→                        <Badge className="bg-yellow-100 text-yellow-700 text-sm px-3 py-1"><Clock className="h-4 w-4 mr-1" />{t('status.pending_approval')}</Badge>
+   693→   693→                      )}
+   694→   694→                      {myReturneeProfile.approvalStatus === 'rejected' && (
+   695→   695→                        <Badge className="bg-red-100 text-red-700 text-sm px-3 py-1"><XCircle className="h-4 w-4 mr-1" />{t('common.rejected')}</Badge>
+   696→   696→                      )}
+   697→   697→                      {myReturneeProfile.available && myReturneeProfile.approvalStatus === 'approved' && (
+   698→   698→                        <Badge className="bg-blue-50 text-blue-700">{t('candidate.available_hiring')}</Badge>
+   699→   699→                      )}
+   700→   700→                    </div>
+   701→   701→                  </div>
+   702→   702→
+   703→   703→                  <Separator className="my-4" />
+   704→   704→
+   705→   705→                  <div className="grid sm:grid-cols-2 gap-4 mb-4">
+   706→   706→                    <div className="bg-gray-50 rounded-lg p-3">
+   707→   707→                      <p className="text-xs text-gray-500 mb-1">{t('candidate.experience_details')}</p>
+   708→   708→                      <p className="text-sm text-gray-700">{myReturneeProfile.experienceDetails || t('candidate.no_details')}</p>
+   709→   709→                    </div>
+   710→   710→                    <div>
+   711→   711→                      <p className="text-xs text-gray-500 mb-2">{t('profile.skills')}</p>
+   712→   712→                      <div className="flex flex-wrap gap-1">
+   713→   713→                        {myReturneeProfile.skills?.map(s => (
+   714→   714→                          <Badge key={s} variant="outline" className="text-xs">{s}</Badge>
+   715→   715→                        ))}
+   716→   716→                      </div>
+   717→   717→                    </div>
+   718→   718→                  </div>
+   719→   719→
+   720→   720→                  {myReturneeProfile.certificationFile && (
+   721→   721→                    <div className="bg-blue-50 rounded-lg p-3 mb-4 flex items-center gap-2">
+   722→   722→                      <Award className="h-4 w-4 text-blue-600" />
+   723→   723→                      <span className="text-sm text-blue-700">{t('training.certification')}: {myReturneeProfile.certificationFile}</span>
+   724→   724→                    </div>
+   725→   725→                  )}
+   726→   726→
+   727→   727→                  {myReturneeProfile.approvalStatus === 'pending' && (
+   728→   728→                    <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+   729→   729→                      <div className="flex items-start gap-2">
+   730→   730→                        <Clock className="h-5 w-5 text-yellow-600 mt-0.5" />
+   731→   731→                        <div>
+   732→   732→                          <p className="font-medium text-yellow-800">{t('candidate.registration_review')}</p>
+   733→   733→                          <p className="text-sm text-yellow-700 mt-1">{t('candidate.review_desc')}</p>
+   734→   734→                        </div>
+   735→   735→                      </div>
+   736→   736→                    </div>
+   737→   737→                  )}
+   738→   738→
+   739→   739→                  {myReturneeProfile.approvalStatus === 'approved' && (
+   740→   740→                    <div className="bg-emerald-50 rounded-lg p-4 border border-emerald-200">
+   741→   741→                      <div className="flex items-start gap-2">
+   742→   742→                        <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5" />
+   743→   743→                        <div>
+   744→   744→                          <p className="font-medium text-emerald-800">{t('candidate.registration_approved')}</p>
+   745→   745→                          <p className="text-sm text-emerald-700 mt-1">{t('candidate.approved_desc')}</p>
+   746→   746→                          {myReturneeProfile.approvedAt && (
+   747→   747→                            <p className="text-xs text-emerald-600 mt-1">{t('candidate.approved_on')}: {new Date(myReturneeProfile.approvedAt).toLocaleDateString()}</p>
+   748→   748→                          )}
+   749→   749→                        </div>
+   750→   750→                      </div>
+   751→   751→                    </div>
+   752→   752→                  )}
+   753→   753→
+   754→   754→                  {myReturneeProfile.approvalStatus === 'rejected' && (
+   755→   755→                    <div className="bg-red-50 rounded-lg p-4 border border-red-200">
+   756→   756→                      <div className="flex items-start gap-2">
+   757→   757→                        <XCircle className="h-5 w-5 text-red-600 mt-0.5" />
+   758→   758→                        <div>
+   759→   759→                          <p className="font-medium text-red-800">{t('candidate.registration_rejected')}</p>
+   760→   760→                          <p className="text-sm text-red-700 mt-1">{t('candidate.rejected_desc')}</p>
+   761→   761→                          {myReturneeProfile.approvalRemarks && (
+   762→   762→                            <p className="text-sm text-red-600 mt-1"><strong>{t('candidate.reason')}:</strong> {myReturneeProfile.approvalRemarks}</p>
+   763→   763→                          )}
+   764→   764→                        </div>
+   765→   765→                      </div>
+   766→   766→                    </div>
+   767→   767→                  )}
+   768→   768→
+   769→   769→                  <div className="mt-4 text-xs text-gray-400">
+   770→   770→                    {t('candidate.registered_on')}: {new Date(myReturneeProfile.createdAt).toLocaleDateString()}
+   771→   771→                  </div>
+   772→   772→                </CardContent>
+   773→   773→              </Card>
+   774→   774→            ) : (
+   775→   775→              <Card className="border-0 shadow-sm">
+   776→   776→                <CardContent className="py-12 text-center">
+   777→   777→                  <Globe className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+   778→   778→                  <h3 className="text-lg font-semibold text-gray-600">{t('candidate.no_returnee')}</h3>
+   779→   779→                  <p className="text-gray-400 mb-4 max-w-md mx-auto">{t('candidate.no_returnee_desc')}</p>
+   780→   780→                  <Button className="bg-amber-600 hover:bg-amber-700" onClick={() => setCurrentView('returnee-registry')}>
+   781→   781→                    <UserCheck className="h-4 w-4 mr-2" /> {t('candidate.register_returnee')}
+   782→   782→                  </Button>
+   783→   783→                </CardContent>
+   784→   784→              </Card>
+   785→   785→            )}
+   786→   786→          </div>
+   787→   787→        </TabsContent>
+   788→   788→      </Tabs>
+   789→   789→
+   790→   790→      {/* Feedback Dialog */}
+   791→   791→      <Dialog open={!!showFeedback} onOpenChange={() => setShowFeedback(null)}>
+   792→   792→        <DialogContent className="sm:max-w-md">
+   793→   793→          <DialogHeader>
+   794→   794→            <DialogTitle>{t('candidate.feedback_title')}</DialogTitle>
+   795→   795→            <DialogDescription>{t('candidate.feedback_desc')}</DialogDescription>
+   796→   796→          </DialogHeader>
+   797→   797→          <div className="space-y-4">
+   798→   798→            <div>
+   799→   799→              <label className="text-sm font-medium mb-2 block">{t('candidate.rating_label')}</label>
+   800→   800→              <div className="flex gap-1">
+   801→   801→                {Array.from({ length: 5 }).map((_, i) => (
+   802→   802→                  <button key={i} onClick={() => setFeedbackRating(i + 1)} className="p-1">
+   803→   803→                    <Star className={`h-6 w-6 ${i < feedbackRating ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'} hover:text-yellow-400 transition-colors`} />
+   804→   804→                  </button>
+   805→   805→                ))}
+   806→   806→              </div>
+   807→   807→            </div>
+   808→   808→            <div>
+   809→   809→              <label className="text-sm font-medium mb-2 block">{t('candidate.your_feedback')}</label>
+   810→   810→              <Textarea value={feedbackText} onChange={e => setFeedbackText(e.target.value)}
+   811→   811→                placeholder={t('candidate.feedback_placeholder')} rows={4} />
+   812→   812→            </div>
+   813→   813→            <Button className="w-full bg-purple-600 hover:bg-purple-700" onClick={() => {
+   814→   814→              if (showFeedback) {
+   815→   815→                const { updateTrainingEnrollment } = useAppStore.getState();
+   816→   816→                updateTrainingEnrollment(showFeedback, { candidateFeedback: feedbackText, performanceRating: feedbackRating });
+   817→   817→              }
+   818→   818→              setShowFeedback(null);
+   819→   819→            }}>{t('candidate.submit_feedback')}</Button>
+   820→   820→          </div>
+   821→   821→        </DialogContent>
+   822→   822→      </Dialog>
+   823→   823→
+   824→   824→      {/* Certificate Display */}
+   825→   825→      <Dialog open={!!showCert} onOpenChange={() => setShowCert(null)}>
+   826→   826→        <DialogContent className="sm:max-w-2xl">
+   827→   827→          <DialogHeader>
+   828→   828→            <DialogTitle>{t('candidate.certificate_of_completion')}</DialogTitle>
+   829→   829→            <DialogDescription>{t('candidate.verified_certificate')}</DialogDescription>
+   830→   830→          </DialogHeader>
+   831→   831→          <div className="border-4 border-double border-purple-300 rounded-xl p-8 text-center bg-gradient-to-b from-purple-50 to-white">
+   832→   832→            <Award className="h-12 w-12 text-purple-500 mx-auto mb-4" />
+   833→   833→            <p className="text-sm text-gray-500 uppercase tracking-widest mb-2">{t('candidate.certificate_of_completion')}</p>
+   834→   834→            <h3 className="text-2xl font-bold text-gray-900 mb-1">{showCert?.course}</h3>
+   835→   835→            <Separator className="my-4" />
+   836→   836→            <p className="text-sm text-gray-500 mb-1">{t('candidate.certify_that')}</p>
+   837→   837→            <p className="text-xl font-bold text-gray-900 mb-1">{showCert?.name}</p>
+   838→   838→            <p className="text-sm text-gray-500 mb-4">{t('candidate.successfully_completed')}</p>
+   839→   839→            <div className="flex justify-center gap-8 text-sm text-gray-500">
+   840→   840→              <div><span className="font-medium text-gray-700">{t('candidate.score_label')}:</span> {showCert?.score}%</div>
+   841→   841→              <div><span className="font-medium text-gray-700">{t('candidate.date_label')}:</span> {showCert?.date}</div>
+   842→   842→            </div>
+   843→   843→            <div className="mt-3">
+   844→   844→              <p className="text-xs text-gray-400">{t('candidate.certificate_id')}: {showCert?.certId || 'N/A'}</p>
+   845→   845→            </div>
+   846→   846→            <div className="mt-6 flex gap-3 justify-center">
+   847→   847→              <Button variant="outline" className="border-purple-300 text-purple-700">
+   848→   848→                <Download className="h-4 w-4 mr-2" /> {t('candidate.download_certificate')}
+   849→   849→              </Button>
+   850→   850→            </div>
+   851→   851→          </div>
+   852→   852→        </DialogContent>
+   853→   853→      </Dialog>
+   854→   854→    </div>
+   855→   855→  );
+   856→   856→}
+   857→   857→
+   858→   858→function WorkflowStep({ label, done, active, subText }: { label: string; done: boolean; active: boolean; subText?: string }) {
+   859→   859→  return (
+   860→   860→    <div className={`flex flex-col px-2 py-1 rounded text-xs font-medium transition-all ${
+   861→   861→      done ? 'bg-emerald-100 text-emerald-700' :
+   862→   862→      active ? 'bg-yellow-100 text-yellow-700 ring-2 ring-yellow-300 animate-pulse' :
+   863→   863→      'bg-gray-100 text-gray-400'
+   864→   864→    }`} title={subText}>
+   865→   865→      <div className="flex items-center gap-1">
+   866→   866→        {done ? <CheckCircle2 className="h-3 w-3" /> : <div className="h-3 w-3 rounded-full border border-current" />}
+   867→   867→        <span>{label}</span>
+   868→   868→      </div>
+   869→   869→      {subText && (
+   870→   870→        <span className="text-[10px] opacity-70 leading-tight mt-0.5">{subText}</span>
+   871→   871→      )}
+   872→   872→    </div>
+   873→   873→  );
+   874→   874→}
+   875→   875→

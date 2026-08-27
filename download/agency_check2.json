@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "চিত্রে নিম্নলিখিত ইংরেজি টেক্সটগুলো রয়েছে যা অনুবাদ করা উচিত ছিল কিন্তু করা হয়নি (ব্র্যান্ড নাম, ভাষা টগল, ব্যক্তিগত নাম এবং আইডি/রেফারেন্স বাদ দিয়ে):\n\n1.  **Scaffold Builder - Industrial Plant**\n2.  **Global Recruitment Ltd**\n3.  **Head Chef - Luxury Hotel**\n4.  **Senior Welder - Oil & Gas Project**\n5.  **WEL-2025-B3**",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1787546300,
+  "id": "202608241238161327c864818d42b3",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "202608241238161327c864818d42b3",
+  "usage": {
+    "completion_tokens": 231,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 2452,
+    "prompt_tokens_details": {
+      "cached_tokens": 2
+    },
+    "total_tokens": 2683
+  }
+}

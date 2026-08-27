@@ -1,0 +1,872 @@
+     1→'use client';
+     2→
+     3→import { useState } from 'react';
+     4→import { useAppStore, countryFlagsMap, JOB_CATEGORIES, COUNTRIES, STATUS_COLORS, STATUS_LABELS, ROLE_LABELS } from '@/lib/store';
+     5→import { TRAINING_CATEGORIES } from '@/lib/types';
+     6→import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+     7→import { Button } from '@/components/ui/button';
+     8→import { Badge } from '@/components/ui/badge';
+     9→import { Input } from '@/components/ui/input';
+    10→import { Label } from '@/components/ui/label';
+    11→import { Textarea } from '@/components/ui/textarea';
+    12→import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+    13→import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+    14→import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+    15→import { Briefcase, Users, FileCheck, Plus, Eye, ArrowRight, UserCheck, GraduationCap, Plane, Ticket, BarChart3, TrendingUp, Clock, Filter, Calendar, Award, BookOpen, AlertCircle, ChevronRight } from 'lucide-react';
+    16→import type { Job, Application, TrainingAssignment } from '@/lib/types';
+    17→
+    18→export default function RecruiterDashboard() {
+    19→  const { currentUser, jobs, getApplicationsByRecruiter, getAssignmentsByRecruiter, addJob, updateApplication, addNotification, users } = useAppStore();
+    20→  const [showCreateJob, setShowCreateJob] = useState(false);
+    21→  const [selectedApp, setSelectedApp] = useState<Application | null>(null);
+    22→  const [selectedAssignment, setSelectedAssignment] = useState<TrainingAssignment | null>(null);
+    23→
+    24→  if (!currentUser) return null;
+    25→
+    26→  const myJobs = jobs.filter(j => j.postedBy === currentUser.id);
+    27→  const myApps = getApplicationsByRecruiter(currentUser.id);
+    28→
+    29→  const newApps = myApps.filter(a => a.status === 'applied').length;
+    30→  const screeningApps = myApps.filter(a => a.status === 'screening').length;
+    31→  const inProgress = myApps.filter(a => !['completed', 'rejected'].includes(a.status)).length;
+    32→  const completed = myApps.filter(a => a.status === 'completed').length;
+    33→
+    34→  const stats = [
+    35→    { label: 'Active Jobs', value: myJobs.filter(j => j.status === 'active').length, icon: Briefcase, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    36→    { label: 'New Applications', value: newApps, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    37→    { label: 'In Pipeline', value: inProgress, icon: TrendingUp, color: 'text-yellow-600', bg: 'bg-yellow-50' },
+    38→    { label: 'Completed', value: completed, icon: FileCheck, color: 'text-green-600', bg: 'bg-green-50' },
+    39→  ];
+    40→
+    41→  // Agency lists for assignment
+    42→  const trainingAgencies = users.filter(u => u.role === 'training_agency');
+    43→  const visaAgencies = users.filter(u => u.role === 'visa_agency');
+    44→  const ticketAgencies = users.filter(u => u.role === 'ticketing_agency');
+    45→
+    46→  return (
+    47→    <div className="space-y-6">
+    48→      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    49→        <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white flex-1">
+    50→          <h2 className="text-2xl font-bold mb-1">{currentUser.agency || currentUser.name}</h2>
+    51→          <p className="text-emerald-100">Manage your job postings and recruitment pipeline.</p>
+    52→        </div>
+    53→        <Button className="bg-emerald-600 hover:bg-emerald-700 h-12 px-6" onClick={() => setShowCreateJob(true)}>
+    54→          <Plus className="h-4 w-4 mr-2" /> Create New Job
+    55→        </Button>
+    56→      </div>
+    57→
+    58→      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    59→        {stats.map((s, i) => (
+    60→          <Card key={i} className="border-0 shadow-sm">
+    61→            <CardContent className="p-4">
+    62→              <div className={`w-10 h-10 rounded-lg ${s.bg} flex items-center justify-center mb-3`}>
+    63→                <s.icon className={`h-5 w-5 ${s.color}`} />
+    64→              </div>
+    65→              <div className="text-2xl font-bold">{s.value}</div>
+    66→              <div className="text-sm text-gray-500">{s.label}</div>
+    67→            </CardContent>
+    68→          </Card>
+    69→        ))}
+    70→      </div>
+    71→
+    72→      <Tabs defaultValue="applications" className="space-y-4">
+    73→        <TabsList>
+    74→          <TabsTrigger value="applications">Applications ({myApps.length})</TabsTrigger>
+    75→          <TabsTrigger value="training-assignments">Training Assignments</TabsTrigger>
+    76→          <TabsTrigger value="jobs">My Jobs ({myJobs.length})</TabsTrigger>
+    77→          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+    78→        </TabsList>
+    79→
+    80→        <TabsContent value="applications">
+    81→          <Card className="border-0 shadow-sm">
+    82→            <CardContent className="p-0">
+    83→              <div className="divide-y">
+    84→                {myApps.length === 0 ? (
+    85→                  <div className="py-12 text-center text-gray-500">No applications yet</div>
+    86→                ) : (
+    87→                  myApps.map((app) => {
+    88→                    const job = app.job;
+    89→                    const candidate = app.candidate;
+    90→                    return (
+    91→                      <div key={app.id} className="p-4 hover:bg-gray-50 transition-colors">
+    92→                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    93→                          <div className="flex items-start gap-3">
+    94→                            <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-semibold text-sm shrink-0">
+    95→                              {candidate?.name?.charAt(0) || '?'}
+    96→                            </div>
+    97→                            <div>
+    98→                              <h4 className="font-semibold text-gray-900">{candidate?.name || 'Unknown'}</h4>
+    99→                              <p className="text-sm text-gray-500">{job?.title} • {countryFlagsMap[job?.country || '']} {job?.country}</p>
+   100→                              <p className="text-xs text-gray-400 mt-0.5">Passport: {candidate?.passportNo} • {candidate?.phone}</p>
+   101→                            </div>
+   102→                          </div>
+   103→                          <div className="flex items-center gap-2">
+   104→                            <Badge className={`${STATUS_COLORS[app.status] || 'bg-gray-100 text-gray-800'}`}>
+   105→                              {STATUS_LABELS[app.status] || app.status}
+   106→                            </Badge>
+   107→                            <Button size="sm" variant="outline" onClick={() => setSelectedApp(app)}>
+   108→                              <Eye className="h-3 w-3 mr-1" /> Manage
+   109→                            </Button>
+   110→                          </div>
+   111→                        </div>
+   112→                      </div>
+   113→                    );
+   114→                  })
+   115→                )}
+   116→              </div>
+   117→            </CardContent>
+   118→          </Card>
+   119→        </TabsContent>
+   120→
+   121→        <TabsContent value="training-assignments">
+   122→          <TrainingAssignmentsTab recruiterId={currentUser.id} onSelectAssignment={setSelectedAssignment} />
+   123→        </TabsContent>
+   124→
+   125→        <TabsContent value="jobs">
+   126→          <div className="grid md:grid-cols-2 gap-4">
+   127→            {myJobs.map(job => (
+   128→              <Card key={job.id} className="border-l-4 border-l-emerald-500">
+   129→                <CardContent className="p-4">
+   130→                  <div className="flex items-start justify-between mb-2">
+   131→                    <div>
+   132→                      <h4 className="font-semibold">{job.title}</h4>
+   133→                      <p className="text-sm text-gray-500">{countryFlagsMap[job.country]} {job.country} • {job.category}</p>
+   134→                    </div>
+   135→                    <Badge variant={job.status === 'active' ? 'default' : 'secondary'} className={job.status === 'active' ? 'bg-emerald-100 text-emerald-700' : ''}>
+   136→                      {job.status}
+   137→                    </Badge>
+   138→                  </div>
+   139→                  <div className="flex items-center justify-between text-sm text-gray-600">
+   140→                    <span>{job.filledCount}/{job.requiredCount} filled</span>
+   141→                    <span className="font-medium">{job.salary}</span>
+   142→                  </div>
+   143→                  <div className="w-full bg-gray-100 rounded-full h-2 mt-2">
+   144→                    <div className="bg-emerald-500 h-2 rounded-full" style={{ width: `${(job.filledCount / job.requiredCount) * 100}%` }}></div>
+   145→                  </div>
+   146→                </CardContent>
+   147→              </Card>
+   148→            ))}
+   149→          </div>
+   150→        </TabsContent>
+   151→
+   152→        <TabsContent value="analytics">
+   153→          <AnalyticsTab apps={myApps} jobs={myJobs} />
+   154→        </TabsContent>
+   155→      </Tabs>
+   156→
+   157→      {/* Create Job Dialog */}
+   158→      <CreateJobDialog open={showCreateJob} onClose={() => setShowCreateJob(false)} recruiterId={currentUser.id} recruiterName={currentUser.agency || currentUser.name} />
+   159→
+   160→      {/* Manage Application Dialog */}
+   161→      {selectedApp && (
+   162→        <ManageAppDialog
+   163→          app={selectedApp}
+   164→          onClose={() => setSelectedApp(null)}
+   165→          trainingAgencies={trainingAgencies}
+   166→          visaAgencies={visaAgencies}
+   167→          ticketAgencies={ticketAgencies}
+   168→        />
+   169→      )}
+   170→
+   171→      {/* Training Assignment Detail Dialog */}
+   172→      {selectedAssignment && (
+   173→        <TrainingAssignmentDetailDialog
+   174→          assignment={selectedAssignment}
+   175→          onClose={() => setSelectedAssignment(null)}
+   176→        />
+   177→      )}
+   178→    </div>
+   179→  );
+   180→}
+   181→
+   182→function CreateJobDialog({ open, onClose, recruiterId, recruiterName }: { open: boolean; onClose: () => void; recruiterId: string; recruiterName: string }) {
+   183→  const { addJob } = useAppStore();
+   184→  const [title, setTitle] = useState('');
+   185→  const [category, setCategory] = useState('');
+   186→  const [country, setCountry] = useState('');
+   187→  const [count, setCount] = useState('');
+   188→  const [salary, setSalary] = useState('');
+   189→  const [desc, setDesc] = useState('');
+   190→  const [skills, setSkills] = useState('');
+   191→  const [qualifications, setQualifications] = useState('');
+   192→  const [ageMin, setAgeMin] = useState('');
+   193→  const [ageMax, setAgeMax] = useState('');
+   194→
+   195→  const handleCreate = () => {
+   196→    if (!title || !category || !country || !count) return;
+   197→    const job: Job = {
+   198→      id: 'j' + Date.now(),
+   199→      title, category, country,
+   200→      requiredCount: parseInt(count),
+   201→      filledCount: 0,
+   202→      description: desc,
+   203→      skills: skills.split(',').map(s => s.trim()).filter(Boolean),
+   204→      qualifications,
+   205→      salary: salary || undefined,
+   206→      ageMin: ageMin ? parseInt(ageMin) : undefined,
+   207→      ageMax: ageMax ? parseInt(ageMax) : undefined,
+   208→      status: 'active',
+   209→      postedBy: recruiterId,
+   210→      postedByName: recruiterName,
+   211→      createdAt: new Date().toISOString(),
+   212→      updatedAt: new Date().toISOString(),
+   213→    };
+   214→    addJob(job);
+   215→    onClose();
+   216→  };
+   217→
+   218→  return (
+   219→    <Dialog open={open} onOpenChange={onClose}>
+   220→      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+   221→        <DialogHeader>
+   222→          <DialogTitle>Create New Job Posting</DialogTitle>
+   223→          <DialogDescription>Fill in the details to post a new overseas job.</DialogDescription>
+   224→        </DialogHeader>
+   225→        <div className="space-y-4 mt-2">
+   226→          <div><Label>Job Title *</Label><Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Senior Welder - Oil & Gas" className="mt-1" /></div>
+   227→          <div className="grid grid-cols-2 gap-4">
+   228→            <div><Label>Category *</Label>
+   229→              <Select value={category} onValueChange={setCategory}>
+   230→                <SelectTrigger className="mt-1"><SelectValue placeholder="Select" /></SelectTrigger>
+   231→                <SelectContent>{JOB_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+   232→              </Select>
+   233→            </div>
+   234→            <div><Label>Country *</Label>
+   235→              <Select value={country} onValueChange={setCountry}>
+   236→                <SelectTrigger className="mt-1"><SelectValue placeholder="Select" /></SelectTrigger>
+   237→                <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+   238→              </Select>
+   239→            </div>
+   240→          </div>
+   241→          <div className="grid grid-cols-2 gap-4">
+   242→            <div><Label>Required Count *</Label><Input type="number" value={count} onChange={e => setCount(e.target.value)} placeholder="10" className="mt-1" /></div>
+   243→            <div><Label>Salary</Label><Input value={salary} onChange={e => setSalary(e.target.value)} placeholder="SAR 3,000-4,000/month" className="mt-1" /></div>
+   244→          </div>
+   245→          <div className="grid grid-cols-2 gap-4">
+   246→            <div><Label>Minimum Age</Label><Input type="number" value={ageMin} onChange={e => setAgeMin(e.target.value)} placeholder="e.g. 25" className="mt-1" min={18} max={65} /></div>
+   247→            <div><Label>Maximum Age</Label><Input type="number" value={ageMax} onChange={e => setAgeMax(e.target.value)} placeholder="e.g. 45" className="mt-1" min={18} max={65} /></div>
+   248→          </div>
+   249→          <div><Label>Description</Label><Textarea value={desc} onChange={e => setDesc(e.target.value)} placeholder="Detailed job description..." className="mt-1" rows={3} /></div>
+   250→          <div><Label>Required Skills (comma-separated)</Label><Input value={skills} onChange={e => setSkills(e.target.value)} placeholder="Welding, Fabrication, Pipe Fitting" className="mt-1" /></div>
+   251→          <div><Label>Qualifications</Label><Input value={qualifications} onChange={e => setQualifications(e.target.value)} placeholder="Vocational certificate, 3 years exp" className="mt-1" /></div>
+   252→          <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={handleCreate}>Create Job Posting</Button>
+   253→        </div>
+   254→      </DialogContent>
+   255→    </Dialog>
+   256→  );
+   257→}
+   258→
+   259→function ManageAppDialog({ app, onClose, trainingAgencies, visaAgencies, ticketAgencies }: {
+   260→  app: Application; onClose: () => void;
+   261→  trainingAgencies: any[]; visaAgencies: any[]; ticketAgencies: any[];
+   262→}) {
+   263→  const { updateApplication, addNotification, addTrainingAssignment, currentUser } = useAppStore();
+   264→  const [trainingAgencyId, setTrainingAgencyId] = useState('');
+   265→  const [trainingRemarks, setTrainingRemarks] = useState('');
+   266→  const [trainingSkill, setTrainingSkill] = useState('');
+   267→  const [trainingDeadline, setTrainingDeadline] = useState('');
+   268→
+   269→  const handleStatusUpdate = (newStatus: string, extra?: Partial<Application>) => {
+   270→    updateApplication(app.id, { status: newStatus as any, ...extra, updatedAt: new Date().toISOString() });
+   271→    addNotification({
+   272→      id: 'n' + Date.now(),
+   273→      userId: app.candidateId,
+   274→      title: 'Application Update',
+   275→      message: `Your application status has been updated to: ${newStatus.replace(/_/g, ' ')}`,
+   276→      type: 'info',
+   277→      read: false,
+   278→      createdAt: new Date().toISOString(),
+   279→    });
+   280→    onClose();
+   281→  };
+   282→
+   283→  const handleAssignTraining = () => {
+   284→    if (!trainingAgencyId || !trainingSkill) return;
+   285→    const now = new Date().toISOString();
+   286→    // 1. Create TrainingAssignment record
+   287→    const assignment: TrainingAssignment = {
+   288→      id: 'ta' + Date.now(),
+   289→      candidateId: app.candidateId,
+   290→      jobId: app.jobId,
+   291→      recruiterId: currentUser?.id || '',
+   292→      trainingAgencyId,
+   293→      requiredSkill: trainingSkill,
+   294→      remarks: trainingRemarks || undefined,
+   295→      deadline: trainingDeadline || undefined,
+   296→      status: 'pending',
+   297→      createdAt: now,
+   298→      updatedAt: now,
+   299→    };
+   300→    addTrainingAssignment(assignment);
+   301→    // 2. Send notification to Training Agency
+   302→    addNotification({
+   303→      id: 'n' + Date.now(),
+   304→      userId: trainingAgencyId,
+   305→      title: 'New Training Assignment',
+   306→      message: `A candidate has been assigned to your training center for ${trainingSkill} training.${trainingRemarks ? ' Remarks: ' + trainingRemarks : ''}${trainingDeadline ? ' Deadline: ' + trainingDeadline : ''}`,
+   307→      type: 'info',
+   308→      read: false,
+   309→      createdAt: new Date().toISOString(),
+   310→    });
+   311→    // 3. Send notification to Candidate
+   312→    addNotification({
+   313→      id: 'n' + Date.now() + 'c',
+   314→      userId: app.candidateId,
+   315→      title: 'Training Assigned',
+   316→      message: `You have been assigned to a training program for ${trainingSkill}.${trainingDeadline ? ' Please complete by ' + trainingDeadline + '.' : ''}`,
+   317→      type: 'info',
+   318→      read: false,
+   319→      createdAt: new Date().toISOString(),
+   320→    });
+   321→    // 4. Update application status to training_assigned
+   322→    updateApplication(app.id, { status: 'training_assigned', trainingAgencyId, trainingRequired: true, updatedAt: new Date().toISOString() });
+   323→    onClose();
+   324→  };
+   325→
+   326→  const handleAssignVisa = (agencyId: string) => {
+   327→    updateApplication(app.id, { status: 'visa_assigned', visaAgencyId: agencyId, updatedAt: new Date().toISOString() });
+   328→    addNotification({ id: 'n' + Date.now(), userId: agencyId, title: 'New Visa Assignment', message: `A candidate has been assigned for visa processing.`, type: 'info', read: false, createdAt: new Date().toISOString() });
+   329→    addNotification({ id: 'n' + Date.now() + 'c', userId: app.candidateId, title: 'Visa Processing Started', message: 'Your application has moved to visa processing.', type: 'success', read: false, createdAt: new Date().toISOString() });
+   330→    onClose();
+   331→  };
+   332→
+   333→  const handleAssignTicket = (agencyId: string) => {
+   334→    updateApplication(app.id, { status: 'ticket_assigned', ticketAgencyId: agencyId, updatedAt: new Date().toISOString() });
+   335→    addNotification({ id: 'n' + Date.now(), userId: agencyId, title: 'New Ticket Assignment', message: `A candidate has been assigned for ticketing.`, type: 'info', read: false, createdAt: new Date().toISOString() });
+   336→    onClose();
+   337→  };
+   338→
+   339→  return (
+   340→    <Dialog open={true} onOpenChange={onClose}>
+   341→      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+   342→        <DialogHeader>
+   343→          <DialogTitle>Manage Application</DialogTitle>
+   344→          <DialogDescription>{app.candidate?.name} — {app.job?.title}</DialogDescription>
+   345→        </DialogHeader>
+   346→
+   347→        <div className="space-y-4 mt-2">
+   348→          <div className="bg-gray-50 rounded-lg p-4">
+   349→            <div className="grid grid-cols-2 gap-2 text-sm">
+   350→              <div><span className="text-gray-500">Status:</span> <Badge className={STATUS_COLORS[app.status]}>{STATUS_LABELS[app.status]}</Badge></div>
+   351→              <div><span className="text-gray-500">Passport:</span> {app.candidate?.passportNo}</div>
+   352→              <div><span className="text-gray-500">Skills:</span> {app.candidate?.skills?.join(', ')}</div>
+   353→              <div><span className="text-gray-500">Experience:</span> {app.candidate?.experience}</div>
+   354→            </div>
+   355→          </div>
+   356→
+   357→          <div className="space-y-3">
+   358→            <h4 className="font-medium text-sm text-gray-700">Actions:</h4>
+   359→
+   360→            {app.status === 'applied' && (
+   361→              <div className="space-y-2">
+   362→                <Button className="w-full bg-yellow-600 hover:bg-yellow-700" onClick={() => handleStatusUpdate('screening')}>
+   363→                  <Eye className="h-4 w-4 mr-2" /> Start Screening
+   364→                </Button>
+   365→              </div>
+   366→            )}
+   367→
+   368→            {app.status === 'screening' && (
+   369→              <div className="space-y-2">
+   370→                <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={() => handleStatusUpdate('training_required', { trainingRequired: true })}>
+   371→                  <GraduationCap className="h-4 w-4 mr-2" /> Require Training
+   372→                </Button>
+   373→                <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={() => {
+   374→                  // Assign visa directly
+   375→                  if (visaAgencies.length > 0) {
+   376→                    handleAssignVisa(visaAgencies[0].id);
+   377→                  }
+   378→                }}>
+   379→                  <ArrowRight className="h-4 w-4 mr-2" /> Skip to Visa (Qualified)
+   380→                </Button>
+   381→                <Button variant="destructive" className="w-full" onClick={() => handleStatusUpdate('rejected')}>
+   382→                  Reject Application
+   383→                </Button>
+   384→              </div>
+   385→            )}
+   386→
+   387→            {app.status === 'training_required' && (
+   388→              <div className="space-y-3">
+   389→                <p className="text-sm text-gray-600 font-medium">Assign Training:</p>
+   390→                <div>
+   391→                  <Label className="text-sm">Training Agency *</Label>
+   392→                  <Select value={trainingAgencyId} onValueChange={setTrainingAgencyId}>
+   393→                    <SelectTrigger className="mt-1"><SelectValue placeholder="Select training agency" /></SelectTrigger>
+   394→                    <SelectContent>
+   395→                      {trainingAgencies.map(a => (
+   396→                        <SelectItem key={a.id} value={a.id}>{a.agency || a.name}</SelectItem>
+   397→                      ))}
+   398→                    </SelectContent>
+   399→                  </Select>
+   400→                </div>
+   401→                <div>
+   402→                  <Label className="text-sm">Required Skill Category *</Label>
+   403→                  <Select value={trainingSkill} onValueChange={setTrainingSkill}>
+   404→                    <SelectTrigger className="mt-1"><SelectValue placeholder="Select skill category" /></SelectTrigger>
+   405→                    <SelectContent>
+   406→                      {TRAINING_CATEGORIES.map(cat => (
+   407→                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+   408→                      ))}
+   409→                    </SelectContent>
+   410→                  </Select>
+   411→                </div>
+   412→                <div>
+   413→                  <Label className="text-sm">Remarks</Label>
+   414→                  <Textarea value={trainingRemarks} onChange={e => setTrainingRemarks(e.target.value)} placeholder="Add any remarks or special instructions..." className="mt-1" rows={3} />
+   415→                </div>
+   416→                <div>
+   417→                  <Label className="text-sm">Training Deadline</Label>
+   418→                  <Input type="date" value={trainingDeadline} onChange={e => setTrainingDeadline(e.target.value)} className="mt-1" />
+   419→                </div>
+   420→                <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={handleAssignTraining} disabled={!trainingAgencyId || !trainingSkill}>
+   421→                  <GraduationCap className="h-4 w-4 mr-2" /> Assign Training
+   422→                </Button>
+   423→              </div>
+   424→            )}
+   425→
+   426→            {app.status === 'training_completed' && (
+   427→              <div className="space-y-2">
+   428→                <p className="text-sm text-gray-600 font-medium">Assign Visa Agency:</p>
+   429→                {visaAgencies.map(a => (
+   430→                  <Button key={a.id} variant="outline" className="w-full justify-start" onClick={() => handleAssignVisa(a.id)}>
+   431→                    <FileCheck className="h-4 w-4 mr-2" /> {a.agency || a.name}
+   432→                  </Button>
+   433→                ))}
+   434→              </div>
+   435→            )}
+   436→
+   437→            {app.status === 'visa_completed' && (
+   438→              <div className="space-y-2">
+   439→                <p className="text-sm text-gray-600 font-medium">Assign Ticketing Agency:</p>
+   440→                {ticketAgencies.map(a => (
+   441→                  <Button key={a.id} variant="outline" className="w-full justify-start" onClick={() => handleAssignTicket(a.id)}>
+   442→                    <Plane className="h-4 w-4 mr-2" /> {a.agency || a.name}
+   443→                  </Button>
+   444→                ))}
+   445→              </div>
+   446→            )}
+   447→
+   448→            {app.status === 'ticket_completed' && (
+   449→              <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={() => handleStatusUpdate('completed')}>
+   450→                <CheckCircle2 className="h-4 w-4 mr-2" /> Mark as Completed
+   451→              </Button>
+   452→            )}
+   453→
+   454→            {app.status === 'completed' && (
+   455→              <div className="bg-emerald-50 rounded-lg p-4 text-center">
+   456→                <CheckCircle2 className="h-8 w-8 text-emerald-600 mx-auto mb-2" />
+   457→                <p className="font-medium text-emerald-700">Application Completed</p>
+   458→                <p className="text-sm text-emerald-600">This candidate has been successfully placed.</p>
+   459→              </div>
+   460→            )}
+   461→
+   462→            {app.status === 'rejected' && (
+   463→              <div className="bg-red-50 rounded-lg p-4 text-center">
+   464→                <p className="font-medium text-red-700">Application Rejected</p>
+   465→              </div>
+   466→            )}
+   467→          </div>
+   468→        </div>
+   469→      </DialogContent>
+   470→    </Dialog>
+   471→  );
+   472→}
+   473→
+   474→function AnalyticsTab({ apps, jobs }: { apps: Application[]; jobs: Job[] }) {
+   475→  const countryStats = jobs.reduce((acc, j) => {
+   476→    acc[j.country] = (acc[j.country] || 0) + j.requiredCount;
+   477→    return acc;
+   478→  }, {} as Record<string, number>);
+   479→
+   480→  const categoryStats = jobs.reduce((acc, j) => {
+   481→    acc[j.category] = (acc[j.category] || 0) + 1;
+   482→    return acc;
+   483→  }, {} as Record<string, number>);
+   484→
+   485→  return (
+   486→    <div className="grid md:grid-cols-2 gap-6">
+   487→      <Card className="border-0 shadow-sm">
+   488→        <CardHeader><CardTitle className="text-base">Jobs by Country</CardTitle></CardHeader>
+   489→        <CardContent>
+   490→          <div className="space-y-3">
+   491→            {Object.entries(countryStats).sort((a, b) => b[1] - a[1]).map(([country, count]) => (
+   492→              <div key={country} className="flex items-center justify-between">
+   493→                <span className="text-sm">{countryFlagsMap[country]} {country}</span>
+   494→                <div className="flex items-center gap-2">
+   495→                  <div className="w-24 bg-gray-100 rounded-full h-2">
+   496→                    <div className="bg-emerald-500 h-2 rounded-full" style={{ width: `${Math.min(100, (count / Math.max(...Object.values(countryStats))) * 100)}%` }}></div>
+   497→                  </div>
+   498→                  <span className="text-sm font-medium w-8 text-right">{count}</span>
+   499→                </div>
+   500→              </div>
+   501→            ))}
+   502→          </div>
+   503→        </CardContent>
+   504→      </Card>
+   505→      <Card className="border-0 shadow-sm">
+   506→        <CardHeader><CardTitle className="text-base">Jobs by Category</CardTitle></CardHeader>
+   507→        <CardContent>
+   508→          <div className="space-y-3">
+   509→            {Object.entries(categoryStats).sort((a, b) => b[1] - a[1]).map(([cat, count]) => (
+   510→              <div key={cat} className="flex items-center justify-between">
+   511→                <span className="text-sm">{cat}</span>
+   512→                <div className="flex items-center gap-2">
+   513→                  <div className="w-24 bg-gray-100 rounded-full h-2">
+   514→                    <div className="bg-teal-500 h-2 rounded-full" style={{ width: `${Math.min(100, (count / Math.max(...Object.values(categoryStats))) * 100)}%` }}></div>
+   515→                  </div>
+   516→                  <span className="text-sm font-medium w-8 text-right">{count}</span>
+   517→                </div>
+   518→              </div>
+   519→            ))}
+   520→          </div>
+   521→        </CardContent>
+   522→      </Card>
+   523→    </div>
+   524→  );
+   525→}
+   526→
+   527→function TrainingAssignmentsTab({ recruiterId, onSelectAssignment }: { recruiterId: string; onSelectAssignment: (a: TrainingAssignment) => void }) {
+   528→  const { getAssignmentsByRecruiter } = useAppStore();
+   529→  const [statusFilter, setStatusFilter] = useState<string>('all');
+   530→
+   531→  const allAssignments = getAssignmentsByRecruiter(recruiterId);
+   532→
+   533→  const filteredAssignments = allAssignments
+   534→    .filter(a => statusFilter === 'all' || a.status === statusFilter)
+   535→    .sort((a, b) => {
+   536→      if (!a.deadline && !b.deadline) return 0;
+   537→      if (!a.deadline) return 1;
+   538→      if (!b.deadline) return -1;
+   539→      return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
+   540→    });
+   541→
+   542→  const totalCount = allAssignments.length;
+   543→  const pendingCount = allAssignments.filter(a => a.status === 'pending').length;
+   544→  const courseAssignedCount = allAssignments.filter(a => a.status === 'course_assigned').length;
+   545→  const inProgressCount = allAssignments.filter(a => a.status === 'in_progress').length;
+   546→  const completedCount = allAssignments.filter(a => a.status === 'completed').length;
+   547→
+   548→  const trainingStats = [
+   549→    { label: 'Total', value: totalCount, icon: GraduationCap, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+   550→    { label: 'Pending', value: pendingCount, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
+   551→    { label: 'Course Assigned', value: courseAssignedCount, icon: BookOpen, color: 'text-blue-600', bg: 'bg-blue-50' },
+   552→    { label: 'In Progress', value: inProgressCount, icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
+   553→    { label: 'Completed', value: completedCount, icon: Award, color: 'text-green-600', bg: 'bg-green-50' },
+   554→  ];
+   555→
+   556→  const statusBadgeMap: Record<string, string> = {
+   557→    'pending': 'bg-amber-100 text-amber-800',
+   558→    'course_assigned': 'bg-blue-100 text-blue-800',
+   559→    'in_progress': 'bg-purple-100 text-purple-800',
+   560→    'completed': 'bg-green-100 text-green-800',
+   561→  };
+   562→
+   563→  const statusLabelMap: Record<string, string> = {
+   564→    'pending': 'Pending',
+   565→    'course_assigned': 'Course Assigned',
+   566→    'in_progress': 'In Progress',
+   567→    'completed': 'Completed',
+   568→  };
+   569→
+   570→  const filterOptions = [
+   571→    { value: 'all', label: 'All' },
+   572→    { value: 'pending', label: 'Pending' },
+   573→    { value: 'course_assigned', label: 'Course Assigned' },
+   574→    { value: 'in_progress', label: 'In Progress' },
+   575→    { value: 'completed', label: 'Completed' },
+   576→  ];
+   577→
+   578→  return (
+   579→    <div className="space-y-4">
+   580→      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+   581→        {trainingStats.map((s, i) => (
+   582→          <Card key={i} className="border-0 shadow-sm">
+   583→            <CardContent className="p-4">
+   584→              <div className={`w-10 h-10 rounded-lg ${s.bg} flex items-center justify-center mb-3`}>
+   585→                <s.icon className={`h-5 w-5 ${s.color}`} />
+   586→              </div>
+   587→              <div className="text-2xl font-bold">{s.value}</div>
+   588→              <div className="text-sm text-gray-500">{s.label}</div>
+   589→            </CardContent>
+   590→          </Card>
+   591→        ))}
+   592→      </div>
+   593→
+   594→      <Card className="border-0 shadow-sm">
+   595→        <CardHeader className="pb-3">
+   596→          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+   597→            <CardTitle className="text-base">Training Assignments</CardTitle>
+   598→            <div className="flex items-center gap-2">
+   599→              <Filter className="h-4 w-4 text-gray-400" />
+   600→              <Select value={statusFilter} onValueChange={setStatusFilter}>
+   601→                <SelectTrigger className="w-[160px] h-8 text-sm">
+   602→                  <SelectValue placeholder="Filter by status" />
+   603→                </SelectTrigger>
+   604→                <SelectContent>
+   605→                  {filterOptions.map(opt => (
+   606→                    <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+   607→                  ))}
+   608→                </SelectContent>
+   609→              </Select>
+   610→            </div>
+   611→          </div>
+   612→        </CardHeader>
+   613→        <CardContent className="p-0">
+   614→          {filteredAssignments.length === 0 ? (
+   615→            <div className="py-12 text-center text-gray-500">
+   616→              <GraduationCap className="h-10 w-10 mx-auto mb-2 text-gray-300" />
+   617→              <p>No training assignments found</p>
+   618→            </div>
+   619→          ) : (
+   620→            <div className="divide-y">
+   621→              {filteredAssignments.map((assignment) => {
+   622→                const isOverdue = assignment.deadline && new Date(assignment.deadline) < new Date() && assignment.status !== 'completed';
+   623→                return (
+   624→                  <div
+   625→                    key={assignment.id}
+   626→                    className="p-4 hover:bg-gray-50 transition-colors cursor-pointer"
+   627→                    onClick={() => onSelectAssignment(assignment)}
+   628→                  >
+   629→                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+   630→                      <div className="flex items-start gap-3 flex-1 min-w-0">
+   631→                        <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-semibold text-sm shrink-0">
+   632→                          {assignment.candidate?.name?.charAt(0) || '?'}
+   633→                        </div>
+   634→                        <div className="min-w-0 flex-1">
+   635→                          <h4 className="font-semibold text-gray-900 truncate">{assignment.candidate?.name || 'Unknown'}</h4>
+   636→                          <p className="text-sm text-gray-500 truncate">{assignment.job?.title} • {assignment.trainingAgency?.agency || assignment.trainingAgency?.name}</p>
+   637→                          <div className="flex items-center gap-3 mt-1 flex-wrap">
+   638→                            <span className="text-xs text-gray-400 flex items-center gap-1">
+   639→                              <BookOpen className="h-3 w-3" /> {assignment.requiredSkill}
+   640→                            </span>
+   641→                            {assignment.deadline && (
+   642→                              <span className={`text-xs flex items-center gap-1 ${isOverdue ? 'text-red-500 font-medium' : 'text-gray-400'}`}>
+   643→                                <Calendar className="h-3 w-3" /> {isOverdue ? 'Overdue: ' : ''}{assignment.deadline}
+   644→                              </span>
+   645→                            )}
+   646→                            {assignment.course && (
+   647→                              <span className="text-xs text-blue-500 flex items-center gap-1">
+   648→                                <Award className="h-3 w-3" /> {assignment.course.title}
+   649→                              </span>
+   650→                            )}
+   651→                          </div>
+   652→                        </div>
+   653→                      </div>
+   654→                      <div className="flex items-center gap-2 shrink-0">
+   655→                        <Badge className={statusBadgeMap[assignment.status] || 'bg-gray-100 text-gray-800'}>
+   656→                          {statusLabelMap[assignment.status] || assignment.status}
+   657→                        </Badge>
+   658→                        <ChevronRight className="h-4 w-4 text-gray-400" />
+   659→                      </div>
+   660→                    </div>
+   661→                  </div>
+   662→                );
+   663→              })}
+   664→            </div>
+   665→          )}
+   666→        </CardContent>
+   667→      </Card>
+   668→    </div>
+   669→  );
+   670→}
+   671→
+   672→function TrainingAssignmentDetailDialog({ assignment, onClose }: { assignment: TrainingAssignment; onClose: () => void }) {
+   673→  const statusBadgeMap: Record<string, string> = {
+   674→    'pending': 'bg-amber-100 text-amber-800',
+   675→    'course_assigned': 'bg-blue-100 text-blue-800',
+   676→    'in_progress': 'bg-purple-100 text-purple-800',
+   677→    'completed': 'bg-green-100 text-green-800',
+   678→  };
+   679→
+   680→  const statusLabelMap: Record<string, string> = {
+   681→    'pending': 'Pending',
+   682→    'course_assigned': 'Course Assigned',
+   683→    'in_progress': 'In Progress',
+   684→    'completed': 'Completed',
+   685→  };
+   686→
+   687→  const isOverdue = assignment.deadline && new Date(assignment.deadline) < new Date() && assignment.status !== 'completed';
+   688→
+   689→  return (
+   690→    <Dialog open={true} onOpenChange={onClose}>
+   691→      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+   692→        <DialogHeader>
+   693→          <DialogTitle>Training Assignment Details</DialogTitle>
+   694→          <DialogDescription>{assignment.candidate?.name} — {assignment.job?.title}</DialogDescription>
+   695→        </DialogHeader>
+   696→
+   697→        <div className="space-y-4 mt-2">
+   698→          {/* Status & Basic Info */}
+   699→          <div className="bg-gray-50 rounded-lg p-4">
+   700→            <div className="grid grid-cols-2 gap-3 text-sm">
+   701→              <div>
+   702→                <span className="text-gray-500">Status:</span>{' '}
+   703→                <Badge className={statusBadgeMap[assignment.status]}>{statusLabelMap[assignment.status]}</Badge>
+   704→              </div>
+   705→              <div>
+   706→                <span className="text-gray-500">Required Skill:</span>{' '}
+   707→                <span className="font-medium">{assignment.requiredSkill}</span>
+   708→              </div>
+   709→              <div>
+   710→                <span className="text-gray-500">Deadline:</span>{' '}
+   711→                <span className={isOverdue ? 'text-red-600 font-medium' : ''}>
+   712→                  {assignment.deadline || 'Not set'}{isOverdue ? ' (Overdue)' : ''}
+   713→                </span>
+   714→              </div>
+   715→              <div>
+   716→                <span className="text-gray-500">Created:</span>{' '}
+   717→                {new Date(assignment.createdAt).toLocaleDateString()}
+   718→              </div>
+   719→            </div>
+   720→          </div>
+   721→
+   722→          {/* Candidate Info */}
+   723→          <div>
+   724→            <h4 className="font-medium text-sm text-gray-700 mb-2">Candidate Information</h4>
+   725→            <div className="bg-white border rounded-lg p-4">
+   726→              <div className="grid grid-cols-2 gap-3 text-sm">
+   727→                <div><span className="text-gray-500">Name:</span> {assignment.candidate?.name}</div>
+   728→                <div><span className="text-gray-500">Passport:</span> {assignment.candidate?.passportNo}</div>
+   729→                <div><span className="text-gray-500">Phone:</span> {assignment.candidate?.phone}</div>
+   730→                <div><span className="text-gray-500">Skills:</span> {assignment.candidate?.skills?.join(', ')}</div>
+   731→              </div>
+   732→            </div>
+   733→          </div>
+   734→
+   735→          {/* Job Info */}
+   736→          <div>
+   737→            <h4 className="font-medium text-sm text-gray-700 mb-2">Job Information</h4>
+   738→            <div className="bg-white border rounded-lg p-4">
+   739→              <div className="grid grid-cols-2 gap-3 text-sm">
+   740→                <div><span className="text-gray-500">Title:</span> {assignment.job?.title}</div>
+   741→                <div><span className="text-gray-500">Country:</span> {assignment.job?.country}</div>
+   742→                <div><span className="text-gray-500">Category:</span> {assignment.job?.category}</div>
+   743→                <div><span className="text-gray-500">Salary:</span> {assignment.job?.salary || 'N/A'}</div>
+   744→              </div>
+   745→            </div>
+   746→          </div>
+   747→
+   748→          {/* Training Agency Info */}
+   749→          <div>
+   750→            <h4 className="font-medium text-sm text-gray-700 mb-2">Training Agency</h4>
+   751→            <div className="bg-white border rounded-lg p-4">
+   752→              <div className="grid grid-cols-2 gap-3 text-sm">
+   753→                <div><span className="text-gray-500">Agency:</span> {assignment.trainingAgency?.agency || assignment.trainingAgency?.name}</div>
+   754→                <div><span className="text-gray-500">Email:</span> {assignment.trainingAgency?.email}</div>
+   755→              </div>
+   756→            </div>
+   757→          </div>
+   758→
+   759→          {/* Remarks */}
+   760→          {assignment.remarks && (
+   761→            <div>
+   762→              <h4 className="font-medium text-sm text-gray-700 mb-2">Remarks</h4>
+   763→              <div className="bg-white border rounded-lg p-4 text-sm text-gray-600">
+   764→                {assignment.remarks}
+   765→              </div>
+   766→            </div>
+   767→          )}
+   768→
+   769→          {/* Status-Specific Info */}
+   770→          <div>
+   771→            <h4 className="font-medium text-sm text-gray-700 mb-2">Current Status Details</h4>
+   772→
+   773→            {assignment.status === 'pending' && (
+   774→              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+   775→                <div className="flex items-start gap-3">
+   776→                  <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+   777→                  <div>
+   778→                    <p className="font-medium text-amber-800">Awaiting Course Assignment</p>
+   779→                    <p className="text-sm text-amber-600 mt-1">Awaiting training agency to assign a course. The training agency has been notified and will assign an appropriate course for the required skill: {assignment.requiredSkill}.</p>
+   780→                  </div>
+   781→                </div>
+   782→              </div>
+   783→            )}
+   784→
+   785→            {assignment.status === 'course_assigned' && assignment.course && (
+   786→              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
+   787→                <div className="flex items-start gap-3">
+   788→                  <BookOpen className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+   789→                  <div>
+   790→                    <p className="font-medium text-blue-800">Course Assigned</p>
+   791→                    <p className="text-sm text-blue-600 mt-1">Training agency has assigned a course. The candidate will begin training shortly.</p>
+   792→                  </div>
+   793→                </div>
+   794→                <div className="bg-white rounded-lg p-3 text-sm">
+   795→                  <div className="grid grid-cols-2 gap-2">
+   796→                    <div><span className="text-gray-500">Course:</span> {assignment.course.title}</div>
+   797→                    <div><span className="text-gray-500">Duration:</span> {assignment.course.duration}</div>
+   798→                    <div><span className="text-gray-500">Mode:</span> {assignment.course.mode}</div>
+   799→                    <div><span className="text-gray-500">Location:</span> {assignment.course.location}</div>
+   800→                    {assignment.assignedBatch && <div><span className="text-gray-500">Batch:</span> {assignment.assignedBatch}</div>}
+   801→                    {assignment.startDate && <div><span className="text-gray-500">Start:</span> {assignment.startDate}</div>}
+   802→                    {assignment.endDate && <div><span className="text-gray-500">End:</span> {assignment.endDate}</div>}
+   803→                  </div>
+   804→                </div>
+   805→              </div>
+   806→            )}
+   807→
+   808→            {assignment.status === 'in_progress' && assignment.course && (
+   809→              <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 space-y-3">
+   810→                <div className="flex items-start gap-3">
+   811→                  <TrendingUp className="h-5 w-5 text-purple-600 shrink-0 mt-0.5" />
+   812→                  <div>
+   813→                    <p className="font-medium text-purple-800">Training In Progress</p>
+   814→                    <p className="text-sm text-purple-600 mt-1">The candidate is currently undergoing training.</p>
+   815→                  </div>
+   816→                </div>
+   817→                <div className="bg-white rounded-lg p-3 text-sm">
+   818→                  <div className="grid grid-cols-2 gap-2">
+   819→                    <div><span className="text-gray-500">Course:</span> {assignment.course.title}</div>
+   820→                    <div><span className="text-gray-500">Duration:</span> {assignment.course.duration}</div>
+   821→                    <div><span className="text-gray-500">Mode:</span> {assignment.course.mode}</div>
+   822→                    <div><span className="text-gray-500">Schedule:</span> {assignment.course.schedule || 'N/A'}</div>
+   823→                    {assignment.assignedBatch && <div><span className="text-gray-500">Batch:</span> {assignment.assignedBatch}</div>}
+   824→                    {assignment.startDate && <div><span className="text-gray-500">Start:</span> {assignment.startDate}</div>}
+   825→                    {assignment.endDate && <div><span className="text-gray-500">End:</span> {assignment.endDate}</div>}
+   826→                    {assignment.course.certification && <div><span className="text-gray-500">Certification:</span> {assignment.course.certificationDetails || 'Yes'}</div>}
+   827→                  </div>
+   828→                </div>
+   829→              </div>
+   830→            )}
+   831→
+   832→            {assignment.status === 'completed' && assignment.course && (
+   833→              <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-3">
+   834→                <div className="flex items-start gap-3">
+   835→                  <Award className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
+   836→                  <div>
+   837→                    <p className="font-medium text-green-800">Training Completed</p>
+   838→                    <p className="text-sm text-green-600 mt-1">The candidate has successfully completed the training program.</p>
+   839→                  </div>
+   840→                </div>
+   841→                <div className="bg-white rounded-lg p-3 text-sm">
+   842→                  <div className="grid grid-cols-2 gap-2">
+   843→                    <div><span className="text-gray-500">Course:</span> {assignment.course.title}</div>
+   844→                    <div><span className="text-gray-500">Duration:</span> {assignment.course.duration}</div>
+   845→                    {assignment.course.certification && (
+   846→                      <div className="col-span-2">
+   847→                        <span className="text-gray-500">Certificate:</span>{' '}
+   848→                        <Badge className="bg-green-100 text-green-800 ml-1">
+   849→                          <Award className="h-3 w-3 mr-1" /> {assignment.course.certificationDetails || 'Certified'}
+   850→                        </Badge>
+   851→                      </div>
+   852→                    )}
+   853→                    {assignment.endDate && <div><span className="text-gray-500">Completed:</span> {assignment.endDate}</div>}
+   854→                  </div>
+   855→                </div>
+   856→              </div>
+   857→            )}
+   858→          </div>
+   859→        </div>
+   860→      </DialogContent>
+   861→    </Dialog>
+   862→  );
+   863→}
+   864→
+   865→function CheckCircle2({ className }: { className?: string }) {
+   866→  return (
+   867→    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+   868→      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" />
+   869→    </svg>
+   870→  );
+   871→}
+   872→
